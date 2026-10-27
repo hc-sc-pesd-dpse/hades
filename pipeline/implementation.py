@@ -219,11 +219,9 @@ class SVOTransformer(NERTransformer):
 
     '''SVO transformer.'''
 
-    # TODO: revise for ES
-
-    def prep_spans(self, text:str) -> list[Span]:
+    def prep_spans(self, sentence:Sentence) -> list[Span]:
         '''Use standard spacy model and textacy to prepare SVO spans.'''
-        doc = config.SENTENCIZER_MODEL(text)
+        doc = config.SENTENCIZER_MODEL(sentence.text)
         spans = []
         for x in textract.subject_verb_object_triples(doc):
             for y in SVO_KEYS:
@@ -238,6 +236,8 @@ class SVOTransformer(NERTransformer):
                     end = t[-1].i + 1,
                     start_char = t[0].idx,
                     end_char = t[-1].idx + len(t[-1].text),
+                    article_id=sentence.article_id,
+                    sentence_id=sentence.meta.id,
                 )
                 spans.append(s)
         return spans
@@ -248,11 +248,9 @@ class MultiTransformer(NERTransformer):
 
     '''Multi-NLP model/entity type transformer.'''
 
-    # TODO: revise for ES
-
-    def prep_ner_spans(self, text:str) -> list[Span]:
+    def prep_ner_spans(self, sentence:Sentence) -> list[Span]:
         '''Use spacy NER model to prepare spans.'''
-        doc = config.NER_MODEL(text)
+        doc = config.NER_MODEL(sentence.text)
         return [
             Span(
                 origin = 'SPACY',
@@ -264,13 +262,15 @@ class MultiTransformer(NERTransformer):
                 end=x.end,
                 start_char=x.start_char,
                 end_char=x.end_char,
+                article_id=sentence.article_id,
+                sentence_id=sentence.meta.id,
             )
             for x in doc.ents
         ]
 
-    def prep_svo_spans(self, text:str) -> list[Span]:
+    def prep_svo_spans(self, sentence:Sentence) -> list[Span]:
         '''Use standard spacy model and textacy to prepare SVO spans.'''
-        doc = config.SENTENCIZER_MODEL(text)
+        doc = config.SENTENCIZER_MODEL(sentence.text)
         spans = []
         for x in textract.subject_verb_object_triples(doc):
             for y in SVO_KEYS:
@@ -285,13 +285,15 @@ class MultiTransformer(NERTransformer):
                     end = t[-1].i + 1,
                     start_char = t[0].idx,
                     end_char = t[-1].idx + len(t[-1].text),
+                    article_id=sentence.article_id,
+                    sentence_id=sentence.meta.id,
                 )
                 spans.append(s)
         return spans
 
-    def prep_spans(self, text:str) -> list[Span]:
+    def prep_spans(self, sentence:Sentence) -> list[Span]:
         '''Prepare all span types using multiple NLP models.'''
-        return self.prep_ner_spans(text=text) + self.prep_svo_spans(text=text)
+        return self.prep_ner_spans(sentence) + self.prep_svo_spans(sentence)
 
 
 @register
