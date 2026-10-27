@@ -1,0 +1,138 @@
+from elasticsearch_dsl import A, FacetedSearch, TermsFacet
+from elasticsearch_dsl.response import Response
+from elasticsearch_dsl.search import Search
+from rich import print
+
+from common import config
+from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
+from db.models import Article, ArticleIdentifier, Sentence, Span, Substance
+
+
+class ArticleSearch(FacetedSearch):
+
+    index = config.ES_INDEX_NAME
+    doc_types = [Article]
+    fields =['casrn', 'title', 'abstract', 'journal', 'first_author']
+
+    facets = {
+        'casrn': TermsFacet(field='casrn'),
+        'first_author': TermsFacet(field='first_author.keyword'),
+        'journal': TermsFacet(field='journal.keyword'),
+        'year': TermsFacet(field='year'),
+    }
+
+    def search(self):
+        # Add filter by doctype.
+        s = super().search()
+        return s.filter('term', doctype=Doctype.ARTICLE)
+
+
+class SpanSearch(FacetedSearch):
+
+    index = config.ES_INDEX_NAME
+    doc_types = [Span]
+    fields =['article_id']
+
+    facets = {
+        # 'origin': TermsFacet(field='origin'),
+        # 'type_': TermsFacet(field='type_'),
+        'label': TermsFacet(field='label'),
+        'normalized_text': TermsFacet(field='normalized_text'),
+    }
+
+    def search(self):
+        # Add filter by doctype.
+        s = super().search()
+        return s.filter('term', doctype=Doctype.SPAN)
+
+
+def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
+    '''Get NER and SVO span label counts.'''
+    a = A('terms', field='label', size=size)
+    s = (
+        Span.search()
+        .query('match', doctype=Doctype.SPAN)
+        .query('terms', article_id=article_id)
+    )
+    s.aggs.bucket('label_terms', a)
+    r = s.execute()
+    print(r.took)
+    return [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
+
+def get_most_common(cls, field:str) -> list:
+    '''Get most common values for given cls and field.'''
+    a = A('terms', field=field)
+    s = cls.search().query('exists', field=field)
+    s.aggs.bucket('top_terms', a)
+    r = s.execute()
+    return [x.key for x in r.aggs.top_terms.buckets]
+
+def get_cardinality(cls, field:str) -> int:
+    '''Get count of distinct values for given cls and field.'''
+    a = A('cardinality', field=field)
+    s = cls.search().query('exists', field=field)
+    s.aggs.bucket('count', a)
+    r = s.execute()
+    return r.aggs.count.value
+
+def get_entity_counts_slow(labels:NERLabels|SVOLabels, article_id:list[str], field:str='normalized_text', size:int=10) -> tuple[dict, float]:
+    '''
+    Get entity counts for given labels, field, and article ids.
+    Looping over labels is slow.
+    '''
+    d = {}
+    elapsed_ms = 0
+    for x in labels:
+        a = A('terms', field=field, size=size)
+        s = (
+            Span.search()
+            .query('match', doctype=Doctype.SPAN)
+            .query('match', label=x)
+            .query('terms', article_id=article_id)
+        )
+        s.aggs.bucket('label_terms', a)
+        r = s.execute()
+        elapsed_ms += r.took
+        d[x.value] = [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
+    return d, elapsed_ms
+
+def get_spans_and_entity_counts(type_:SpanTypes, article_id:list[str], field:str='normalized_text', size:int=20) -> Response:
+    '''
+    Get entity counts for given type_, field, and one or more article_id in a list.
+    Using a nested aggregation is > 10x faster than get_entity_counts_slow()
+    '''
+    label_agg = A('terms', field='label', size=size)
+    sub_field_agg = A('terms', field=field)
+    s = (
+        Span.search()
+        .query('match', doctype=Doctype.SPAN)
+        .query('match', type_=type_)
+        .query('terms', article_id=article_id)
+    )
+    s.aggs.bucket('label', label_agg).bucket(field, sub_field_agg)
+    return s.execute()
+
+
+if __name__ == '__main__':
+
+    casrn = '98-01-1'
+
+    # Example of faceted search on articles by casrn.
+    s = ArticleSearch(query=casrn)
+    r = s.execute()
+    print(r.facets.to_dict())
+    print(r.took)
+
+    # Get all article ids for given casrn.
+    s = Article.search().query('match', doctype=Doctype.ARTICLE).query('match', casrn=casrn)
+    article_ids = [x.meta.id for x in s.scan()]
+
+    # Example of span query using article ids.
+    r = get_spans_and_entity_counts(type_=SpanTypes.NAMED_ENTITY, size=25, article_id=article_ids)
+    print(r.aggs.to_dict())
+    print(r.took)
+
+    d, elapsed_ms = get_entity_counts_slow(labels=NERLabels, article_id=article_ids)
+    print(d)
+    print(elapsed_ms)
+

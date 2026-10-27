@@ -1,0 +1,356 @@
+import json
+import multiprocessing
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+from elasticsearch.exceptions import NotFoundError
+from textacy import extract as textract
+
+from common import config
+from common.utilities import flatten, get_uuid, timer
+from db.models import Article, ArticleIdentifier, Sentence, Span, Substance
+from mixins import mixins
+from services.lookup import pmid_casrn_mapping
+
+from .framework import Data, Extractor, Loader, Transformer
+
+COMPONENTS:dict[str,Any] = {}
+ID_TYPES = ('pmid', 'pmcid', 'doi')
+SVO_KEYS = ('subject', 'verb', 'object')
+
+LoggingMixin = mixins.COMPONENTS[config.d['logging']['mixin']]
+
+
+def register(cls):
+    '''Register a class as a pipeline component.'''
+    COMPONENTS[cls.__name__] = cls
+    return cls
+
+
+@register
+class MockExtractor(Extractor, LoggingMixin):
+
+    '''Mock extractor.'''
+
+    def __repr__(self):
+        return 'mock'
+
+    def extract(self, filepath:Path, *args, **kwargs) -> list[dict]:
+        self.info(f'Mock extraction from {filepath}')
+        return [
+            {
+                'title': 'Toxicity of furfuryl alcohol to F344 rats and B6C3F1 mice exposed by inhalation.',
+                'abstract': 'Groups of F344 rats and B6C3F1 mice were exposed to furfuryl alcohol vapor for 6 hours per day, 5 days per week for 14 days (0, 16, 31, 63, 125, 250 ppm) or 13 weeks (0, 2, 4, 8, 16, 32 ppm). Reduced survival was observed in the 14-day study at 250 ppm. Final mean body weights of rats and mice exposed to 125 ppm and of female mice exposed to 63 ppm were lower than controls at the end of the 14-day study; there were no significant differences in mean body weight among chemical-exposed and control groups in the 13-week study. Exposure to furfuryl alcohol had no toxicologically significant effect on organ weights in either rats or mice, and did not cause any adverse changes in hematology or serum chemistry parameters evaluated in rates in the 13-week study. Microscopic lesions associated with exposure to furfuryl alcohol were present in the nose of both rats and mice at all exposure concentrations in both the 14-day and 13-week studies. Lesions observed in the 14-day study consisted of inflammation of the nasal turbinates accompanied by necrosis and squamous metaplasia of the respiratory epithelium and necrosis and degeneration of the olfactory epithelium. Similar lesions were observed in both rats and mice in the 13-week study. In addition, squamous metaplasia and goblet cell hyperplasia of the respiratory epithelium, squamous metaplasia of the transitional epithelium and degeneration, hyperplasia and some respiratory metaplasia of the olfactory epithelium were also observed in rats in the 13-week study, and hyaline droplets in the respiratory epithelium and chronic inflammation and respiratory metaplasia in the olfactory epithelium were observed in mice in the 13-week study. In general the nasal passages of mice appeared less sensitive than those of rats at the concentrations used in the 13-week study; a no-observable-effect level was not achieved in either the 14-day or the 13-week study.',
+                'pmid': '9250537',
+                'relevance_score': 0.999,
+                'substances': [
+                    {
+                        'casrn': '98-00-0',
+                        'substance_name': 'Furfuryl alcohol',
+                    }
+                ]
+
+            },
+            {
+                'title': 'Formation of DNA adducts in wild-type and transgenic mice expressing human sulfotransferases 1A1 and 1A2 after oral exposure to furfuryl alcohol.',
+                'abstract': "Furfuryl alcohol (FFA) is present in many heat-treated foods as a result of its formation via dehydration of pentoses. It is also used legally as a flavouring agent. In an inhalation study conducted in the National Toxicology Program, FFA showed some evidence of carcinogenic activity in rats and mice. FFA was generally negative in conventional genotoxicity assays, which suggests that it may be a non-genotoxic carcinogen. However, it was recently found that FFA is mutagenic in Salmonella strains expressing appropriate sulfotransferases (SULTs), such as human or mouse SULT1A1. The same DNA adducts that were formed by FFA in these strains, mainly N (2)-((furan-2-yl)methyl)-2'-deoxyguanosine (N (2)-MF-dG), were also detected in tissues of FFA-exposed mice and even in human lung specimens. In the present study, a single oral dose of FFA (250 mg/kg body weight) or saline was administered to FVB/N mice and transgenic mice expressing human SULT1A1/1A2 on the FVB/N background. The transgenic mice were used, since human and mouse SULT1A1 substantially differ in substrate specificity and tissue distribution. DNA adducts were studied in liver, kidney, proximal and distal small intestine as well as colon, using isotope-dilution ultra performance liquid chromatography (UPLC-MS/MS). Surprisingly, low levels of adducts that may represent N (2)-MF-dG were detected even in tissues of untreated mice. FFA exposure enhanced the adduct levels in colon and liver, but not in the remaining investigated tissues of wild-type (wt) mice. The situation was similar in transgenic mice, except that N (2)-MF-dG levels were also strongly enhanced in the proximal small intestine. These different results between wt and transgenic mice may be attributed to the fact that human SULT1A1, but not the orthologous mouse enzyme, is strongly expressed in the small intestine.",
+                'pmid': '25904584',
+                'pmcid': 'PMC4540787',
+                'doi': '10.1093/mutage/gev023',
+                'relevance_score': 0.999,
+                'substances': [
+                    {
+                        'casrn': '98-00-0',
+                        'substance_name': 'Furfuryl alcohol',
+                    }
+                ]
+            }
+        ]
+
+
+@register
+class JsonlExtractor(Extractor, LoggingMixin):
+
+    '''JSONL extractor.'''
+
+    def __repr__(self):
+        return 'jsonl'
+
+    def extract(self, filepath:Path):
+        '''Extract article data from jsonl and add associated substances from pmid-casrn mapping.'''
+        self.info(f'Extracting data from {filepath}')
+        with open(filepath, 'r') as f:
+            for x in f:
+                yield json.loads(x)
+
+
+@register
+class MockTransformer(Transformer, LoggingMixin):
+
+    '''Mock transformer.'''
+
+    def transform(self, d:dict, *args, **kwargs) -> Data:
+        self.info('Applying mock transformer')
+        return {}
+
+
+@register
+class NERTransformer(Transformer, LoggingMixin):
+
+    '''NER transformer using custom model.'''
+
+    def sentence_split(self, s:str):
+        '''Split title + abstract into sentences using spacy model with sentencizer component.'''
+        doc = config.SENTENCIZER_MODEL(s)
+        for x in doc.sents:
+            yield x.text
+
+    def prep_spans(self, sentence:Sentence) -> list[Span]:
+        '''Use spacy NER model to prepare spans.'''
+        doc = config.NER_MODEL(sentence.text)
+        return [
+            Span(
+                origin = 'SPACY',
+                type_='NAMED_ENTITY',
+                label=x.label_,
+                raw_text=x.text,
+                normalized_text=x.text.lower(), # TODO: correctly normalize text, e.g. from tokens or by lemmatizing and lowercasing span
+                start=x.start,
+                end=x.end,
+                start_char=x.start_char,
+                end_char=x.end_char,
+                article_id=sentence.article_id,
+                sentence_id=sentence.meta.id,
+            )
+            for x in doc.ents
+        ]
+
+    def prep_sentences(self, article:Article) -> list[Sentence]:
+        '''Prepare Sentence instances from text.'''
+        text=f"{article.title} {article.abstract}"
+        doc = config.SENTENCIZER_MODEL(text)
+        return [
+            Sentence(
+                meta={'id': get_uuid()},
+                text=str(x),
+                article_id=article.meta.id,
+            )
+            for x in doc.sents
+        ]
+
+    def prep_identifiers_old(self, d:dict):
+        '''Prepare ArticleIdentifier instances.'''
+        dis = []
+        for t in ID_TYPES:
+            if d.get(t):
+                if a := ArticleIdentifier.get(id=d.get(t)):
+                    dis.append([True, a])
+                else:
+                    a = ArticleIdentifier(meta={'id': d.get(t)}, identifier_type=t)
+                    dis.append([False, a])
+        return dis
+
+    def prep_identifiers(self, d:dict):
+        '''Prepare ArticleIdentifier instances.'''
+        dis = []
+        for t in ID_TYPES:
+            if d.get(t):
+                try:
+                    a = ArticleIdentifier.get(id=d.get(t))
+                    dis.append([True, a])
+                except NotFoundError as _:
+                    a = ArticleIdentifier(meta={'id': d.get(t)}, identifier=d.get(t), identifier_type=t)
+                    dis.append([False, a])
+        return dis
+
+    def prep_article(self, d:dict) -> Article:
+        '''Prepare an Article instance.'''
+        doc = Article(
+            meta={'id': get_uuid()},
+            title=d['title'],
+            abstract=d['abstract'],
+            journal=d.get('journal'),
+            year=d.get('year'),
+            volume=d.get('volume'),
+            pages=d.get('pages'),
+            first_author=d.get('first_author'),
+            reference=d.get('reference'),
+            casrn = d.get('casrn'),
+        )
+        return doc
+
+    def prep_substances(self, d:dict):
+        '''Get Substance instances from DB if they exist, else create them.'''
+        substances = []
+        for x in d.get('casrn'):
+            try:
+                Substance.get(id=x)
+            except NotFoundError as _:
+                substances.append(Substance(meta={'id': x}, casrn=x))
+        return substances
+
+    def transform(self, d:dict, threshold:float=0.95) -> Data:
+        '''Transform single article meeting relevance score threshold into data model instances.'''
+        if d.get('relevance_score') and d.get('relevance_score') >= threshold:
+            self.info(f"Applying transformer: pmid={d.get('pmid')}")
+            d['casrn'] = [y for y in pmid_casrn_mapping.get(d['pmid'])]
+            identifiers = self.prep_identifiers(d=d)
+            if any(y[0] for y in identifiers):
+                # Skip if document already exists.
+                self.info(f'Article already exists: {identifiers}')
+                return {}
+            article = self.prep_article(d=d)
+            sentences = self.prep_sentences(article=article)
+            spans = flatten([self.prep_spans(sentence=y) for y in sentences])
+            substances = self.prep_substances(d)
+            return dict(
+                article = article,
+                identifiers = identifiers,
+                sentences = sentences,
+                spans = spans,
+                substances = substances,
+            )
+        return {}
+
+
+@register
+class SVOTransformer(NERTransformer):
+
+    '''SVO transformer.'''
+
+    # TODO: revise for ES
+
+    def prep_spans(self, text:str) -> list[Span]:
+        '''Use standard spacy model and textacy to prepare SVO spans.'''
+        doc = config.SENTENCIZER_MODEL(text)
+        spans = []
+        for x in textract.subject_verb_object_triples(doc):
+            for y in SVO_KEYS:
+                t = getattr(x, y)
+                s = Span(
+                    origin = 'SPACY',
+                    type_='SVO_TRIPLE',
+                    label = y.upper(),
+                    raw_text = ' '.join(z.text for z in t),
+                    normalized_text = ' '.join(z.lemma_.lower() for z in t),
+                    start = t[0].i,
+                    end = t[-1].i + 1,
+                    start_char = t[0].idx,
+                    end_char = t[-1].idx + len(t[-1].text),
+                )
+                spans.append(s)
+        return spans
+
+
+@register
+class MultiTransformer(NERTransformer):
+
+    '''Multi-NLP model/entity type transformer.'''
+
+    # TODO: revise for ES
+
+    def prep_ner_spans(self, text:str) -> list[Span]:
+        '''Use spacy NER model to prepare spans.'''
+        doc = config.NER_MODEL(text)
+        return [
+            Span(
+                origin = 'SPACY',
+                type_='NAMED_ENTITY',
+                label=x.label_,
+                raw_text=x.text,
+                normalized_text=x.text.lower(), # TODO: correctly normalize text, e.g. from tokens or by lemmatizing and lowercasing span
+                start=x.start,
+                end=x.end,
+                start_char=x.start_char,
+                end_char=x.end_char,
+            )
+            for x in doc.ents
+        ]
+
+    def prep_svo_spans(self, text:str) -> list[Span]:
+        '''Use standard spacy model and textacy to prepare SVO spans.'''
+        doc = config.SENTENCIZER_MODEL(text)
+        spans = []
+        for x in textract.subject_verb_object_triples(doc):
+            for y in SVO_KEYS:
+                t = getattr(x, y)
+                s = Span(
+                    origin = 'SPACY',
+                    type_='SVO_TRIPLE',
+                    label = y.upper(),
+                    raw_text = ' '.join(z.text for z in t),
+                    normalized_text = ' '.join(z.lemma_.lower() for z in t),
+                    start = t[0].i,
+                    end = t[-1].i + 1,
+                    start_char = t[0].idx,
+                    end_char = t[-1].idx + len(t[-1].text),
+                )
+                spans.append(s)
+        return spans
+
+    def prep_spans(self, text:str) -> list[Span]:
+        '''Prepare all span types using multiple NLP models.'''
+        return self.prep_ner_spans(text=text) + self.prep_svo_spans(text=text)
+
+
+@register
+class MockLoader(Loader, LoggingMixin):
+
+    '''Mock loader.'''
+
+    def load(self, data:Data, *args, **kwargs) -> None:
+        self.info('Applying mock loader')
+
+
+@register
+class JsonlOutput(Loader, LoggingMixin):
+
+    '''Write data as jsonl to filepath.'''
+
+    def load(self, data:Data, input_filepath:Path) -> None:
+        # TODO: test if this works. Is it worthwhile implementing?
+        if data:
+            output_filepath = config.TMP_PATH / f'{input_filepath.stem}.jsonl'
+            self.info(f'Writing data to {output_filepath}')
+            with open(output_filepath, 'a') as f:
+                f.write(json.dumps(data['document'].to_dict()) + '\n')
+            data['session'].close()
+
+
+@register
+class DBLoader(Loader, LoggingMixin):
+
+    '''Load data into database.'''
+
+    def load(self, data:Data, *args, **kwargs) -> None:
+        if data:
+            self.info('Loading data into database')
+            a = data['article']
+            a.save()
+            for _, x in data['identifiers']:
+                x.article_id = a.meta.id
+                x.save()
+            for x in data['sentences']:
+                x.save()
+            for x in data['spans']:
+                x.save()
+            for x in data['substances']:
+                x.save()
+
+
+class Parallel(LoggingMixin):
+
+    '''Parallel processing.'''
+
+    @timer
+    def process(self, func, data:list, n:int=10) -> list:
+        '''Run a function func on a list of data on n processes.'''
+        if isinstance(func, partial):
+            name = func.func.__name__
+        else:
+            name = func.__name__
+        self.info(f'Running {name} on {n} processes...')
+        with multiprocessing.Pool(processes=n) as pool:
+            results = pool.map(func, data)
+            return results
