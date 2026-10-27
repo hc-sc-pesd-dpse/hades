@@ -1,0 +1,15 @@
+# Directories.
+assets/
+data/
+logs/
+tmp/
+
+# Files.
+config.toml
+
+# Python-specific.
+venv/
+__pycache__/
+
+# Testing.
+.coverage
