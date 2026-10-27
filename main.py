@@ -84,8 +84,6 @@ def get_args():
     parser.add_argument('-c', '--commit', action='store_true', required=False, help='commit changes')
     parser.add_argument('-s', '--substance_etl', action='store_true', required=False, help='run substance etl')
     parser.add_argument('-a', '--article_etl', action='store_true', required=False, help='run article etl')
-    parser.add_argument('-q', '--queries', action='store_true', required=False, help='run queries')
-    parser.add_argument('-d', '--doc_stats', type=int, required=False, help='run stats for given document id')
     return parser.parse_args()
 
 
@@ -111,18 +109,3 @@ if __name__ == '__main__':
         print(f'{elapsed / n_doc = }')
         print(f'{elapsed / n_sent = }')
         print(f'{elapsed / n_span = }')
-
-    elif args.queries:
-        from db.queries import get_counts
-        print('Record counts by table')
-        counts, timing = get_counts()
-        print(counts)
-        print(f'Took {timing:.3f} s')
-
-    elif args.doc_stats:
-        from db.stats import get_stats
-        print(f'Getting stats for document id = {args.doc_stats} ...')
-        d, timing = get_stats(document_ids=[args.doc_stats], column='raw_text')
-        print(d)
-        print(f'Took {timing:.3f} s')
-
