@@ -1,0 +1,1 @@
+from .substance_info_card import substance_info_card as substance_info_card

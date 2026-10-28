@@ -1,0 +1,28 @@
+import dash_bootstrap_components as dbc
+import pandas as pd
+import plotly.express as px
+from dash import dcc, html
+
+from frontend.components.general.custom_components import heading, rowcol
+
+stats_alert = rowcol(dbc.Alert(dbc.Row([
+    dbc.Col(html.P("x articles found (y unique) in z seconds on t time"), width=7, className='align-self-center'), 
+    dbc.Col([
+        dbc.Button(['Query Info ', dbc.Badge('1')], size='sm', id='query-info-btn'),
+        dbc.Button(['Sub-Query Info ', dbc.Badge(-1)], size='sm', id='subquery-info-btn'),
+        dbc.Button(['Fetch Info ', dbc.Badge(-1)], size='sm', id='fetch-info-btn'),
+    ], width=5, className='d-grid gap-2 d-md-flex justify-content-md-end'),
+])))
+
+score_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='score-histogram')
+year_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='year-histogram')
+
+substance_stats = dbc.Row([
+    dbc.Col(score_histogram, md=6),
+    dbc.Col(year_histogram, md=6)
+])
+
+substance_summary = dbc.Row([
+    dbc.Col(heading("Summary of Substance")),
+    substance_stats
+])
