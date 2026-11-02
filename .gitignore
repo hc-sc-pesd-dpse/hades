@@ -9,6 +9,7 @@ config.toml
 
 # Python-specific.
 venv/
+venv_es9/
 __pycache__/
 
 # Testing.

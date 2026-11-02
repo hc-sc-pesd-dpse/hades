@@ -27,8 +27,9 @@ mixins.configure_logging_json(
 mixins.correlation_id.set(d['logging']['correlation_id'])
 
 # Configure services.
-ES_URL = f"{d['services']['db']['host']}:{d['services']['db']['port']}"
-ES_INDEX_NAME = d['services']['db']['dbname']
+t = d['services']['db']
+ES_URL = f"https://{t['username']}:{t['password']}@{t['host']}:{t['port']}"
+ES_INDEX_NAME = t['dbname']
 
 # Configure lookup.
 LOOKUP_PATH = Path(d['services']['lookup']['filepath'])

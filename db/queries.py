@@ -1,10 +1,10 @@
-from elasticsearch_dsl import A, FacetedSearch, TermsFacet
-from elasticsearch_dsl.response import Response
+from elasticsearch.dsl import A, FacetedSearch, TermsFacet
+from elasticsearch.dsl.response import Response
 from rich import print
 
 from common import config
 from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
-from db.models import Article, Span
+from db.models import Article, ArticleIdentifier, Span
 
 
 class ArticleSearch(FacetedSearch):
@@ -24,6 +24,22 @@ class ArticleSearch(FacetedSearch):
         # Add filter by doctype.
         s = super().search()
         return s.filter('term', doctype=Doctype.ARTICLE)
+
+
+class ArticleIdentifierSearch(FacetedSearch):
+
+    index = config.ES_INDEX_NAME
+    doc_types = [ArticleIdentifier]
+    fields =['article_id', 'identifier', 'identifier_type']
+
+    facets = {
+        'article_id': TermsFacet(field='article_id')
+    }
+
+    def search(self):
+        # Add filter by doctype.
+        s = super().search()
+        return s.filter('term', doctype=Doctype.ARTICLE_IDENTIFIER)
 
 
 def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
