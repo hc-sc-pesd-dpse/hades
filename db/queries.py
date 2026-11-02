@@ -4,7 +4,7 @@ from rich import print
 
 from common import config
 from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
-from db.models import Article, Span
+from db.models import Article, Span, ArticleIdentifier
 
 
 class ArticleSearch(FacetedSearch):
@@ -25,6 +25,22 @@ class ArticleSearch(FacetedSearch):
         s = super().search()
         return s.filter('term', doctype=Doctype.ARTICLE)
 
+
+class ArticleIdentifierSearch(FacetedSearch):
+
+    index = config.ES_INDEX_NAME
+    doc_types = [ArticleIdentifier]
+    fields = ['article_id', 'doctype', 'identifier']
+
+    facets = {
+        'article_id': TermsFacet(field='article_id'),
+        'doctype': TermsFacet(field='doctype'), 
+        'identifier': TermsFacet(field='identifier')
+    }
+
+    def search(self):
+        s = super().search()
+        return s.filter('term', doctype=Doctype.ARTICLE_IDENTIFIER)
 
 def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
     '''Get NER and SVO span label counts.'''
