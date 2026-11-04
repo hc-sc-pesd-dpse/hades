@@ -10,38 +10,49 @@ from frontend.components import data_table, query_form, substance_summary
 from frontend.components.general.custom_components import heading
 from frontend.pages.home_page import substance_info_card
 from frontend.utils import image
+from tqdm import tqdm
 
-TEMP_TABLE = pd.DataFrame([
-    {"id": 1, "relevance":0.68, "PMID": 234420, "DOI": "12343.124", "Year": 2010, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 2, "relevance":0.63, "PMID": 232344, "DOI": "12343.124", "Year": 2015, "Journal": "Nature", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 3, "relevance":0.23, "PMID": 235254, "DOI": "12343.124", "Year": 2009, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 4, "relevance":0.5, "PMID": 654543, "DOI": "12343.124", "Year": 2025, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 5, "relevance":0.12, "PMID": 564565, "DOI": "12343.124", "Year": 2018, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 6, "relevance":0.84, "PMID": 457343, "DOI": "12343.124", "Year": 2010, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-    {"id": 7, "relevance":0.123, "PMID": 473453, "DOI": "12343.124", "Year": 2019, "Journal": "Andrologia", "Abstract": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam libero tortor, consectetur at cursus in, gravida sed massa. Quisque bibendum velit et quam eleifend, et volutpat diam vestibulum. Sed nec tincidunt dui. Praesent efficitur scelerisque volutpat. Suspendisse eu turpis a urna rhoncus tempus. Nunc sit amet massa faucibus, facilisis ex id, faucibus velit. Integer lobortis turpis ut neque tempus, eu commodo arcu tempus. In semper aliquam venenatis. Duis molestie elit id faucibus ultrices."},
-])
 COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
 
 
-def get_related_documents(casrn: str) -> list[Article]:
-    substance = queries.get_substance_and_documents(casrn)
-    if not substance:
-        return []
-    
-    documents = substance.documents
+def get_related_documents(casrn: str):
+    article_search = queries.ArticleSearch()
+    print(article_search)
+    try:
+        documents = list(
+            article_search.search()
+            .query("match", casrn=casrn).scan())
+        print("documents", len(documents))
+    except Exception as e: 
+        print(e)
+        return
+
+    ids = [document.meta.id for document in documents]
+    print("ids", len(ids))
+
+    document_ids_results = list(
+        queries.ArticleIdentifierSearch().search()
+        .query("terms", article_id=ids).scan())
+
+    documents_ids = {}
+    for id in document_ids_results:
+        document = documents_ids.get(id.article_id, [])
+        document.append(id)
+
+        documents_ids[id.article_id] = document 
 
     related_documents = []
 
     for document in documents:
-        identifiers = document.identifiers
+        ids = documents_ids.get(document.meta.id, [])
 
         related_documents.append(
             {
-                "id": document.id, 
-                "title": f"[{document.title}]({BASE_URL}document/{document.id})", 
+                "id": document.meta.id, 
+                "title": f"[{document.title}]({BASE_URL}document/{document.meta.id})", 
                 "journal": document.journal, 
                 "year": document.year, 
-                "identifiers": get_external_links(identifiers)
+                "identifiers": get_external_links(ids)
             }
         )
     return pd.DataFrame(related_documents)

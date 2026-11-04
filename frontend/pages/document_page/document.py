@@ -68,7 +68,7 @@ def get_presentable_abstract(sentences):
 
 def layout(id=None, **unknown_queries):
 
-    document = queries.get_document(id)
+    document = queries.ArticleSearch.search(filter={"_id": id})
     
     if not document:
         return get_no_document_layout(id)
