@@ -7,9 +7,15 @@ navbar = dbc.NavbarSimple(
     [
         dbc.NavItem(dbc.NavLink(
             [
+                html.I(className='fa-solid fa-fw fa-circle-user'),
+                'Custom'
+            ], 
+        id="custom-link", href=f"{BASE_URL}custom")),
+        dbc.NavItem(dbc.NavLink(
+            [
                 html.I(className='fa-solid fa-fw fa-circle-question'),
                 'Help'
-            ], 
+            ],
         id="help-link", href="#")), 
 
         dbc.NavItem(dbc.NavLink(
