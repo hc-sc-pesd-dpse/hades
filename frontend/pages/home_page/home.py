@@ -128,7 +128,7 @@ def update_related_article_table(casrn: str):
     if casrn:
         data = get_related_documents(casrn)
 
-        columns = ["id", "title", "year", "journal", "identifiers"]
+        columns = ["title", "year", "journal", "identifiers"]
         doc_table = data_table(data, columns, presentation={"title": "markdown", "identifiers": "markdown"}, id="document-table", sort_column_id="title")
 
         if len(data) == 0:
