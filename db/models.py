@@ -87,6 +87,8 @@ class Article(Base):
     first_author = Text(analyzer=better_analyzer, term_vector='with_positions_offsets', fields={'keyword': Keyword()})
     reference = Keyword()
     casrn = Keyword(multi=True) # List of casrns article is associated with.
+    created = Date()
+    
 
     def set_added_fields(self):
         self.doctype = Doctype.ARTICLE
