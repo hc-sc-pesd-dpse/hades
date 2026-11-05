@@ -106,16 +106,17 @@ def layout():
     prevent_initial_call=True
 )
 def update_substance_image_options(casrn: str):
+    if casrn:
 
-    # Get image options 
-    options = image.get_image_options(casrn)
-    if options:
-        image_path = image.get_image_path(casrn, options[0])
-        value = options[0]
-        print("image_path", image.get_image_path(casrn, options[0]))
-        print("actual graph", dash.get_asset_url(image_path))
+        # Get image options 
+        options = image.get_image_options(casrn)
+        if options:
+            image_path = image.get_image_path(casrn, options[0])
+            value = options[0]
+            print("image_path", image.get_image_path(casrn, options[0]))
+            print("actual graph", dash.get_asset_url(image_path))
 
-        return dash.get_asset_url(image_path), options, value
+            return dash.get_asset_url(image_path), options, value
 
     return None, [], None
 
