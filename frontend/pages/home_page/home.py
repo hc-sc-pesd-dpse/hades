@@ -2,15 +2,16 @@ import dash
 import dash_bootstrap_components as dbc
 import pandas as pd
 from dash import Input, Output, State, callback, dcc, html
+from tqdm import tqdm
 
 from db import queries
-from db.models import Article, ArticleIdentifier
+from db.enums import Doctype
+from db.models import ArticleIdentifier, Substance
 from frontend.app_settings import BASE_URL
 from frontend.components import data_table, query_form, substance_summary
-from frontend.components.general.custom_components import heading
+from frontend.components.general.custom_components import heading, standard_list, description_list
 from frontend.pages.home_page import substance_info_card
 from frontend.utils import image
-from tqdm import tqdm
 
 COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
 
@@ -101,13 +102,12 @@ def layout():
     Output('substance-image', 'src', allow_duplicate=True),
     Output('substance-image-menu', 'options'),
     Output('substance-image-menu', 'value'),
-    Output('document-table-div', 'children'),
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
-def update_substance_info(casrn: str):
-    print("Casrn", casrn)
-    
+def update_substance_image_options(casrn: str):
+
+    # Get image options 
     options = image.get_image_options(casrn)
     if options:
         image_path = image.get_image_path(casrn, options[0])
@@ -115,14 +115,55 @@ def update_substance_info(casrn: str):
         print("image_path", image.get_image_path(casrn, options[0]))
         print("actual graph", dash.get_asset_url(image_path))
 
+        return dash.get_asset_url(image_path), options, value
+
+    return None, [], None
+
+
+@callback(
+    Output('document-table-div', 'children'), 
+    Input('casrn-input', 'value')
+)
+def update_related_article_table(casrn: str):
+    if casrn:
         data = get_related_documents(casrn)
 
         columns = ["id", "title", "year", "journal", "identifiers"]
-        doc_table = data_table(data, columns, presentation={"title": "markdown", "identifiers": "markdown"}, id="document-table", sort_column_id="id")
+        doc_table = data_table(data, columns, presentation={"title": "markdown", "identifiers": "markdown"}, id="document-table", sort_column_id="title")
 
-        return dash.get_asset_url(image_path), options, value, doc_table
+        if len(data) == 0:
+            return html.Span("No related article")
+        return doc_table
 
-    return None, [], None, None
+
+@callback(
+    Output('names-accordion', 'children'), 
+    Output('names-accordion', 'title'), 
+    Output('general-info-accordion', 'children'),
+    Output('substance-info-accordion', 'active_item'),
+    Input('casrn-input', 'value')
+)
+def update_substance_info(casrn: str):
+    if casrn:
+
+        s = (Substance.search()
+            .query('match', doctype=Doctype.SUBSTANCE)
+            .query('match', casrn=casrn))
+
+        substance = s.execute()[0]
+
+        if substance:
+
+            general_info = description_list({
+                "created": substance.created.date(),
+            })
+
+            names = substance.name.split(", ")
+
+            return standard_list(names), f"Names ({len(names)})", general_info, 'names-accordion'
+
+    return html.Span("Select a substance to start"), "Names", html.Span("Select a substance to start"), None
+        
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),
@@ -131,6 +172,7 @@ def update_substance_info(casrn: str):
     prevent_initial_call=True
 )
 def update_substance_image(casrn: str, option: str):
-    image_path = image.get_image_path(casrn, option)
-    return dash.get_asset_url(image_path)
+    if casrn:
+        image_path = image.get_image_path(casrn, option)
+        return dash.get_asset_url(image_path)
 

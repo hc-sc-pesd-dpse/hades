@@ -23,11 +23,15 @@ d = {
     'GC Inventories': inventories
 }
 name_count = 1
-substance_info_accorion = dbc.Row([
+substance_info_accordion = dbc.Row([
     dbc.Accordion([
-        dbc.AccordionItem(standard_list(inventories), title=f"GC Inventories ({len(inventories)})"), 
-        dbc.AccordionItem(description_list(d), title=f"Names ({name_count})")
-    ], start_collapsed=False)
+        dbc.AccordionItem(id="names-accordion", 
+                          item_id="names-accordion", 
+                          title="Names"),
+        dbc.AccordionItem(id="general-info-accordion", 
+                          item_id="general-info-accordion", 
+                          title="General Info")
+    ], id="substance-info-accordion")
 ])
 
 substance_info_card = dbc.Row([
@@ -37,7 +41,7 @@ substance_info_card = dbc.Row([
         dbc.CardBody([
             dbc.Row([
                 dbc.Col(substance_image_row, width=3),
-                dbc.Col(substance_info_accorion, width=9)
+                dbc.Col(substance_info_accordion, width=9)
             ])
         ])
     ], className="mb-3")
