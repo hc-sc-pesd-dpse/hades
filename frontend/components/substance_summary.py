@@ -17,12 +17,12 @@ stats_alert = rowcol(dbc.Alert(dbc.Row([
 score_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='score-histogram')
 year_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='year-histogram')
 
-substance_stats = dbc.Row([
-    dbc.Col(score_histogram, md=6),
-    dbc.Col(year_histogram, md=6)
-])
-
-substance_summary = dbc.Row([
-    dbc.Col(heading("Summary of Substance")),
-    substance_stats
-])
+substance_summary = html.Div([
+                        heading("Summary of Substance"),
+                        dbc.Row([
+                            dbc.Col(year_histogram, md=6),
+                            dbc.Col([
+                                html.H4("Publication Year"), 
+                                year_histogram], md=6)
+                        ])
+                    ])

@@ -7,8 +7,10 @@ from tqdm import tqdm
 from db import queries
 from db.enums import Doctype
 from db.models import ArticleIdentifier, Substance
+from db.queries import get_most_common
+import plotly.express as px
 from frontend.app_settings import BASE_URL
-from frontend.components import data_table, query_form
+from frontend.components import data_table, query_form, substance_summary
 from frontend.components.general.custom_components import (
     description_list,
     heading,
@@ -21,12 +23,13 @@ COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
 
 
 def get_related_documents(casrn: str):
-    article_search = queries.ArticleSearch()
+    year_counts = {}
     try:
-        documents = list(
-            article_search.search()
-            .query("match", casrn=casrn).scan())
+        query = queries.ArticleSearch().search().query("match", casrn=casrn)
+        documents = list(query.scan())
         print("documents", len(documents))
+
+        year_counts = get_most_common(query, "year", order={"_key": "asc"})
     except Exception as e: 
         print(e)
         return
@@ -58,7 +61,7 @@ def get_related_documents(casrn: str):
                 "identifiers": get_external_links(ids)
             }
         )
-    return pd.DataFrame(related_documents)
+    return pd.DataFrame(related_documents), year_counts
 
 
 dash.register_page(
@@ -97,7 +100,7 @@ def layout():
             dbc.Col(query_form, className="col-4"), 
             dbc.Col(substance_info_card, className="col-8")
         ], className="g-10"),
-        
+        substance_summary,
         article_table(), 
     ])
 
@@ -127,18 +130,24 @@ def update_substance_image_options(casrn: str):
 
 @callback(
     Output('document-table-div', 'children'), 
+    Output('year-histogram', 'figure'),
     Input('casrn-input', 'value')
 )
 def update_related_article_table(casrn: str):
     if casrn:
-        data = get_related_documents(casrn)
+        data, year_counts = get_related_documents(casrn)
 
         columns = ["title", "year", "journal", "identifiers"]
         doc_table = data_table(data, columns, presentation={"title": "markdown", "identifiers": "markdown"}, id="document-table", sort_column_id="title")
 
+        
         if len(data) == 0:
-            return html.Span("No related article")
-        return doc_table
+            return html.Span("No related article"), px.histogram(pd.DataFrame([]))
+
+        df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
+        histogram = px.histogram(df, "Year", "Count")
+        
+        return doc_table, histogram
 
 
 @callback(
@@ -180,4 +189,3 @@ def update_substance_image(casrn: str, option: str):
     if casrn:
         image_path = image.get_image_path(casrn, option)
         return dash.get_asset_url(image_path)
-
