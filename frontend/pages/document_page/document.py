@@ -12,6 +12,7 @@ from frontend.pages.document_page import (
     abstract_display,
     metadata_card,
     stats_display,
+    label_count_bar_chart
 )
 
 dash.register_page(__name__, path_template="/document/<id>")
@@ -93,7 +94,7 @@ def layout(id=None, **unknown_queries):
 
     
 @callback(
-    Output('label-stats-table', 'children'), 
+    Output('label-stats-div', 'children'), 
     Input("document-id", "data"), 
 )
 def update_label_counts(id):
@@ -103,10 +104,10 @@ def update_label_counts(id):
 
     
     df = pd.DataFrame(label_counts, columns=["key", "doc_count"])
+    chart = label_count_bar_chart(df)
     table = data_table(df, display_columns=["key", "doc_count"])
 
-    return table
-
+    return [chart, table]
 
 @callback(
     Output("document-abstract", "children"), 

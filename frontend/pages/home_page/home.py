@@ -8,8 +8,12 @@ from db import queries
 from db.enums import Doctype
 from db.models import ArticleIdentifier, Substance
 from frontend.app_settings import BASE_URL
-from frontend.components import data_table, query_form, substance_summary
-from frontend.components.general.custom_components import heading, standard_list, description_list
+from frontend.components import data_table, query_form
+from frontend.components.general.custom_components import (
+    description_list,
+    heading,
+    standard_list,
+)
 from frontend.pages.home_page import substance_info_card
 from frontend.utils import image
 
@@ -93,7 +97,7 @@ def layout():
             dbc.Col(query_form, className="col-4"), 
             dbc.Col(substance_info_card, className="col-8")
         ], className="g-10"),
-        substance_summary,
+        
         article_table(), 
     ])
 
