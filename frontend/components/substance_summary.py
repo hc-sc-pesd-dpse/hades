@@ -23,6 +23,7 @@ substance_summary = html.Div([
                             dbc.Col(year_histogram, md=6),
                             dbc.Col([
                                 html.H4("Publication Year"), 
-                                year_histogram], md=6)
+                                dcc.Loading(year_histogram, style={"minHeight": "200px"}, type='circle')
+                                ], md=6)
                         ])
                     ])
