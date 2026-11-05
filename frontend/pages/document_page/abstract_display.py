@@ -49,7 +49,6 @@ def merge_intervals(intervals):
 
 def get_presentable_abstract(spans: list[Span], sentence: Sentence):
 
-    spans = sentence.spans
     text = sentence.text
 
     if spans:
@@ -90,12 +89,12 @@ def get_presentable_abstract(spans: list[Span], sentence: Sentence):
         )
     
 
-def layout(abstract: list[Sentence]) -> html.Div:
+def layout(spans: dict[list[Span]], abstract: list[Sentence]) -> html.Div:
 
     return html.Div([
         dbc.Row(
             dbc.Col(
-                get_presentable_abstract(sentence)
+                get_presentable_abstract(spans.get(sentence.meta.id), sentence)
             )
         )
         for sentence in abstract

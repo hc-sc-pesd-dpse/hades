@@ -4,7 +4,7 @@ from rich import print
 
 from common import config
 from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
-from db.models import Article, Span, ArticleIdentifier, Sentence
+from db.models import Article, ArticleIdentifier, Sentence, Span
 
 
 class ArticleSearch(FacetedSearch):

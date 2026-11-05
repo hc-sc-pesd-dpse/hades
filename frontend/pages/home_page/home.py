@@ -17,7 +17,6 @@ COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
 
 def get_related_documents(casrn: str):
     article_search = queries.ArticleSearch()
-    print(article_search)
     try:
         documents = list(
             article_search.search()
@@ -28,7 +27,6 @@ def get_related_documents(casrn: str):
         return
 
     ids = [document.meta.id for document in documents]
-    print("ids", len(ids))
 
     document_ids_results = list(
         queries.ArticleIdentifierSearch().search()

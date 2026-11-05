@@ -30,4 +30,4 @@ def serve_layout() -> html.Div:
 app.layout = serve_layout
 
 if __name__ == "__main__":
-    app.run(port=8050, debug=False)
+    app.run(port=8050, debug=True)

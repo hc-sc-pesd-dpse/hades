@@ -3,7 +3,6 @@ from dash import dcc, html
 import frontend.components.general.custom_components as du
 
 
-
 def layout() -> html.Div:
     return html.Div([
         du.heading("Stats"),

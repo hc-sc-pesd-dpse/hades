@@ -30,9 +30,6 @@ def layout(document, document_ids) -> html.Div:
     if document.created:
         document_metadata.append({"type": "Created", "value": document.created.date()})
 
-    if document.modified:
-        document_metadata.append({"type": "Modified", "value": document.modified.date()})
-
     info_row_content = identifiers_row(document_ids)
     
     info_row_content += [
@@ -45,7 +42,9 @@ def layout(document, document_ids) -> html.Div:
         dbc.Row(info_row_content), 
         html.Div(children=[
             du.heading("Abstract"),
-            dcc.Loading(children=html.Div(id="document-abstract"), type="graph")
+            html.Div(id="document-abstract", children=[
+                html.P(document.abstract)
+            ])
         ])
         
     ])
