@@ -86,14 +86,19 @@ def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
     print(r.took)
     return [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
 
-def get_most_common(cls, field:str) -> list:
-    '''Get most common values for given cls and field.'''
-    a = A('terms', field=field)
-    s = cls.search().query('exists', field=field)
+def get_most_common(search, field:str, size:int=100, order=None) -> list:
+    '''Get most common values for given search query and field.'''
+    a = A('terms', 
+          field=field, 
+          size=size, 
+          order=order if order else {"_count": "desc"}
+        )
+    s = search.query('exists', field=field)
     s.aggs.bucket('top_terms', a)
     r = s.execute()
-    return [x.key for x in r.aggs.top_terms.buckets]
+    return {x.key: x.doc_count for x in r.aggs.top_terms.buckets}
 
+    
 def get_cardinality(cls, field:str) -> int:
     '''Get count of distinct values for given cls and field.'''
     a = A('cardinality', field=field)
