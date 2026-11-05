@@ -5,7 +5,7 @@ from dash import dcc, html
 from spacy import displacy
 from spacy.lang.en import English
 
-from db.models import Sentence
+from db.models import Sentence, Span
 
 SPANS_COLOURS = {
     "ADVERSE_EFFECT": "#D9361E", 
@@ -47,7 +47,7 @@ def merge_intervals(intervals):
 
     return merged
 
-def get_presentable_abstract(sentence: Sentence):
+def get_presentable_abstract(spans: list[Span], sentence: Sentence):
 
     spans = sentence.spans
     text = sentence.text
@@ -69,10 +69,25 @@ def get_presentable_abstract(sentence: Sentence):
         except Exception as e:
             print(e)
 
-        print(highlighted)
-        return dcc.Markdown(highlighted, dangerously_allow_html=True)
+        return html.Div(
+            dcc.Markdown(highlighted, dangerously_allow_html=True), 
+            style={
+                "backgroundColor": "#f3f4f6",  # light grey
+                "padding": "10px 12px",
+                "marginBottom": "8px",         # spacing between cells
+                "borderRadius": "6px",
+            },
+        )
     else:
-        return html.Span(text)
+        return html.Span(text, 
+                        style={
+                            "backgroundColor": "#f3f4f6",
+                            "padding": "10px 12px",
+                            "marginBottom": "8px",
+                            "borderRadius": "6px",
+                            "lineHeight": "1.2",
+                        },
+        )
     
 
 def layout(abstract: list[Sentence]) -> html.Div:
