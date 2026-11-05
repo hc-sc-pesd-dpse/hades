@@ -62,7 +62,16 @@ class SentenceSearch(FacetedSearch):
 class SpanSearch(FacetedSearch):
     index = config.ES_INDEX_NAME
     doc_types = [Span]
-    fields = ['normalized_text', '']
+    fields = ['normalized_text', 'article_id', 'sentence_id', 'label', '_type']
+
+    facets = {
+        'normalized_text': TermsFacet(field='normalized_text'), 
+    }
+
+    def search(self):
+        s = super().search()
+        return s.filter('term', doctype=Doctype.SPAN)
+
 
 def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
     '''Get NER and SVO span label counts.'''
