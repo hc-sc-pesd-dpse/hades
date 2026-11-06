@@ -2,7 +2,7 @@ import dash_bootstrap_components as dbc
 from dash import Dash, html, page_container
 
 from frontend.app_settings import BASE_URL
-from frontend.components import navbar
+from frontend.components import navbar, footer
 
 app = Dash(name=__name__,
            title="HADES: Health Canada Automated Data Extraction System",
@@ -23,7 +23,8 @@ def serve_layout() -> html.Div:
             dbc.Container(
                 page_container, 
                 className="my-2"
-            )
+            ), 
+            footer
         ]
     )
 
