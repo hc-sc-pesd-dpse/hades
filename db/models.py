@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 
-from elasticsearch_dsl import (
+from elasticsearch.dsl import (
     Date,
     Document,
     Integer,
@@ -18,7 +18,14 @@ from .enums import Doctype
 
 # Set default connection to ES for all document models.
 # When using multiprocessing during document save, best to set a short timeout and allow retries.
-connections.create_connection(hosts=[config.ES_URL], timeout=5, max_retries=5, retry_on_timeout=True)
+connections.create_connection(
+    hosts=[config.ES_URL],
+    verify_certs=False,
+    ssl_show_warn=False,
+    request_timeout=60,
+    max_retries=3,
+    retry_on_timeout=True,
+)
 
 
 class Base(Document):

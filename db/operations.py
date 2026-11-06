@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from elasticsearch import Elasticsearch
+from elasticsearch.dsl import Search
 from elasticsearch.helpers import bulk
-from elasticsearch_dsl import Search
 
 from common import config
 from common.utilities import get_timestamp, read_jsonl
@@ -23,7 +23,7 @@ def load_fixture(filepath:Path):
         hosts=[config.ES_URL],
         verify_certs=False,
         ssl_show_warn=False,
-        timeout=60,
+        request_timeout=60,
         max_retries=3,
         retry_on_timeout=True,
     )
