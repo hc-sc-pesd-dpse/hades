@@ -115,8 +115,7 @@ def update_casrn_cached_list(casrn):
     search = (Substance().search()
                        .query("prefix", casrn=clean_casrn)
                        .query("match", doctype=Doctype.SUBSTANCE)
-                       .scan()
-                       .sort("casrn")
+                       [:20]
                        )
 
     possible_casrns = [html.Option(value=data.casrn) for data in search]
