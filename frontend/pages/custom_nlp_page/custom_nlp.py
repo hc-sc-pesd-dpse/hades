@@ -12,33 +12,28 @@ transformer = MultiTransformer()
 ner_transformer = NERTransformer()
 
 def input_div() -> html.Div:
-    return html.Div(
-        dbc.Row([
-            html.H3("Custom Text"), 
-            dcc.Textarea(id="custom-text-textarea", 
-                         placeholder="Type your text here", style={
-                            "width": "100%",
-                            "height": "500px",
-                            "padding": "12px",
-                            "resize": "vertical",
-                        },), 
-            dbc.Button("Submit", color="primary", className="me=1", id="submit-button")
-        ])
-    , className="mb-4")
+    return html.Div([
+        html.H3("Custom Text"), 
+        dcc.Textarea(id="custom-text-textarea", 
+                        placeholder="Type your text here", style={
+                        "width": "100%",
+                        "height": "500px",
+                        "padding": "12px",
+                        "resize": "vertical",
+                    },), 
+        dbc.Button("Submit", color="primary", className="me-1 w-100", id="submit-button", style={
+            "height": "40px"
+        })
+    ], className="mb-10 p-2")
 
 def output_div() -> html.Div:
-    return html.Div([
-        html.H3("NLP Output"),
-        dcc.Loading(html.Div(id="nlp-output-div"), type="circle")
-    ])
+    return dcc.Loading(
+        html.Div(id="nlp-output-div", className="py-5 px-2"), 
+        type="circle")
 
 def layout():
      return dbc.Container(
         [
-            html.H1(
-                "Custom NLP Analyzer",
-                className="text-center my-4"
-            ),
             dbc.Row([
                 input_div(),
                 output_div()
@@ -70,4 +65,4 @@ def handle_sumbit_query(n_clicks, text):
 
         presentable_rows.append(presentable_nlp(spans, sentence))
 
-    return dbc.Row(presentable_rows)
+    return html.Div([html.H3("NLP Analysis"), dbc.Row(presentable_rows)])
