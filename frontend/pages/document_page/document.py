@@ -15,7 +15,7 @@ from frontend.pages.document_page import (
     label_count_bar_chart
 )
 
-dash.register_page(__name__, path_template="/document/<id>")
+dash.register_page(__name__, path_template="/document/<article_id>")
 
 def get_no_document_layout(article_id):
     
