@@ -17,7 +17,7 @@ from frontend.components.general.custom_components import (
     standard_list,
 )
 from frontend.pages.home_page import substance_info_card
-from frontend.utils import image
+from frontend.utils import image, casrn as casrn_preprocessing
 
 COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
 
@@ -104,6 +104,26 @@ def layout():
         article_table(), 
     ])
 
+
+@callback(
+    Output('cached-casrn-list', 'children'), 
+    Input('casrn-input', 'value')
+)
+def update_casrn_cached_list(casrn):
+
+    clean_casrn = casrn_preprocessing.clean_casrn(casrn)
+    search = (Substance().search()
+                       .query("prefix", casrn=clean_casrn)
+                       .query("match", doctype=Doctype.SUBSTANCE)
+                       .scan()
+                       .sort("casrn")
+                       )
+
+    possible_casrns = [html.Option(value=data.casrn) for data in search]
+
+    return possible_casrns
+    
+    
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),

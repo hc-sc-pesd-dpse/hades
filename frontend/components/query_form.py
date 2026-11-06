@@ -4,14 +4,13 @@ from dash import Input, Output, callback, html
 from frontend.components.general import custom_components as du
 from frontend.utils.casrn import clean_casrn, validate_casrn
 
-SYNONYM_OPTIONS = ['MeSH', 'CompTox', 'IUPAC', 'GC Inventories']
 
 title = du.heading("Query")
 
 
 cached_casrns = html.Datalist(
     id="cached-casrn-list", 
-    children=[html.Option(value=x) for x in []] # TODO: Get the CAS RN list from backend
+    children=[html.Option(value=x) for x in []] 
 )
 
 
@@ -29,14 +28,6 @@ casrn_input = dbc.Row([
     ]), 
     html.Div(id='casrn-validation-status')
 ])
-
-synonym_input_by_source = du.multiselect_new(
-    label='Substance Names',
-    id='synonym-input-source',
-    options=SYNONYM_OPTIONS,
-    values=SYNONYM_OPTIONS,
-    cb_value=True,
-)
 
 synonym_input_by_name = du.multiselect_new(
     label='Substance Names',
@@ -105,5 +96,6 @@ def update_casrn_validation_status(casrn):
 query_form = du.rowcol([
     title, 
     casrn_input, 
+    cached_casrns,
     submit_button
 ])
