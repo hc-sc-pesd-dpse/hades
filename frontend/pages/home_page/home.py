@@ -41,11 +41,11 @@ def get_related_documents(casrn: str):
         .query("terms", article_id=ids).scan())
 
     documents_ids = {}
-    for id in document_ids_results:
-        document = documents_ids.get(id.article_id, [])
-        document.append(id)
+    for document_id in document_ids_results:
+        document = documents_ids.get(document_id.article_id, [])
+        document.append(document_id)
 
-        documents_ids[id.article_id] = document 
+        documents_ids[document_id.article_id] = document 
 
     related_documents = []
 

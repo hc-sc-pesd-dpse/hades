@@ -17,11 +17,11 @@ from frontend.pages.document_page import (
 
 dash.register_page(__name__, path_template="/document/<id>")
 
-def get_no_document_layout(id):
+def get_no_document_layout(article_id):
     
     return html.Div([
         html.H1("404 Not Found"), 
-        html.P(f"No records of document with id {id}"), 
+        html.P(f"No records of document with id {article_id}"), 
         dcc.Link("Back to home", href=BASE_URL)
     ])
 
@@ -69,21 +69,21 @@ def get_presentable_abstract(sentences):
         
 
 
-def layout(id=None, **unknown_queries):
+def layout(article_id=None, **unknown_queries):
 
-    document = queries.Article.get(id=id)
+    document = queries.Article.get(id=article_id)
     
     if not document:
-        return get_no_document_layout(id)
+        return get_no_document_layout(article_id)
 
     document_ids = list(queries.ArticleIdentifier().search()
-                        .query("match", article_id=id)
+                        .query("match", article_id=article_id)
                         .query("match", doctype=Doctype.ARTICLE_IDENTIFIER)
                         )
 
     
     return html.Div([
-        dcc.Store(id="document-id", data=id),
+        dcc.Store(id="document-id", data=article_id),
         dcc.Store("label-counts"),
         dcc.Store("ner-value-counts"),
         dcc.Store("svo-value-counts"),
@@ -97,9 +97,9 @@ def layout(id=None, **unknown_queries):
     Output('label-stats-div', 'children'), 
     Input("document-id", "data"), 
 )
-def update_label_counts(id):
-    print("article_id1", id)
-    label_counts = queries.get_span_label_counts([id])
+def update_label_counts(article_id):
+    print("article_id1", article_id)
+    label_counts = queries.get_span_label_counts([article_id])
     print("document_stats", label_counts)
 
     
