@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 
-from elasticsearch.dsl import (
+from elasticsearch_dsl import (
     Date,
     Document,
     Integer,

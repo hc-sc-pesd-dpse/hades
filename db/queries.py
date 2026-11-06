@@ -1,5 +1,5 @@
-from elasticsearch.dsl import A, FacetedSearch, TermsFacet
-from elasticsearch.dsl.response import Response
+from elasticsearch_dsl import A, FacetedSearch, TermsFacet
+from elasticsearch_dsl.response import Response
 from rich import print
 
 from common import config

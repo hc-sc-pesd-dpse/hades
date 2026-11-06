@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from elasticsearch import Elasticsearch
-from elasticsearch.dsl import Search
+from elasticsearch_dsl import Search
 from elasticsearch.helpers import bulk
 
 from common import config
