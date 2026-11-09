@@ -1,6 +1,5 @@
-from elasticsearch_dsl import A, FacetedSearch, TermsFacet
-from elasticsearch_dsl.response import Response
-from rich import print
+from elasticsearch.dsl import A, FacetedSearch, TermsFacet
+from elasticsearch.dsl.response import Response
 
 from common import config
 from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
@@ -34,7 +33,7 @@ class ArticleIdentifierSearch(FacetedSearch):
 
     facets = {
         'article_id': TermsFacet(field='article_id'),
-        'doctype': TermsFacet(field='doctype'), 
+        'doctype': TermsFacet(field='doctype'),
         'identifier': TermsFacet(field='identifier')
     }
 
@@ -42,7 +41,7 @@ class ArticleIdentifierSearch(FacetedSearch):
         s = super().search()
         return s.filter('term', doctype=Doctype.ARTICLE_IDENTIFIER)
 
-    
+
 class SentenceSearch(FacetedSearch):
 
     index = config.ES_INDEX_NAME
@@ -65,7 +64,7 @@ class SpanSearch(FacetedSearch):
     fields = ['normalized_text', 'article_id', 'sentence_id', 'label', '_type']
 
     facets = {
-        'normalized_text': TermsFacet(field='normalized_text'), 
+        'normalized_text': TermsFacet(field='normalized_text'),
     }
 
     def search(self):
@@ -83,14 +82,13 @@ def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
     )
     s.aggs.bucket('label_terms', a)
     r = s.execute()
-    print(r.took)
     return [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
 
 def get_most_common(search, field:str, size:int=100, order=None) -> list:
     '''Get most common values for given search query and field.'''
-    a = A('terms', 
-          field=field, 
-          size=size, 
+    a = A('terms',
+          field=field,
+          size=size,
           order=order if order else {"_count": "desc"}
         )
     s = search.query('exists', field=field)
@@ -98,7 +96,7 @@ def get_most_common(search, field:str, size:int=100, order=None) -> list:
     r = s.execute()
     return {x.key: x.doc_count for x in r.aggs.top_terms.buckets}
 
-    
+
 def get_cardinality(cls, field:str) -> int:
     '''Get count of distinct values for given cls and field.'''
     a = A('cardinality', field=field)

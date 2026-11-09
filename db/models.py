@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 
-from elasticsearch_dsl import (
+from elasticsearch.dsl import (
     Date,
     Document,
     Integer,
@@ -95,7 +95,7 @@ class Article(Base):
     reference = Keyword()
     casrn = Keyword(multi=True) # List of casrns article is associated with.
     created = Date()
-    
+
 
     def set_added_fields(self):
         self.doctype = Doctype.ARTICLE
