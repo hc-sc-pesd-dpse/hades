@@ -1,10 +1,12 @@
 import dash
-from dash import html, dcc, callback, Input, Output, State
-import dash_bootstrap_components as dbc 
-from frontend.components import presentable_nlp
-from db.models import Article
-from pipeline.implementation import MultiTransformer, NERTransformer
+import dash_bootstrap_components as dbc
+from dash import Input, Output, State, callback, dcc, html
 from tqdm import tqdm
+
+from common.utilities import clean_string, remove_html_tags
+from db.models import Article
+from frontend.components import presentable_nlp
+from pipeline.implementation import MultiTransformer, NERTransformer
 
 dash.register_page(__name__, path="/custom")
 
@@ -52,6 +54,10 @@ def handle_sumbit_query(n_clicks, text):
 
     if not n_clicks or not text: 
         return
+
+    # Clean string 
+    text = remove_html_tags(text)
+    text = clean_string(text)
 
     text_article = Article(title="", abstract=text, meta={"id": 1})
     sentences = ner_transformer.prep_sentences(text_article)

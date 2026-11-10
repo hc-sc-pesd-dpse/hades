@@ -114,8 +114,6 @@ def article_table():
     header = heading("Related Articles")
     
     data = pd.DataFrame([])
-    columns = ["title", "year", "journal", "identifiers"]
-    presentation = {"title": "markdown", "identifiers": "markdown"}
     
     table_div = dcc.Loading(
         children=html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
