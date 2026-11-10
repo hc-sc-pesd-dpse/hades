@@ -258,7 +258,7 @@ def update_substance_info(casrn: str):
                 "created": substance.created.date(),
             })
 
-            names = substance.name.split(", ")
+            names = [substance.name] # Can be replaced by a list of substance names
 
             return standard_list(names), f"Names ({len(names)})", general_info, 'names-accordion'
 
