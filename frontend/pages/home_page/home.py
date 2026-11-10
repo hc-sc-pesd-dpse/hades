@@ -212,11 +212,12 @@ def update_related_article_table(casrn: str):
 
 @callback(
     Output("document-table-message-span", 'children'),
-    Input("document-table", "page_count"), 
+    Input("document-table", "filter_query"), 
     Input("document-table", "page_current"),
-    Input("documents-data", "data")
+    Input("documents-data", "data"), 
+    Input("document-table", "derived_virtual_data")
 )
-def update_table_message(page_count, page_current, documents):
+def update_table_message(filter_query, page_current, documents, filtered_data):
     count = len(documents)
 
     if count == 0:
@@ -225,7 +226,13 @@ def update_table_message(page_count, page_current, documents):
     lower = page_current * PAGE_SIZE + 1
     upper = page_current * PAGE_SIZE + PAGE_SIZE
 
-    return f"Showing {lower} to {min(upper, count)} of {count} articles"
+    if filter_query:
+        filtered_count = len(filtered_data)
+        if filtered_count == 0:
+            return f"Showing 0 to 0 of 0 articles (filtered from {count} articles)"
+        return f"Showing {lower} to {min(upper, filtered_count)} of {filtered_count} articles (filtered from {count} articles)"
+    else:
+        return f"Showing {lower} to {min(upper, count)} of {count} articles"
 
 
 @callback(
