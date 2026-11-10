@@ -1,8 +1,8 @@
 import dash_bootstrap_components as dbc
-from dash import Dash, html, page_container
+from dash import Dash, html, page_container, callback, Input, Output
 
 from frontend.app_settings import BASE_URL
-from frontend.components import navbar, footer
+from frontend.components import footer, navbar, info_modals
 
 app = Dash(name=__name__,
            title="HADES: Health Canada Automated Data Extraction System",
@@ -20,13 +20,49 @@ def serve_layout() -> html.Div:
     return html.Div(
         [
             navbar, 
-            dbc.Container(
-                page_container, 
-                className="my-2"
-            ), 
+            dbc.Container([
+                info_modals.help_modal, 
+                info_modals.about_modal, 
+                info_modals.stats_modal, 
+                info_modals.feedback_modal,
+                page_container,
+            ], className="my-2", fluid=True), 
             footer
         ]
     )
+
+
+@callback(
+    Output('help-modal', 'is_open'), 
+    Input('help-link', 'n_clicks'), 
+)
+def show_help_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('about-modal', 'is_open'), 
+    Input('about-link', 'n_clicks')
+)
+def show_about_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('stats-modal', 'is_open'), 
+    Input('stats-link', 'n_clicks')
+)
+def show_stats_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('feedback-modal', 'is_open'), 
+    Input('feedback-link', 'n_clicks')
+)
+def show_feedback_modal(n_clicks):
+    if n_clicks: return True
+
 
 app.layout = serve_layout
 
