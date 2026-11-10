@@ -59,7 +59,7 @@ def handle_sumbit_query(n_clicks, text):
     presentable_rows = []
     for sentence in tqdm(sentences, desc="Processing sentences"):
         try:
-            spans = transformer.prep_spans(sentence)
+            spans = transformer.prep_ner_spans(sentence)
         except Exception as e: 
             print(e)
 

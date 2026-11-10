@@ -129,7 +129,9 @@ def update_document_abstract(document_id):
                      .query("match", article_id=document_id).scan()
                 )   
     spans = list(queries.SpanSearch().search()
-                 .query("match", article_id=document_id).scan())
+                 .query("match", article_id=document_id)
+                 .exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
+                 .scan())
 
     grouped_spans = defaultdict(list)
     for span in spans: 
