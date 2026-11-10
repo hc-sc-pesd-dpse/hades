@@ -45,6 +45,8 @@ TABLE_COLUMNS = [
     },
 ]
 
+PAGE_SIZE = 20
+
 
 def get_related_documents(casrn: str):
     year_counts = {}
@@ -118,7 +120,7 @@ def article_table():
     table_div = dcc.Loading(
         children=html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
             html.Span(id="document-table-message-span"),
-            data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_column_id="year")
+            data_table(data, page_size=PAGE_SIZE, column_mapping=TABLE_COLUMNS, id="document-table", sort_column_id="year")
         ]), 
         type="graph", 
     )
@@ -128,6 +130,7 @@ def article_table():
 
 def layout():
     return html.Div([
+        dcc.Store(id="documents-data"),
         dbc.Row([
             dbc.Col(query_form, className="col-4"), 
             dbc.Col(substance_info_card, className="col-8")
@@ -185,8 +188,8 @@ def update_substance_image_options(casrn: str):
 
 @callback(
     Output('document-table', 'data'), 
-    Output("document-table-message-span", 'children'),
     Output('year-histogram', 'figure'),
+    Output('documents-data', 'data'),
     Input('casrn-input', 'value')
 )
 def update_related_article_table(casrn: str):
@@ -196,21 +199,34 @@ def update_related_article_table(casrn: str):
         data, year_counts = get_related_documents(casrn)
         table_data = data.to_dict("records")
 
-        # Setting up the columns 
-        columns = ["title", "year", "journal", "identifiers"]
-        presentation = {"title": "markdown", "identifiers": "markdown"}
-
-        #column_mapping = get_column_mapping(display_columns=columns, presentation=presentation, df=data)
-        
         if len(table_data) == 0:
-            return table_data, "No related document", None
+            return table_data, None, table_data
 
         df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
         histogram = px.histogram(df, "Year", "Count")
         
-        return table_data, f"Showing {len(table_data)} documents", histogram
+        return table_data, histogram, table_data
 
-    return [], [], "", None
+    return [], None, []
+
+
+@callback(
+    Output("document-table-message-span", 'children'),
+    Input("document-table", "page_count"), 
+    Input("document-table", "page_current"),
+    Input("documents-data", "data")
+)
+def update_table_message(page_count, page_current, documents):
+    count = len(documents)
+
+    if count == 0:
+        return "Showing 0 to 0 of 0 articles"
+
+    lower = page_current * PAGE_SIZE + 1
+    upper = page_current * PAGE_SIZE + PAGE_SIZE
+
+    return f"Showing {lower} to {min(upper, count)} of {count} articles"
+
 
 @callback(
     Output('names-accordion', 'children'), 

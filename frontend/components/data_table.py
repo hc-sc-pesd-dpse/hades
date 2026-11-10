@@ -2,8 +2,6 @@ import pandas as pd
 from dash import dash_table
 from pandas.api.types import is_datetime64_any_dtype, is_numeric_dtype
 
-PAGE_SIZE = 20
-
 def get_dash_type(dtype):
     if is_numeric_dtype(dtype):
         return "numeric"
@@ -11,7 +9,7 @@ def get_dash_type(dtype):
         return "datetime"
     return "text"
 
-def get_data_table(df: pd.DataFrame, display_columns: list[str]=[], presentation: dict = {}, id: str = "data-table", columns_label: list[str] = [], column_mapping: list[dict]=None, sort_column_id: str = "", page_count: int=1) -> dash_table.DataTable: 
+def get_data_table(df: pd.DataFrame, page_size: int=20, display_columns: list[str]=[], presentation: dict = {}, id: str = "data-table", columns_label: list[str] = [], column_mapping: list[dict]=None, sort_column_id: str = "", page_count: int=1) -> dash_table.DataTable: 
 
     default_sort = [dict(column_id=sort_column_id, direction='desc')]
 
@@ -32,7 +30,7 @@ def get_data_table(df: pd.DataFrame, display_columns: list[str]=[], presentation
         columns=column_mapping,
         page_current=0,
         page_count=page_count,
-        page_size=PAGE_SIZE,
+        page_size=page_size,
         page_action='native',
         filter_action='native', # FIXME: filter by getting filtered list of articles from backend
         filter_options={'case': 'insensitive'},
