@@ -14,6 +14,7 @@ from frontend.pages.document_page import (
     stats_display,
     label_count_bar_chart
 )
+import pprint
 
 dash.register_page(__name__, path_template="/document/<article_id>")
 
@@ -69,28 +70,37 @@ def get_presentable_abstract(sentences):
         
 
 
-def layout(article_id=None, **unknown_queries):
+def layout(**kwargs):
+    try:
+            
+        article_id = kwargs.get("article_id")
 
-    document = queries.Article.get(id=article_id)
-    
-    if not document:
-        return get_no_document_layout(article_id)
+        if not article_id:
+            return
 
-    document_ids = list(queries.ArticleIdentifier().search()
-                        .query("match", article_id=article_id)
-                        .query("match", doctype=Doctype.ARTICLE_IDENTIFIER)
-                        )
+        document = queries.Article.get(id=article_id)
+        pprint.pprint(kwargs)
+        
+        if not document:
+            return get_no_document_layout(article_id)
 
-    
-    return html.Div([
-        dcc.Store(id="document-id", data=article_id),
-        dcc.Store("label-counts"),
-        dcc.Store("ner-value-counts"),
-        dcc.Store("svo-value-counts"),
-        du.heading(document.title), 
-        metadata_card(document, document_ids),
-        stats_display()
-    ])
+        document_ids = list(queries.ArticleIdentifier().search()
+                            .query("match", article_id=article_id)
+                            .query("match", doctype=Doctype.ARTICLE_IDENTIFIER)
+                            )
+
+        
+        return html.Div([
+            dcc.Store(id="document-id", data=article_id),
+            dcc.Store(id="label-counts"),
+            dcc.Store(id="ner-value-counts"),
+            dcc.Store(id="svo-value-counts"),
+            du.heading(document.title), 
+            metadata_card(document, document_ids),
+            stats_display()
+        ])
+    except Exception as e:
+        print(e)
 
     
 @callback(
