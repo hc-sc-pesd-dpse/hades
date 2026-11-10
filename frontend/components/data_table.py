@@ -11,43 +11,20 @@ def get_dash_type(dtype):
         return "datetime"
     return "text"
 
-def get_data_table(df: pd.DataFrame, display_columns: list[str], presentation: dict = {}, id: str = "data-table", columns_label: list[str] = [], sort_column_id: str = "", page_count: int=1) -> dash_table.DataTable: 
+def get_data_table(df: pd.DataFrame, display_columns: list[str]=[], presentation: dict = {}, id: str = "data-table", columns_label: list[str] = [], column_mapping: list[dict]=None, sort_column_id: str = "", page_count: int=1) -> dash_table.DataTable: 
 
     default_sort = [dict(column_id=sort_column_id, direction='desc')]
 
-    column_mapping = []
-    
 
-    if columns_label:
-        for column, display in zip(display_columns, columns_label):
-                mapping = {
-                    "id": column, 
-                    "name": display, 
-                    "type": get_dash_type(df[column].dtype), 
-                }
-        
-                presentation_type = presentation.get(column)
-                if presentation_type:
-                    mapping["presentation"] = presentation_type
-        
-                column_mapping.append(mapping)
-        df = df.rename(columns=column_mapping)
+    if df.empty:
+        data = []
+        print("Empty dataframe")
+        if not column_mapping:
+            column_mapping = []
     else:
-        for column in display_columns:
-            mapping = {
-                "id": column, 
-                "name": column, 
-                "type": get_dash_type(df[column].dtype), 
-            }
-    
-            presentation_type = presentation.get(column)
-            if presentation_type:
-                mapping["presentation"] = presentation_type
-    
-            column_mapping.append(mapping)
-    
-    data = df.to_dict(orient='records')
-
+        if not column_mapping:
+            column_mapping = get_column_mapping(display_columns, df, presentation, columns_label)
+        data = df.to_dict(orient='records')
         
     return dash_table.DataTable(
         id=id,
@@ -75,3 +52,39 @@ def get_data_table(df: pd.DataFrame, display_columns: list[str], presentation: d
             "link_target": "_blank"
         }
     )
+
+def get_column_mapping( display_columns, df: pd.DataFrame=None, presentation={}, columns_label=[]):
+    column_mapping = []
+
+    if not isinstance(df, pd.DataFrame):
+        df = pd.DataFrame([])
+        print("WARNING: get_column_mapping - the input df is not a pd.DataFrame", df)
+
+    if columns_label:
+        for column, display in zip(display_columns, columns_label):
+                mapping = {
+                    "id": column, 
+                    "name": display, 
+                    "type": get_dash_type(df[column].dtype) if not df.empty else "text", 
+                }
+        
+                presentation_type = presentation.get(column)
+                if presentation_type:
+                    mapping["presentation"] = presentation_type
+        
+                column_mapping.append(mapping)
+    else:
+        for column in display_columns:
+            mapping = {
+                "id": column, 
+                "name": column, 
+                "type": get_dash_type(df[column].dtype) if not df.empty else "text", 
+            }
+    
+            presentation_type = presentation.get(column)
+            if presentation_type:
+                mapping["presentation"] = presentation_type
+    
+            column_mapping.append(mapping)
+    
+    return column_mapping

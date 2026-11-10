@@ -1,25 +1,49 @@
 import dash
 import dash_bootstrap_components as dbc
 import pandas as pd
+import plotly.express as px
 from dash import Input, Output, State, callback, dcc, html
-from tqdm import tqdm
 
 from db import queries
 from db.enums import Doctype
 from db.models import ArticleIdentifier, Substance
 from db.queries import get_most_common
-import plotly.express as px
 from frontend.app_settings import BASE_URL
 from frontend.components import data_table, query_form, substance_summary
+from frontend.components.data_table import get_column_mapping
 from frontend.components.general.custom_components import (
     description_list,
     heading,
     standard_list,
 )
 from frontend.pages.home_page import substance_info_card
-from frontend.utils import image, casrn as casrn_preprocessing
+from frontend.utils import casrn as casrn_preprocessing
+from frontend.utils import image
 
-COLUMNS = ["id", 'relevance', 'PMID', 'DOI', 'Year', 'Journal', 'Abstract']
+TABLE_COLUMNS = [
+    {
+        "id": "title",
+        "name": "title",
+        "type": "text",
+        "presentation": "markdown",
+    },
+    {
+        "id": "year",
+        "name": "year",
+        "type": "numeric",
+    },
+    {
+        "id": "journal",
+        "name": "journal",
+        "type": "text",
+    },
+    {
+        "id": "identifiers",
+        "name": "identifiers",
+        "type": "text",
+        "presentation": "markdown",
+    },
+]
 
 
 def get_related_documents(casrn: str):
@@ -63,7 +87,7 @@ def get_related_documents(casrn: str):
         )
     return pd.DataFrame(related_documents), year_counts
 
-
+# App components 
 dash.register_page(
     __name__, 
     path="/"
@@ -86,8 +110,16 @@ def get_external_links(identifiers: list[ArticleIdentifier]):
 
 def article_table():
     header = heading("Related Articles")
+    
+    data = pd.DataFrame([])
+    columns = ["title", "year", "journal", "identifiers"]
+    presentation = {"title": "markdown", "identifiers": "markdown"}
+    
     table_div = dcc.Loading(
-        children=html.Div(id="document-table-div", style={"minHeight": "200px"}), 
+        children=html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
+            html.Span(id="document-table-message-span"),
+            data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_column_id="year")
+        ]), 
         type="graph", 
     )
     return html.Div([header, table_div])
@@ -112,28 +144,32 @@ def layout():
 def update_casrn_cached_list(casrn):
 
     clean_casrn = casrn_preprocessing.clean_casrn(casrn)
-    search = (Substance().search()
-                       .query("prefix", casrn=clean_casrn)
-                       .query("match", doctype=Doctype.SUBSTANCE)
-                       [:20]
-                       )
+    if clean_casrn:
+        search = (Substance().search()
+                        .query("prefix", casrn=clean_casrn)
+                        .query("match", doctype=Doctype.SUBSTANCE)
+                        [:20]
+                        )
 
-    possible_casrns = [html.Option(value=data.casrn) for data in search]
+        possible_casrns = [html.Option(value=data.casrn) for data in search]
 
-    return possible_casrns
+        return possible_casrns
+    else:
+        return []
     
     
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),
-    Output('substance-image-menu', 'options'),
-    Output('substance-image-menu', 'value'),
+    Output('substance-image-menu', 'options', allow_duplicate=True),
+    Output('substance-image-menu', 'value', allow_duplicate=True),
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
 def update_substance_image_options(casrn: str):
-    if casrn:
-
+    casrn = casrn_preprocessing.clean_casrn(casrn)
+    if casrn and casrn_preprocessing.validate_casrn(casrn):
+        
         # Get image options 
         options = image.get_image_options(casrn)
         if options:
@@ -148,26 +184,33 @@ def update_substance_image_options(casrn: str):
 
 
 @callback(
-    Output('document-table-div', 'children'), 
+    Output('document-table', 'data'), 
+    Output("document-table-message-span", 'children'),
     Output('year-histogram', 'figure'),
     Input('casrn-input', 'value')
 )
 def update_related_article_table(casrn: str):
-    if casrn:
+    casrn = casrn_preprocessing.clean_casrn(casrn)
+    if casrn and casrn_preprocessing.validate_casrn(casrn):
+
         data, year_counts = get_related_documents(casrn)
+        table_data = data.to_dict("records")
 
+        # Setting up the columns 
         columns = ["title", "year", "journal", "identifiers"]
-        doc_table = data_table(data, columns, presentation={"title": "markdown", "identifiers": "markdown"}, id="document-table", sort_column_id="title")
+        presentation = {"title": "markdown", "identifiers": "markdown"}
 
+        #column_mapping = get_column_mapping(display_columns=columns, presentation=presentation, df=data)
         
-        if len(data) == 0:
-            return html.Span("No related article"), px.histogram(pd.DataFrame([]))
+        if len(table_data) == 0:
+            return table_data, "No related document", None
 
         df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
         histogram = px.histogram(df, "Year", "Count")
         
-        return doc_table, histogram
+        return table_data, f"Showing {len(table_data)} documents", histogram
 
+    return [], [], "", None
 
 @callback(
     Output('names-accordion', 'children'), 
@@ -177,7 +220,8 @@ def update_related_article_table(casrn: str):
     Input('casrn-input', 'value')
 )
 def update_substance_info(casrn: str):
-    if casrn:
+    casrn = casrn_preprocessing.clean_casrn(casrn)
+    if casrn and casrn_preprocessing.validate_casrn(casrn):
 
         s = (Substance.search()
             .query('match', doctype=Doctype.SUBSTANCE)
@@ -195,7 +239,7 @@ def update_substance_info(casrn: str):
 
             return standard_list(names), f"Names ({len(names)})", general_info, 'names-accordion'
 
-    return html.Span("Select a substance to start"), "Names", html.Span("Select a substance to start"), None
+    return html.Span("Select a substance to start"), "Names", html.Span("Select a substance to start"), 'names-accordion'
         
 
 @callback(
@@ -205,6 +249,7 @@ def update_substance_info(casrn: str):
     prevent_initial_call=True
 )
 def update_substance_image(casrn: str, option: str):
-    if casrn:
+    casrn = casrn_preprocessing.clean_casrn(casrn)
+    if casrn and casrn_preprocessing.validate_casrn(casrn):
         image_path = image.get_image_path(casrn, option)
         return dash.get_asset_url(image_path)

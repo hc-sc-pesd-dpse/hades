@@ -76,7 +76,7 @@ def layout(**kwargs):
         article_id = kwargs.get("article_id")
 
         if not article_id:
-            return
+            return get_no_document_layout("None")
 
         document = queries.Article.get(id=article_id)
         pprint.pprint(kwargs)
