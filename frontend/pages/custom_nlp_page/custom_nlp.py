@@ -1,19 +1,25 @@
 from datetime import datetime
 
+import base64
+from bs4 import BeautifulSoup
 import dash
 import dash_bootstrap_components as dbc
 from dash import Input, Output, State, callback, dcc, html
+import io
 from tqdm import tqdm
+from pathlib import Path
+from grobid_client.grobid_client import GrobidClient
 
 from common.utilities import clean_string, remove_html_tags
 from db.models import Article
 from frontend.components import presentable_nlp
-from pipeline.implementation import MultiTransformer, NERTransformer
+from pipeline.implementation import GrobidExtractor, MultiTransformer, NERTransformer, GenericNERTransformer
 
 dash.register_page(__name__, path="/custom")
 
 transformer = MultiTransformer()
 ner_transformer = NERTransformer()
+grobid_client = GrobidClient(grobid_server="http://localhost:8070")
 
 def input_div() -> html.Div:
     return html.Div([
@@ -22,7 +28,7 @@ def input_div() -> html.Div:
                     dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
                     dcc.Tab(label="Upload document", value="upload-tab", children=upload_input_div())
                 ]), className="p-2", style={
-                    "height": "500px",
+                    "height": "450px",
                     "display": "flex",
                     "flexDirection": "column"
                 }),
@@ -36,16 +42,16 @@ def text_input_div() -> html.Div:
     return html.Div([
         dcc.Textarea(id="custom-text-textarea", 
                     placeholder="Type your text here", style={
-                    "flex": 1,
+                    "height": "350px",
                     "width": "100%",
                     "padding": "12px",
-                    "resize": "vertical",
+                    "resize": "none",
                 },), 
     ])
 
 def upload_input_div() -> html.Div:
     return html.Div([
-        html.A("Upload a pdf, docx, or txt"),
+        html.P("Upload a pdf, docx, or txt"),
         dcc.Upload(
             id="upload-file", 
             children=html.Div([
@@ -92,11 +98,19 @@ def layout():
 )
 def update_uploaded_details(file_content, file_name, modified_date):
     if file_content:
-        return html.Div([
-            html.H5(file_name), 
-            html.A(f"Last updated: {datetime.fromtimestamp(modified_date)}"), 
-            html.Span(file_content)
-        ], className="p-1")
+
+        file_type = Path(file_name).suffix
+
+        if file_type in [".pdf", ".txt", ".json"]:
+
+            return html.Div([
+                        html.H3("Uploaded file"),
+                        html.H5(file_name), 
+                        html.P(f"Last updated: {datetime.fromtimestamp(modified_date)}"), 
+                    ], className="p-1")
+            
+        else: 
+            return html.P(f"Unsupported file type: {file_type}")
     else:
         return None
 
@@ -108,10 +122,12 @@ def update_uploaded_details(file_content, file_name, modified_date):
     State("custom-text-textarea", "value"),
     State("upload-file", "contents"), 
 )
-def handle_sumbit_query(n_clicks, input_type, text, file): 
+def handle_sumbit_query(n_clicks, input_type, text, file_content): 
 
-    if not n_clicks or not text: 
-        return
+
+    if not n_clicks or not text and file_content is None: 
+        print("No entry")
+        return html.P("No text entered or file uploaded")
 
     # Clean string 
     if input_type == "text-tab":
@@ -119,10 +135,30 @@ def handle_sumbit_query(n_clicks, input_type, text, file):
         text = clean_string(text)
 
         text_article = Article(title="", abstract=text, meta={"id": 1})
+        sentences = ner_transformer.prep_sentences(text_article)
     else: 
-        return html.Span(file)
+        try:
+            # Decode content to base64
+            _, content_string = file_content.split(",")
+            decoded_bytes = base64.b64decode(content_string)
 
-    sentences = ner_transformer.prep_sentences(text_article)
+            # Save decoded bytes into BytesIO
+            content = io.BytesIO(decoded_bytes)
+            
+            name, status, tei = grobid_client.process_documents('processFulltextDocument', [content])[0]
+            extracted = GrobidExtractor().extract(tei)
+
+            if status == 200:
+
+                print(extracted)
+
+                data = GenericNERTransformer().transform(d=extracted)
+
+                sentences = data.get("sentences")
+        except Exception as e:
+            return [html.H3("Error"), html.P(e)]
+
+    
 
     presentable_rows = []
     for sentence in tqdm(sentences, desc="Processing sentences"):
