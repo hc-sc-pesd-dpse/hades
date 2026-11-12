@@ -51,7 +51,7 @@ def text_input_div() -> html.Div:
 
 def upload_input_div() -> html.Div:
     return html.Div([
-        html.P("Upload a pdf, docx, or txt"),
+        html.P("Upload a pdf"),
         dcc.Upload(
             id="upload-file", 
             children=html.Div([
@@ -101,7 +101,7 @@ def update_uploaded_details(file_content, file_name, modified_date):
 
         file_type = Path(file_name).suffix
 
-        if file_type in [".pdf", ".txt", ".json"]:
+        if file_type in [".pdf"]:
 
             return html.Div([
                         html.H3("Uploaded file"),
