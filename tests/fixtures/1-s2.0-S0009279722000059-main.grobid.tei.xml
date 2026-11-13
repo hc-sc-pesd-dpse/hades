@@ -1,0 +1,1175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">The chemical composition of ethanolic extracts from six genotypes of medical cannabis (Cannabis sativa L.) and their selective cytotoxic activity</title>
+				<funder ref="#_74eBcbu">
+					<orgName type="full">SGS CZU FAPPZ</orgName>
+				</funder>
+				<funder ref="#_94bRYYk">
+					<orgName type="full">unknown</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher>Elsevier BV</publisher>
+				<availability  status="unknown">
+					<licence/>
+				</availability>
+				<date type="published" when="2022-01-05">5 January 2022</date>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct status="consolidated" source="crossref">
+					<analytic>
+						<author>
+							<persName><forename type="first">Anežka</forename><surname>Janatová</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Food Science</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Ivo</forename><surname>Doskočil</surname></persName>
+							<idno type="ORCID">0000-0002-7373-1360</idno>
+							<affiliation key="aff1">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Microbiology, Nutrition and Dietetics</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Matěj</forename><surname>Božik</surname></persName>
+							<affiliation key="aff0">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Food Science</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Adéla</forename><surname>Fraňková</surname></persName>
+							<idno type="ORCID">0000-0002-7550-6255</idno>
+							<affiliation key="aff0">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Food Science</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName><forename type="first">Pavel</forename><surname>Tlustoš</surname></persName>
+							<idno type="ORCID">0000-0003-1274-0658</idno>
+							<affiliation key="aff2">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Agroenvironmental Chemistry and Plant Nutrition</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<author role="corresp">
+							<persName><forename type="first">Pavel</forename><surname>Klouček</surname></persName>
+							<email>kloucek@af.czu.cz</email>
+							<idno type="ORCID">0000-0001-8035-0542</idno>
+							<affiliation key="aff0">
+								<orgName type="department" key="dep1">Faculty of Agrobiology, Food and Natural Resources</orgName>
+								<orgName type="department" key="dep2">Department of Food Science</orgName>
+								<orgName type="institution">Czech University of Life Sciences</orgName>
+								<address>
+									<addrLine>Kamycka 129</addrLine>
+									<postCode>16500</postCode>
+									<settlement>Prague</settlement>
+									<country key="CZ">Czech Republic</country>
+								</address>
+							</affiliation>
+						</author>
+						<title level="a" type="main">The chemical composition of ethanolic extracts from six genotypes of medical cannabis (Cannabis sativa L.) and their selective cytotoxic activity</title>
+					</analytic>
+					<monogr>
+						<title level="j" type="main">Chemico-Biological Interactions</title>
+						<title level="j" type="abbrev">Chemico-Biological Interactions</title>
+						<idno type="ISSN">0009-2797</idno>
+						<imprint>
+							<publisher>Elsevier BV</publisher>
+							<biblScope unit="volume">353</biblScope>
+							<biblScope unit="page">109800</biblScope>
+							<date type="published" when="2022-01-05">5 January 2022</date>
+						</imprint>
+					</monogr>
+					<idno type="MD5">823A4BA8868141822D437DB10DE44FFF</idno>
+					<idno type="DOI">10.1016/j.cbi.2022.109800</idno>
+					<note type="submission">Received 12 August 2021; Received in revised form 16 December 2021; Accepted 3 January 2022</note>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.9.1" ident="GROBID" when="2026-11-12T19:35+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision"></label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=1, consolidateFunders=0, includeRawAffiliations=false, includeRawCitations=false, includeRawCopyrights=false, generateTeiIds=false, generateTeiCoordinates=[], flavor=null, debugLabelingCollector=disabled</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<textClass>
+				<keywords>Cannabis sativa L. Genotypes Cannabinoids Terpenes/terpenoids Cytotoxicity Cancer cells</keywords>
+			</textClass>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>Cannabis (Cannabis sativa L.) for medical purposes has been legalized again in many countries in recent years. Currently, only two major cannabinoids (Δ 9 -THC and CBD) are considered in the legislation and medication, which is not sufficient in case of dried plant material or resulting extract. Other substances (mainly terpenes/ terpenoids), or their specific combinations, could influence the resulting therapeutic effect for specific oncology diagnosis and specific patients.</p><p>Six different genotypes (Conspiracy Kush, Jilly Bean, Jack Cleaner 2, Jack Skellington, Nordle and Nurse Jackie) were cultivated indoor at the Czech University of Life Sciences Prague. Ethanol extracts taken from the inflorescences were assayed for their content of main cannabinoids and terpenes/terpenoids. The extracts were used for in vitro cytotoxicity studies on hepatocarcinoma human cell lines Hep-G2 and colorectal carcinoma human cell lines Caco-2 and Ht-29. Healthy lung fibroblast MRC-5 and healthy intestinal cells FHs 74 Int were used to compare selectivity of cytotoxicity.</p><p>The average content of Δ 9 -THC in extracts was 59.1 ± 2.43%, and of CBD 1.84 ± 0.17%. The content of main cannabinoids in the Nurse Jackie genotype extract was significantly greater than that of the other genotypes. Overall, more than 60 different terpenes/terpenoids were identified in the extracts. The major terpenes/terpenoids detected in most genotypes were limonene, linalool, α-terpineol, β-caryophyllene, trans-α-bergamotene, α-humulene, β-caryophyllene oxide, guaiol, γ-eudesmol, β-eudesmol and α-bisabolol. Differences in the terpene composition of individual genotypes were caused by minor terpenoids, such as β-ocimene, isopulegol acetate, β-elemene, β-selinene and spathulenol. All extracts were highly cytotoxic to Ht-29 colorectal carcinoma cells and showed positive selectivity compared to healthy FHs 74 Int colon cells. The Jack Cleaner 2 extract was cytotoxic to all cell lines tested at the lowest concentrations (8.48 ± 2.4-16.14 ± 0,07 μg/mL), but was positively selective only for colorectal cancer cells, especially Ht-29 and to a lesser extent for Caco-2. Similarly, the Nordle extract showed positive selectivity for Ht-29 and Caco-2 only. Jilly Bean was unique in this study, in that its extract functioned on all cell lines at the highest concentrations (20.13 ± 3.05-49.88 ± 1.5 μg/mL), whilst also being highly positively selective in all carcinoma lines (Ht-29, Caco-2 and Hep-G2 hepatocarcinoma) compared to healthy cell lines (FHs 74 Int and MRC-5). The results suggest that Δ 9 -THC and CBD are responsible for the in vitro cytotoxicity of the extracts, but observed differences in selectivity reveal their synergies with other substances. According to chemical analysis, higher concentrations of myrcene, β-elemene, β-selinene and α-bisabolol oxide found in the Jilly Bean genotype may positively affect the selectivity of cytotoxic activity.</p><p>It is therefore vital that similar studies are performed on other cell lines, in order to be able to recommend these cannabis genotypes for preclinical and clinical studies, which are still lacking.</p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1.">Introduction</head><p>Humans encounter many negative factors in their environment, such as rush, stress, and contamination of environment, which contribute to the development of serious diseases, such as auto-immune diseases and cancer. Cancer is expected to become the leading cause of death and the single most important barrier to increasing life expectancy in every country of the world in the 21st century. The biggest killers are cancers of the lung, colorectum, stomach, liver and breast <ref type="bibr" target="#b0">[1]</ref>. Nowadays, many scientific teams are trying to find new active substances with a cytostatic effect.</p><p>Cannabis (Cannabis sativa L.) and cannabinoids have been used in traditional medicine for thousands of years, and with the discovery of the first cannabinoid receptors, it has been confirmed that cannabinoids work on the ligand-receptor principle <ref type="bibr" target="#b1">[2]</ref>. By binding phytocannabinoids to cannabinoid receptors in the human body, therapeutic effects can be triggered. However, the success of such treatments depends on the individual, the dose and many other circumstances <ref type="bibr" target="#b2">[3]</ref>. Various cell lines (gliomas, breast, prostate, thyroid and colon cancer) have been reported in vitro to be influenced by several mechanisms <ref type="bibr" target="#b3">[4,</ref><ref type="bibr" target="#b4">5]</ref>.</p><p>Currently, cannabis plant material and cannabis extracts are used mainly to decrease the negative manifestations of oncological diseases, and to replace the administration of opiates in palliative treatment. In <ref type="bibr" target="#b5">Carlini et al. (1974)</ref>, it was confirmed that some cannabis extracts were up to four times more effective than isolated Δ 9 -THC <ref type="bibr" target="#b5">[6]</ref>. It is supposed that various types of interactions between different compounds are taking place, with so-called 'entourage effect' playing an important role <ref type="bibr" target="#b6">[7]</ref>. The use of cannabis ethanol extracts seems to be a suitable form of drug application, because they contain not only cannabinoids, but also a whole complex of active substances, some of which act in synergy with each other <ref type="bibr" target="#b7">[8]</ref>. The ratio and concentration of the active substances can be precisely adjusted to make a wide range of well-defined medical preparations, such as tinctures, oils, creams, cookies, suppositories, and more <ref type="bibr" target="#b8">[9]</ref>. Cannabis extracts can be further incorporated or encapsulated in various nanomaterials for the manufacture of drugs with controlled release <ref type="bibr" target="#b9">[10]</ref>. For these reasons, in countries where treatment with cannabis is legal, it is usually applied as an extract.</p><p>The aim of this study was to confirm that extracts from different cannabis genotypes are selectively cytotoxic on human colorectal and liver cancer cells compared to healthy cells.</p><p>With more than 1200 different substances identified in cannabis, more than 700 different genotypes are being bred in the world, not to mention the number of diagnoses or their different stages and the individual metabolism of each patient, research into cannabis treatment is still a long way to go. This study extended the list of described cannabis genotypes with defined cannabinoids and terpenes/terpenoids content and this genotypes confirmed selective cytotoxic effects on selected human cancer cells.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.">Materials and methods</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.1.">Plant material</head><p>The cannabis genotypes chosen, each having a content of Δ 9 -THC higher than 0.3%, were Conspiracy Kush (CK), Jilly Bean (JB), Jack Cleaner 2 (JC2), Jack Skellington (JS), Nordle (N) and Nurse Jackie (NJ), as described in the study of <ref type="bibr" target="#b10">Janatová et al. (2018)</ref>, <ref type="bibr" target="#b10">[11]</ref>. The plants were grown under controlled climatic conditions at the Faculty of Agrobiology, Food and Natural Resources of the Czech University of Life Sciences, Prague.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.2.">Preparation of cannabis ethanolic extracts</head><p>Samples of the homogenized dried inflorescence of each genotype were macerated and shaken in 96% ethanol at room temperature (25 • C). After 14 days, the macerate was filtered by vacuum through filter paper (FILTRAK 390, CZ) and dried on a vacuum evaporator (Heidolph 4000, Germany) to constant weight.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.3.">Qualitative and quantitative analysis of major biologically active compounds 2.3.1. Quantification of Δ 9 -THC and CBD content</head><p>The quantification of Δ 9 -THC and CBD followed the recommended methods for identification and analysis of cannabis and cannabinoids products of The United Nations Office on Drugs and Crime <ref type="bibr" target="#b11">[12]</ref>, whilst reference standards for Δ 9 -THC and CBD were obtained from Sigma Aldrich (CZ).</p><p>The extracts were prepared in triplicate at a concentration of 25 mg extract/10 mL ethanol 96% and analyzed by gas chromatography with a flame ionization detector (GC-FID, Agilent 6890, Agilent Technologies, Palo Alto, CA).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.3.2.">Determination of the relative content of terpenes/terpenoids</head><p>For identification and relative quantification, samples were prepared in triplicate at a concentration of 2 mg extract/mL in hexane to 2 mL A-549 lung carcinoma human cell line AGS caucasian gastric adenocarcinoma human cell line Caco-2 colorectal carcinoma human cell lines CB1,CB2 cannabinoid receptors CBD cannabidiol CK Conspiracy Kush DMSO dimethylsulfoxide EMEM eagle's minimum essential medium FBS fetal bovine serum FHs 74 Int healthy intestinal cells GC-FID gas chromatography with a flame-ionization detector GC-MS gas chromatograph with a mass detector HeLa cervix epitheloid carcinoma human cell line Hep-G2 hepatocarcinoma human cell lines Ht-29 colorectal carcinoma human cell lines IC50 50% inhibitory concentration JB Jilly Bean JC2 Jack Cleaner 2 JS Jack Skellington MCF-7 caucasian breast adenocarcinoma human cell line MRC-5 healthy lung fibroblast MTT 3-(4,5-dimethylthiazol-2-yl)-2,5-diphenyltetrazolium bromide N Nordle NJ Nurse Jackie RI retention index SD standard deviation SI selectivity index SNU-1, SNU-16 gastric carcinoma human cell line TRP</p><p>transient receptor potential Δ 9 -THC Δ 9 -tetrahydrocannabinol vials. Analyses were performed using gas chromatography with a flameionization detector (GC-FID), (Agilent Technologies 7890A, Palo Alto, CA) and a gas chromatograph with a mass detector (GC-MS) (Agilent Technologies 5975C, Palo Alto, CA). The conditions for each analysis are shown in Table <ref type="table" target="#tab_0">1</ref>. Detected substances were identified using GC-MS by comparing the mass spectra and relative retention index based on homologous series of n-alkanes (Sigma-Aldrich, Czech Republic) with the literature, the National Institute of Standards and Technology (NIST) database and the available standards: β-pinene, limonene, linalool, fenchol, borneol, β-caryophyllene, α-humulene, guaiol and β-eudesmol (Sigma-Aldrich, Czech Republic). The relative contents of the identified substances were determined by GC-FID, and are expressed based on a comparison of the peak area of the monitored substance with the total area of all detected substances.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.4.">Biological materials, chemicals and equipment</head><p>Human cell lines used were: hepatocarcinoma Hep-G2 and normal fetal lung cell line MRC-5, together with cancer cell lines of colorectal carcinoma Caco-2 and Ht-29 and normal intestinal cells FHS 74 Int (ATCC, Rockville, MD, USA). Chemicals used were: Eagle's Minimum Essential Medium (EMEM), Fetal Bovine Serum (FBS), Phosphate Buffered Saline, non-essential amino acids, penicillin, streptomycin, trypsin, 3-(4, 5-Dimethylthiazol-2-yl) -2,5-diphenyltetrazolium bromide (MTT), (Sigma-Aldrich, CZ), Hybri-Care Medium ATCC 46-X (ATCC, Rockville, USA), Dimethylsulfoxide (DMSO), ethanol, (Lach-Ner, CZ) and Vinorelbine ditartrate salt hydrate (Sigma-Aldrich, CZ).</p><p>Equipment included: culture bottles, serological pipettes, 96-well plates (Termo Fisher, UK) and a Tecan Infinite M200 reader (Tecan, CHE).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.5.">Cultivation of cell lines</head><p>Hep-G2 and MRC-5 cell lines were cultivated in EMEM medium with 10% FBS, 1% penicillin-streptomycin solution, 1% non-essential amino acids and glutamine (4 mM for Hep-G2 and 2 mM for MRC-5). After 7 days of cultivation the cells were rinsed with PBS to remove the old medium. Subsequently, 5 mL of trypsin was added. After 3 min, trypsin with 1 mL medium was neutralized. Next, the cell monolayer was mechanically released and transferred to a 15 mL Falcon tube. The samples were centrifuged for 10 min at 200 g, after which the old medium was removed and cells were diluted in a new medium. The cells were counted in a Bürker chamber and diluted to a concentration of 2.5 × 103 cells per ml suspension.</p><p>Cell lines Caco-2 and Ht-29 were cultured in Dulbecco's modified Eagle's medium, supplemented with 10% FBS, 1 mM sodium bicarbonate, 1 mM sodium pyruvate, 1% non-essential amino acids and 1% penicillin-streptomycin solution (10,000 units/mL of penicillin and 10 mg/mL of streptomycin) (Sigma-Aldrich, St. Louis, MO, USA). Normal cells FHS 74 Int were maintained in Hybri-Care Medium (ATCC® 46-X™), and supplemented with 10% FBS, 1% penicillin-streptomycin solution and 30 ng/mL epidermal growth factor. Cultures were incubated at 37 • C with 5% CO 2 , and media were replenished every 2-3 days, with passaging after every 7 days.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.6.">MTT cytotoxicity assay</head><p>Cell viability was measured using the MTT cytotoxicity assay originally developed by <ref type="bibr" target="#b12">Mosmann (1983)</ref> with modification <ref type="bibr" target="#b12">[13]</ref>. Hep-G2 and MRC-5, Caco-2, Ht-29 and FHS 74 Int cells were seeded in 96-well plates at a density of 2.5 × 10 3 cells per well. After 24 h, the cells were treated with two-fold serial diluted samples (0.24-500 μg/mL) for 72 h. Subsequently the old medium in each well was replaced by fresh EMEM or Hybri-Care medium containing MTT reagent (1 mg/mL), and the plates were incubated for an additional 2 h at 37 • C. After 2 h incubation with MTT reagent, formazan crystals were dissolved in 100 μL of DMSO. The absorbance was then measured at 555 nm, using a Tecan Infinite M200 spectrometer (Tecan Group, Männedorf, Switzerland), and the % mortality for each genotype's concentration was plotted and used to determine the 50% inhibitory concentration (IC 50 value).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.7.">Statistical analyses</head><p>An ANOVA at a significance level of p &lt; 0.05 and a Tukey post-hoc test were used to find statistically significant differences in the yield of extracts from each genotype, the differences in their content of Δ9-THC and CBD and the results of the inhibitory concentration of cytotoxicity of the extracts (Statistica 12, StatSoft12, CZ). Basic descriptive statistics (mean and standard deviation) were used to evaluate the relative content of terpenes/terpenoids.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.">Results</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.">Cannabis extracts and their major biologically active compounds</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.1.">Yields of extracts and content of Δ 9 -THC and CBD</head><p>There were no statistically significant differences in the average yields of extracts from the six cannabis genotypes (Table <ref type="table" target="#tab_1">2</ref>).</p><p>NJ had the highest content of both cannabinoids, JS had the lowest Δ 9 -THC content, whilst the lowest CBD contents were found in CK and JB. There were no statistically significant differences in other extracts (Table <ref type="table" target="#tab_1">2</ref>).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.2.">Terpenes/terpenoids in extracts</head><p>More than 60 different terpenes/terpenoids were identified in the extracts taken from the six genotypes. Some extracts showed significant differences in their content of major and minor terpenes/terpenoids (Table <ref type="table" target="#tab_2">3</ref>), as described below.</p><p>The genotype CK significantly exceeded the others in its content of the major substances: limonene (3-15 times higher), linalool (2-5 times higher), fenchol (3-11 times higher, not detected for JS and NJ) and  59 ± 0.14 5.79 ± 0.19 5.94 ± 0.16 4.31 ± 0.09 5.77 ± 0.13 4.93 ± 0.19 globulol a 1644 3.31 ± 0.14 -1 ± 0.86 2 ± 0.02 -1.6 ± 0.06 β-eudesmol a,b 1650 1.86 ± 0.07 -2.51 ± 0.86 3.24 ± 0.1 4.97 ± 0.34 3.44 ± 2.56 α-bisabolol oxid a 1653 1.21 ± 0.02 4.72 ± 0.47 3.72 ± 0.03 2.52 ± 0.06 -2.84 ± 0.03 α-eudesmol a 1657 1.38 ± 0.04 1.05 ± 0.03 2.39 ± 0.07 1.76 ± 0.04 1.95 ± 0.23 1.54 ± 0.35 unknown 1660 -1.81 ± 0.03 --1.78 ± 0.1 unknown 1662 4.14 ± 0.1 2.22 ± 0.07 5.18 ± 0.07 4.79 ± 0.11 2.24 ± 0.19 4.31 ± 0.4 unknown ----4.06 ± 0.39 β-bisabolol a 1669 5.27 ± 0.05 8.21 ± 1.92 13.61 ± 0.56 9.62 ± 0.41 5.11 ± 0.42 8.89 ± 0.07 longiborneol acetate a 1674 2.16 ± 0.04 3.06 ± 0.14 3.29 ± 0.01 3.13 ± 0.04 2.44 ± 0.4 2.86 ± 0.16 α-bisabolene oxid a 1679 2.25 ± 0.11 2.19 ± 0.09 4.23 ± 0.99 2.73 ± 0.05 3.43 ± 1.22 2.7 ± 0.27 α-bisabolol a 1682 5.16 ± 0.02 4.65 ± 0.09 4.79 ± 0.07 4.12 ± 0.05 2.92 ± 1.32 4.4 ± 0.19 epi-α-bisabolol a 1685 0.89 ± 0.03 1.25 ± 0.01 1.73 ± 0.5 2.48 ± 0.67 0.74 ± 0.64 1.2 ± 0.04 germacrone a 1692 0.84 ± 0.03 2.36 ± 0.2 0.66 ± 0.57 1.32 ± 0.27 0.78 ± 0.68 1.15 ± 0.05 farnesol a 1696 0.84 ± 0.06 -1.32 ± 0.13 --1.44 ± 0.07 caryophyllene acetate a 1700 2.37 ± 0.15 3.35 ± 0.1 3.17 ± 0.2 1.2 ± 0.28 1.02 ± 0.88 2.68 ± 0.88 6R.7R-bisabolone a 1737 1.16 ± 0.11 1.31 ± 0.08 1.39 ± 0.03 1.18 ± 0.12 2.15 ± 1.52 4.28 ± 0.14 ∑ identified peaks 91.56% 88.77% 88.97% 93.61% 91.78% 96.39% Major substances (over 4%) are highlighted in bold. a Identified by mass spectrum and retention index (RI). b Identified by the authentic standard.</p><p>α-terpineol (2-6 times higher). Also, CK had a content of the minor substance pinan-2-ol that was 3-7 times higher than that found in other extracts (this substance was not detected in JB and JS). β-pinene was detected solely in the extract from CK. Of the minor substances, isopulegol acetate (0.61 ± 0.06%) and β-elemene (0.74 ± 0.11%) were detected exclusively in the extract from JB. That extract also contained twice as much sesquiterpene β-selinene (1.32 ± 0.12%) compared to the N extract (0.63 ± 0.15%, not detected in the other extracts).</p><p>The genotype JC2 had a higher content of α-bisabolol (13.61 ± 0.56%) than any other extract: this represented the highest concentration of all substances analyzed.</p><p>The genotype JS exceeded the others in cis-pinocarveol (1.5-8 times higher, not detected for CK and N), p-cymene-8-ol (2-5 times higher, not detected for CK and N) and γ-curcumene (2-7 times higher, not detected for CK). Alloaromadendrene (0.72 ± 0.03%), δ-cadinene (0.99 ± 0.21%) and (Z)-nerolidol (0.59 ± 0.2%) were detected in this genotype only.</p><p>The extract from N exceeded the others in trans-α-bergamotene (2-10 times higher) and α-humulene (2-17 times higher). Only this genotype contained cis-α-bergamotene (0.7 ± 0.17%) and spathulenol (0.68 ± 0.32%). The extract from NJ differed from the others only by its high content of selina-3,7(11)-diene (11.45 ± 0.23%), which was also detected in the JB extract, but in a much lower amount (0.57 ± 0.04%).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.">Cytotoxicity of cannabis extracts</head><p>All extracts were cytotoxic to Ht-29 colorectal adenocarcinoma cells at lower concentrations than for other cell lines (Table <ref type="table" target="#tab_3">4</ref>). The selective cytotoxicity of the extracts was compared to healthy FHs 74 Int colon epithelial cells, where approximately twice the concentration of all extracts was required for the IC 50 . Extracts from JC2 (IC 50 = 8.48 ± 2.4 μg/ mL) and N (IC 50 = 8.81 ± 0.26 μg/mL) were the most effective on the Ht-29 cell line. The effects of the JB extract differed significantly from the others (IC 50 = 25.71 ± 1.86 μg/mL). The results show that the JB extract required a much higher concentration for the IC 50 of Ht-29 than the other extracts, as was the case with healthy MRC-5 lung fibroblast cells and FHs 74 Int colon cells. Although higher concentrations were required for the JB extract, it was the only extract to show positive selective cytotoxicity in all three carcinoma cell lines (Ht-29, Caco-2 and Hep-G2) compared to healthy tissue cell lines (FHs 74 Int and MRC-5).</p><p>The JB extract had a cytotoxic effect on Caco-2 (IC 50 = 20.13 ± 3.05 μg/mL), which was comparable to the extract from N (IC 50 = 20.10 ± 4.38 μg/mL). Only these two extracts showed highly positive selectivity compared to healthy intestinal FHs 74 Int cells, which is expressed by the selectivity index in Table <ref type="table" target="#tab_3">4</ref>. Although the JC2 extract was again the most effective for the Caco-2 line (IC 50 = 13.83 ± 2.2 μg/mL), it not very selective, being cytotoxic for healthy FHs 74 Int cells even at low concentrations (IC 50 = 16.7 ± 0.07 μg/mL).</p><p>The cytotoxic effect of the JB extract on hepatocarcinoma cells Hep-G2 (IC 50 = 31.15 ± 0.17 μg/mL) was similar to that of the JS extract (IC 50 = 31.29 ± 0.03 μg/mL). The JS extract was more selective for healthy MRC-5 cells, where 17.06 ± 0.6 μg/mL of extract was sufficient for an IC 50 . The JC2 extract again showed the highest cytotoxicity in both lines, but was also selective for healthy MRC-5 cells (IC 50 = 11.8 ± 0.76 μg/mL) than for Hep-G2 hepatocarcinoma cells (IC 50 = 16.14 ± 0.07 μg/mL).</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.">Discussion</head><p>Cannabinoids can be regarded as potential inhibitors of the formation and growth of tumors within a wide variety of cell lines (intestinal, liver, breast, lung and others), <ref type="bibr" target="#b13">[14]</ref>. Receptors that interact with cannabinoids are described by <ref type="bibr" target="#b14">Leishman et al. (2015)</ref> as 'cannabimimetic receptors' <ref type="bibr" target="#b14">[15]</ref>. The two major cannabinoid receptors are CB1 and CB2. Cannabinoids have recently been shown to bind to other G-protein-coupled receptors, including receptor 55 <ref type="bibr" target="#b13">[14]</ref> or the transient receptor potential (TRP) channels <ref type="bibr" target="#b15">[16]</ref>. CB1 and CB2 receptors are expressed in cancer cells, and their activation by Δ9-THC and CBD can cause different stimulations of cell death. For example, cannabinoid treatment may disrupt tumor angiogenesis or block invasion and metastasis <ref type="bibr" target="#b16">[17]</ref>.</p><p>Currently, research into medical cannabis mainly concerns cannabis extracts and the 'entourage effect' (the therapeutic effects of the complex spectrum of biologically active and inactive compounds), <ref type="bibr" target="#b7">[8]</ref>. Many studies have shown that plant extracts containing a complex spectrum of substances perform differently than do their individual substances in isolation <ref type="bibr" target="#b17">[18,</ref><ref type="bibr" target="#b18">19]</ref>. For example, studies on the breast adenocarcinoma cell lines have shown that using cannabis extract was more effective than pure Δ 9 -THC <ref type="bibr" target="#b19">[20]</ref>. <ref type="bibr" target="#b20">Baram et al. (2019)</ref> found, in agreement with our results, that extracts with similar amounts of Δ 9 -THC had significantly different effects on different cell lines <ref type="bibr" target="#b20">[21]</ref>. Some substances may increase, reduce, or completely block the biological activity of other active substances in the plants or in their extracts <ref type="bibr" target="#b7">[8,</ref><ref type="bibr" target="#b21">[22]</ref><ref type="bibr" target="#b22">[23]</ref><ref type="bibr" target="#b23">[24]</ref>. Specifically, CBD has been found to modify the effects of Δ 9 -THC <ref type="bibr" target="#b22">[23]</ref>, to act as an antagonist and to alleviate the anxiety and psychotic states that Δ 9 -THC can cause in some patients <ref type="bibr" target="#b7">[8,</ref><ref type="bibr" target="#b23">24]</ref>. It was further confirmed that the combination of CBD and Δ 9 -THC induced multiple myeloma cell death, whereas administration of pure Δ 9 -THC or CBD alone did not <ref type="bibr" target="#b24">[25]</ref>. <ref type="bibr" target="#b7">Russo (2011)</ref> summarized the findings from research into the synergism of these two cannabinoids with some terpenes/terpenoids <ref type="bibr" target="#b7">[8]</ref>. This synergism could explain the significant differences in the effect of the tested extracts on individual cell lines in our study. The extracts that we tested differed in their content of the main cannabinoids, but in a relatively narrow range (Table <ref type="table" target="#tab_1">2</ref>). Thus, the different cytotoxicity of the extracts may be due to the synergy with some of the other substances present, or to a greater or lesser sensitivity of the cell lines to these substances <ref type="bibr" target="#b20">[21]</ref>.</p><p>The results show that, compared to other cell lines, the extracts of all genotypes possessed the highest positive selective cytotoxicity against Ht-29 colorectal cancer cells (SI = 0.49 ± 0.12). It can be concluded that Ht-29 cells are more sensitive to cannabis extracts than other tested cell lines. The extracts from the JC2 and N genotypes were the most cytotoxic on Ht-29 cells. Only these two genotypes contained β-ocimene and, compared to other extracts, they contained the most β-caryophyllene oxide. It is possible that these two substances are responsible for the significant high cytotoxic effects on Ht-29. Some studies have confirmed the strong cytotoxic activity of β-caryophyllene oxide against various cancer cell lines: for example, <ref type="bibr">Jun et al. (2011)</ref> found that β-caryophyllene oxide showed significant cytotoxic activity against various human cancer cell lines (Hep-G2, AGS, HeLa, SNU-1 and SNU-16), and that its cytotoxicity was dose and time dependent <ref type="bibr" target="#b25">[26]</ref>. Da Silva et al. <ref type="bibr">(2008)</ref> tested the cytotoxicity of essential oil from Casearia sylvestris Sw. on HeLa, A-549 and Ht-29 cancer cell lines, the major components of this oil being β-caryophyllene oxide and α-humulene. β-caryophyllene oxide and α-humulene standards were also tested, and showed similar cytotoxicity to complete essential oil, suggesting that they may be responsible for cytotoxic effects on cell lines <ref type="bibr" target="#b26">[27]</ref>. The extract from JC2 was cytotoxic to Caco-2 at the lowest concentrations, and was selective to a very small extent compared to healthy intestinal cells (SI = 0.83). In contrast, a very good selectivity index was found for the extracts from JB (SI = 0.49) and N (SI = 0.69). Compared to the other genotypes, JB and N contained significantly more myrcene, were the only ones to contain β-selinene, and did not contain globulol. It is possible that these substances act synergistically with the other components of cannabis extracts, thereby producing the selective cytotoxic activity in the tested intestinal cells. The cytotoxic effect of myrcene on various cancer cell lines is well known, both in its pure form and as part of extracts from various plants <ref type="bibr" target="#b27">[28]</ref>. Not much is known about β-selinene and its cytotoxicity, but Afoulous et al. (2011) studied essential oils containing this substance, including the cytotoxicity of Helichrysum gymnocephalum (DC.) Humb. essential oil on human MCF-7 breast cancer cells. The results were compared with other studies, and a correlation was determined between the content of various terpenes and the cytotoxicity of the essential oils of fifteen different plants. A high correlation of cytotoxic effects on MCF-7 was found for β-selinene (R 2 = 0.76), α-terpinolene (R 2 = 0.88) and aromadendrene (R 2 = 0.90), <ref type="bibr" target="#b28">[29]</ref>.</p><p>The biological activity of these substances should be described in more detail, both in pure form and in synergy with each other, in order to determine the exact mechanism of action. The question remains about the possible role of globulol, which is missing in these two genotypes.</p><p>The extract from JB alone had a positive selective cytotoxic effect on the hepatocarcinoma line Hep-G2 (SI = 0.62). It was mentioned above that β-selinene could be responsible for highly selective positive cytotoxicity on intestinal cancer cells. JB had a content of β-selinene that was two times higher than that found in the N genotype, which could explain the different selectivity of the two genotypes on liver cancer cells. Another significant difference between the two genotypes is that JB had the highest α-bisabolol oxide content of all genotypes, whereas this substance was missing from N. Isopulegol acetate and β-elemene were found in JB alone, and JB was the only genotype that did not contain β-eudesmol. <ref type="bibr" target="#b29">Gong et al. (2015)</ref> found that β-elemene significantly inhibited Hep-G2 cell proliferation in a dose-and time-dependent manner, and also that it induced S-phase tumor cell arrest by causing apoptosis and reducing TOPO I and TOPO IIα protein expression, depending on the method of dosing <ref type="bibr" target="#b29">[30]</ref>. Could this unique composition of the JB genotype account for it being the only one of the tested extracts to have a selective cytotoxic effect on all the cancer cell lines tested?</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.">Conclusions</head><p>It appears that some substances contained in cannabis extracts, or mixtures thereof, can have significantly different effects on cancer cells. Some substances may positively affect the selectivity of cytotoxic activity, such as myrcene, β-elemene, β-selinene and α-bisabolol oxid in the JB genotype. Likewise, other substances, or mixtures thereof, may increase cytotoxicity, such as β-ocimene and β-caryophyllene oxide in the JC2 and N genotypes. Future research should investigate the 'entourage effect' and other interactions like synergy and antagonism, and the use of complex cannabis extracts in medical practice.</p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head>Abbreviations</head><figDesc>Abbreviations</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 1</head><label>1</label><figDesc>Analysis conditions of terpenes/terpenoids substances in cannabis extracts.</figDesc><table><row><cell></cell><cell>GC-MS</cell><cell>GC-FID</cell></row><row><cell>Column</cell><cell>HP-5MS 30 m × 0.25 mm,</cell><cell>DB5 30 m × 0.25 mm, 0.25 μm</cell></row><row><cell></cell><cell>0.25 μm</cell><cell></cell></row><row><cell>Mobile phase</cell><cell>5% phenylmethylsiloxan</cell><cell>5% diphenyl -95%</cell></row><row><cell></cell><cell></cell><cell>dimethylpolysiloxan</cell></row><row><cell>Carrier gas</cell><cell>helium, 1.0 mL/min, constant</cell><cell>nitrogen, 1.0 mL/min,</cell></row><row><cell></cell><cell>flow</cell><cell>constant flow</cell></row><row><cell>Injection mode</cell><cell>splitless 230 • C</cell><cell>split 230 • C</cell></row><row><cell>Split ratio</cell><cell>-</cell><cell>15:1</cell></row><row><cell>Temperature</cell><cell>60</cell><cell></cell></row><row><cell>program</cell><cell></cell><cell></cell></row></table><note><p>• C, 3.5 • C/min 150 • C, 30 • C/min 300 • C, 10 min 60 • C, 3.5 • C/min 150 • C, 30 • C/min 300 • C, 10 min Detectors temperature 300 • C 300 • C Injection 1.5 μL 1.5 μL</p></note></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_1"><head>Table 2</head><label>2</label><figDesc>The yield of extracts from cannabis genotypes and their Δ9-THC and CBD content.</figDesc><table><row><cell>Genotype</cell><cell>Yield (%)</cell><cell>Δ 9 -THC (%)</cell><cell>CBD (%)</cell></row><row><cell></cell><cell>mean ± SD</cell><cell>mean ± SD</cell><cell>mean ± SD</cell></row><row><cell>Conspiracy Kush Jilly Bean Jack Cleaner 2 Jack Skellington Nordle Nurse Jackie</cell><cell>23.83 ± 6.01 18.32 ± 1.85 17.8 ± 8.38 25.34 ± 8.89 16.35 ± 3.72 23 ± 2.4</cell><cell>60.78 ± 1.05 ab 57.9 ± 0.53 bc 58.57 ± 0.9 b 55.13 ± 0.4 c 59.74 ± 0.43 ab 61.92 ± 2.21 a</cell><cell>1.64 ± 0.07 c 1.74 ± 0.11 c 1.82 ± 0.09 bc 1.96 ± 0.05 ab 1.79 ± 0.05 bc 2.1 ± 0.09</cell></row></table><note><p>a Aggregate mean 20.77 ± 6.06 59.01 ± 2.43 1.84 ± 0.17</p></note></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_2"><head>Table 3</head><label>3</label><figDesc>Terpenes/terpenoids and their relative ratio (%) in ethanol extracts of selected cannabis genotypes.</figDesc><table><row><cell>Name</cell><cell>RI</cell><cell>Genotype</cell><cell></cell><cell></cell><cell></cell><cell></cell><cell></cell></row><row><cell></cell><cell></cell><cell>CK</cell><cell>JB</cell><cell>JC</cell><cell>JS</cell><cell>N</cell><cell>NJ</cell></row><row><cell></cell><cell></cell><cell>mean ± SD</cell><cell>mean ± SD</cell><cell>mean ± SD</cell><cell>mean ± SD</cell><cell>mean ± SD</cell><cell>mean ± SD</cell></row><row><cell>β-pinene a,b myrcene a limonene a,b β-ocimene a cis-linalool oxid a terpinolene a linalool a,b fenchol a,b pinan-2-ol a myrcenone a citronellal a trans-β-terpineol a borneol a,b cis-pinocarveol a p-cymene-8-ol a α-terpineol a trans-chrysanthenyl acetate a isopulegol acetate a dimethoxy-citral a β-elemene a cis-α-bergamotene a β-caryophyllene a,b trans-α-bergamotene a guaiene a α-humulene a,b alloaromadendrene a γ-curcumene a β-selinene a α-selinene a β-bisabolene a δ-cadinene a β-sesquiphellandrene a (Z)-nerolidol a selina-3.7(11)-diene a elemol a (E)-nerolidol a caryophylenol a spathulenol a caryophyllene oxid a elemenone a guaiol a,b humulene epoxid II a 10-di-epi-cubenol a 10-epi-γ-eudesmol a cubenol a γ-eudesmol a</cell><cell>982 991 1036 1056 1075 1088 1101 1123 1132 1148 1152 1163 1176 1182 1190 1197 1227 130 1311 1391 1414 1421 1435 1437 1458 1475 1480 1486 1490 1509 1522 1527 1534 1541 1545 1566 1571 1578 1588 1594 1599 1602 1613 1618 1625 1634</cell><cell>0.5 ± 0.01 -5.59 ± 0.25 --0.34 ± 0.02 10.06 ± 0.29 5.68 ± 0.24 3.92 ± 0.12 -0.73 ± 0.01 -1.02 ± 0.11 --7.75 ± 0.16 -----5.85 ± 0.24 0.83 ± 0.04 -2.09 ± 0.11 ----0.86 ± 0.03 ----1.48 ± 0.08 1.1 ± 0.01 --5.49 ± 0.26 -4.41 ± 0.15 -0.79 ± 0.06 1.84 ± 0.09 -4.</cell><cell>-1.49 ± 0.17 0.76 ± 0.06 -0.49 ± 0.03 1.4 ± 0.25 3.13 ± 0.28 0.51 ± 0.07 -0.73 ± 0.07 0.6 ± 0.05 0.6 ± 0.05 -7.36 ± 0.68 1.21 ± 0.11 3.32 ± 0.3 1.34 ± 0.11 0.61 ± 0.06 0.77 ± 0.05 0.74 ± 0.11 -2.75 ± 0.32 1.51 ± 0.19 -2.36 ± 0.22 -0.71 ± 0.11 1.32 ± 0.12 0.68 ± 0.24 0.66 ± 0.11 -0.92 ± 0.23 -0.57 ± 0.04 1.02 ± 0.11 1.42 ± 0.44 0.67 ± 0.54 -3.81 ± 0.11 0.81 ± 0.21 5.26 ± 0.09 -0.98 ± 0.11 1.96 ± 0.08 0.5 ± 0.08</cell><cell>--0.37 ± 0.01 0.5 ± 0.02 0.36 ± 0.04 -1.99 ± 0.14 1.01 ± 0.06 0.7 ± 0.05 0.32 ± 0.04 -0.4 ± 0.04 0.41 ± 0.05 1.43 ± 0.09 0.38 ± 0.04 3.86 ± 0.27 -----2.46 ± 0.18 1.32 ± 0.08 -0.77 ± 0.04 -0.94 ± 0.30 -0.78 ± 0.2 0.54 ± 0.05 -0.31 ± 0.04 --0.52 ± 0.22 1.73 ± 0.25 --7.8 ± 0.18 0.95 ± 0.36 5.02 ± 0.27 1.34 ± 0.12 -3.58 ± 0.03 0.68 ± 0.07</cell><cell>-0.41 ± 0.02 0.58 ± 0.03 -0.32 ± 0.03 -2.32 ± 0.15 --0.45 ± 0.05 0.27 ± 0.05 0.43 ± 0.07 -12.36 ± 1.01 2.23 ± 0.19 1.93 ± 0.12 1.53 ± 0.09 -1.86 ± 0.15 --0.71 ± 0.05 0.41 ± 0.03 -0.29 ± 0.06 0.72 ± 0.03 4.61 ± 0.29 -1.24 ± 0.06 0.35 ± 0.06 0.99 ± 0.21 -0.59 ± 0.2 -0.64 ± 0.21 1.28 ± 0.6 0.92 ± 0.56 -4.85 ± 0.13 0.88 ± 0.22 3.17 ± 0.36 0.64 ± 0.12 -2.65 ± 0.07 0.55 ± 0.07</cell><cell>-1.22 ± 0.26 1.68 ± 0.36 0.65 ± 0.14 --4.98 ± 1.07 1.5 ± 0.31 1.04 ± 0.21 ---0.51 ± 0.1 --3.76 ± 0.81 ----0.7 ± 0.14 8.06 ± 4.69 4.2 ± 0.89 -5.04 ± 1.18 -0.64 ± 0.14 0.63 ± 0.15 0.46 ± 0.13 0.57 ± 0.16 -0.97 ± 0.21 --0.43 ± 0.2 1.72 ± 0.5 -0.68 ± 0.32 7.13 ± 1 0.74 ± 0.29 5.21 ± 0.34 1.49 ± 0.14 -3.27 ± 0.15 -</cell><cell>-0.73 ± 0.11 0.5 ± 0.05 --0.47 ± 0.22 1.89 ± 0.08 -0.5 ± 0.01 --0.43 ± 0.02 -6.2 ± 0.1 1.02 ± 0.02 1.21 ± 0.03 1.23 ± 0.03 -0.93 ± 0.01 --4.26 ± 0.26 1.4 ± 0.07 1.16 ± 0.12 2.28 ± 0.17 -2.37 ± 0.04 -1.22 ± 0.05 0.49 ± 0.11 -1.08 ± 0.08 -11.45 ± 0.23 1.58 ± 0.19 1.68 ± 0.01 1.25 ± 0.15 -6.43 ± 0.3 1.48 ± 0.06 4.34 ± 0.14 1.11 ± 0.04 -2.66 ± 0.05 1.07 ± 0.03</cell></row></table></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_3"><head>Table 4</head><label>4</label><figDesc>Inhibitory concentration (IC50) of cannabis extracts (μg/mL) in selected cell line types and selectivity index (SI).</figDesc><table><row><cell>Genotype</cell><cell>MRC-5</cell><cell>Hep-G2</cell><cell>SI a</cell><cell>FHs 74 Int</cell><cell>Caco-2</cell><cell>SI b</cell><cell>HT29</cell><cell>SI c</cell></row><row><cell>Conspiracy Kush Jilly Bean Jack Cleaner 2 Jack Skellington Nordle Nurse Jackie</cell><cell>20.16 ± 1.36 a 49.88 ± 1.50 b 11.80 ± 0.76 c 17.06 ± 0.60 d 15.67 ± 0.03 e 19.89 ± 0.16 a</cell><cell>19.45 ± 0.22 a 31.15 ± 0.17 b 16.14 ± 0.07 c 31.29 ± 0.03 bd 29.10 ± 0.25 d 19.70 ± 3.04 ac</cell><cell>0.96 0.62 1.37 1.83 1.86 0.99</cell><cell>18.13 ± 1.18 a 40.67 ± 2.76 16.7 ± 0.07 ab 22.22 ± 5.61 abc 28.98 ± 1.49 c 30.06 ± 1.48 c</cell><cell>29.91 ± 0.91 a 20.13 ± 3.05 b 13.83 ± 2.2 c 28.95 ± 0.3 ad 20.10 ± 4.38 bce 27.56 ± 2.05 ade</cell><cell>1.65 0.49 0.83 1.30 0.69 0.92</cell><cell>10.61 ± 1.1 ab 25.71 ± 1.86 8.48 ± 2.4 ab 11.04 ± 0.18 ab 8.81 ± 0.26 a 12.29 ± 0.54 a</cell><cell>0.59 0.63 0.51 0.50 0.30 0.41</cell></row><row><cell>Vinorelbine (μM)</cell><cell>0.008 ± 0.00</cell><cell>0.11 ± 0.03</cell><cell></cell><cell>4.00 ± 0.3</cell><cell>0.08 ± 0.00</cell><cell></cell><cell>NT</cell><cell></cell></row></table><note><p>a SI as the ratio of IC 50 of cancer cell line Hep-G2 to that of normal cell line MRC-5 was calculated. b SI as the ratio of IC 50 of cancer cell line Caco-2 to that of normal cell line FHs 74 Int was calculated. c SI as the ratio of IC 50 of cancer cell line HT29 to that of normal cell line FHs 74 Int was calculated.</p></note></figure>
+		</body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head>Acknowledgement</head><p>The authors wish to thank <rs type="person">Jeff Pursglove</rs> for language editing.</p></div>
+			</div>
+			<div type="funding">
+<div><head>Funding sources</head><p>This work was supported by <rs type="funder">SGS CZU FAPPZ</rs> (Grant No: <rs type="grantNumber">SV20-11-21310</rs>) and <rs type="projectName">METROFOOD-CZ research infrastructure project</rs> (<rs type="projectName">MEYS</rs> Grant No: <rs type="grantNumber">LM2018100</rs>), including access to its facilities.</p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funded-project" xml:id="_74eBcbu">
+					<idno type="grant-number">SV20-11-21310</idno>
+					<orgName type="project" subtype="full">METROFOOD-CZ research infrastructure project</orgName>
+				</org>
+				<org type="funded-project" xml:id="_94bRYYk">
+					<idno type="grant-number">LM2018100</idno>
+					<orgName type="project" subtype="full">MEYS</orgName>
+				</org>
+			</listOrg>
+
+			<div type="conflict">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Declaration of competing interest</head><p>The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.</p></div>
+			</div>
+
+
+			<div type="contribution">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Credit author statement</head><p>Anežka Janatovástudy conception and design, analysis and interpretation of data, drafting of manuscript, Ivo Doskočilanalysis of data, Matěj Božikcommentary and revision, Adéla Fraňková -financial support acquisition, Pavel Tlustošsupervision, Pavel Kloučeksupervision, study conception and design, commentary and revision.</p></div>
+			</div>
+
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct status="extracted" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">Global cancer statistics 2018: GLOBOCAN estimates of incidence and mortality worldwide for 36 cancers in 185 countries</title>
+		<author>
+			<persName><forename type="first">F</forename><surname>Bray</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Ferlay</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Soerjomataram</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">L</forename><surname>Siegel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">A</forename><surname>Torre</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename></persName>
+		</author>
+		<idno type="DOI">10.3322/caac.21492</idno>
+		<ptr target="https://doi.org/10.3322/caac.21492" />
+	</analytic>
+	<monogr>
+		<title level="j">CA A Cancer J. Clin</title>
+		<imprint>
+			<biblScope unit="volume">68</biblScope>
+			<biblScope unit="page" from="394" to="424" />
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">Determination and characterization of a cannabinoid receptor in rat brain</title>
+		<author>
+			<persName><forename type="first">W</forename><forename type="middle">A</forename><surname>Devane</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Dysarz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">R</forename><surname>Johnson</surname></persName>
+		</author>
+		<ptr target="http://molpharm.aspetjournals.org/content/34/5/605.short" />
+	</analytic>
+	<monogr>
+		<title level="j">Mol. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">34</biblScope>
+			<biblScope unit="page" from="605" to="613" />
+			<date type="published" when="1988">1988</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Review on clinical studies with cannabis and cannabinoids</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Hazekamp</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Grotenhermen</surname></persName>
+		</author>
+		<ptr target="http://www.cannabis-med.org/data/pdf/en_2010_01_special.pdf" />
+	</analytic>
+	<monogr>
+		<title level="j">Cannabinoids</title>
+		<imprint>
+			<biblScope unit="volume">5</biblScope>
+			<biblScope unit="page" from="1" to="21" />
+			<date type="published" when="2005">2005-2009. 2010</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Cannabinoid receptor activation induces apoptosis through tumor necrosis factor α-mediated ceramide de novo synthesis in colon cancer cells</title>
+		<author>
+			<persName><forename type="first">F</forename><surname>Cianchi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Papucci</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename><surname>Schiavone</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Lulli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Magnelli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">C</forename><surname>Vinci</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Messerini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Manera</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Ronconi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Romagnani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Donnini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Perigli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Trallori</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Tanganelli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Capaccioli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Masini</surname></persName>
+		</author>
+		<idno type="DOI">10.1158/1078-0432.CCR-08-0799</idno>
+		<ptr target="https://doi.org/10.1158/1078-0432.CCR-08-0799" />
+	</analytic>
+	<monogr>
+		<title level="j">Clin. Cancer Res</title>
+		<imprint>
+			<biblScope unit="volume">14</biblScope>
+			<biblScope unit="page" from="7691" to="7700" />
+			<date type="published" when="2008">2008</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Cannabinoids, endocannabinoids, and cancer</title>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">J</forename><surname>Hermanson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">J</forename><surname>Marnett</surname></persName>
+		</author>
+		<idno type="DOI">10.1007/s10555-011-9318-8</idno>
+		<ptr target="https://doi.org/10.1007/s10555-011-9318-8" />
+	</analytic>
+	<monogr>
+		<title level="j">Cancer Metastasis Rev</title>
+		<imprint>
+			<biblScope unit="volume">30</biblScope>
+			<biblScope unit="page" from="599" to="612" />
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Effects of marihuana in laboratory animals and in man</title>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">A</forename><surname>Carlini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><forename type="middle">G</forename><surname>Karniol</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">F</forename><surname>Renault</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">R</forename><surname>Schuster</surname></persName>
+		</author>
+		<idno type="DOI">10.1111/j.1476-5381.1974.tb08576.x</idno>
+		<ptr target="https://doi.org/10.1111/j.1476-5381.1974.tb08576.x" />
+	</analytic>
+	<monogr>
+		<title level="j">Br. J. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">50</biblScope>
+			<biblScope unit="page" from="299" to="309" />
+			<date type="published" when="1974">1974</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b6">
+	<analytic>
+		<title level="a" type="main">An entourage effect: inactive endogenous fatty acid glycerol esters enhance 2-arachidonoyl-glycerol cannabinoid activity</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Ben-Shabat</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Fride</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Sheskin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Tamiri</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">H</forename><surname>Rhee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Z</forename><surname>Vogel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Bisogno</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>De Petrocellis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><surname>Di Marzo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Mechoulam</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/S0014-2999(98)00392-6</idno>
+		<ptr target="https://doi.org/10.1016/S0014-2999" />
+	</analytic>
+	<monogr>
+		<title level="j">Eur. J. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">353</biblScope>
+			<biblScope unit="page" from="392" to="396" />
+			<date type="published" when="1998">1998</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">Taming THC: potential cannabis synergy and phytocannabinoidterpenoid entourage effects</title>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">B</forename><surname>Russo</surname></persName>
+		</author>
+		<idno type="DOI">10.1111/j.1476-5381.2011.01238.x</idno>
+		<ptr target="https://doi.org/10.1111/j.1476-5381.2011.01238.x" />
+	</analytic>
+	<monogr>
+		<title level="j">Br. J. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">163</biblScope>
+			<biblScope unit="page" from="1344" to="1364" />
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b8">
+	<monogr>
+		<title level="m" type="main">Inhaled medicinal cannabis and the immunocompromised patient, Support, Care Canc</title>
+		<author>
+			<persName><forename type="first">R</forename><surname>Ruchlemer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Amit-Kohn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Raveh</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Hanuš</surname></persName>
+		</author>
+		<idno type="DOI">10.1007/s00520-014-2429-3</idno>
+		<ptr target="https://doi.org/10.1007/s00520-014-2429-3" />
+		<imprint>
+			<date type="published" when="2015">2015</date>
+			<biblScope unit="volume">23</biblScope>
+			<biblScope unit="page" from="819" to="822" />
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b9">
+	<analytic>
+		<title/>
+		<author>
+			<persName><forename type="first">J</forename><surname>Michka</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Cervantes</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Conrad</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Jansen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Mechoulam</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Guzman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Richard</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">E</forename><surname>Lucas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">D</forename><surname>Wirtschafter</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Medical Cannabis from Marijuana to Synthetic Cannabinoids</title>
+		<imprint>
+			<date type="published" when="2015">2015</date>
+			<publisher>Mama Éditions</publisher>
+			<pubPlace>Paris</pubPlace>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">Yield and cannabinoids contents in different cannabis (Cannabis sativa L.) genotypes for medical use</title>
+		<author>
+			<persName><forename type="first">A</forename><surname>Janatová</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Fraňková</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Tlustoš</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><surname>Hamouz</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Božik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Klouček</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.indcrop.2017.12.006</idno>
+		<ptr target="https://doi.org/10.1016/j.indcrop.2017.12.006" />
+	</analytic>
+	<monogr>
+		<title level="j">Ind. Crop. Prod</title>
+		<imprint>
+			<biblScope unit="volume">112</biblScope>
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b11">
+	<monogr>
+		<title level="m" type="main">Recommended Methods for the Identification and Analysis of Cannabis and Cannabis Products, United Nations publication</title>
+		<imprint>
+			<date type="published" when="2009">2009</date>
+			<pubPlace>Vienna</pubPlace>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b12">
+	<analytic>
+		<title level="a" type="main">Rapid colorimetric assay for cellular growth and survival: application to proliferation and cytotoxicity assays</title>
+		<author>
+			<persName><forename type="first">T</forename><surname>Mosmann</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/0022-1759(83)90303-4</idno>
+		<ptr target="https://doi.org/10.1016/0022-1759(83)90303-4" />
+	</analytic>
+	<monogr>
+		<title level="j">J. Immunol. Methods</title>
+		<imprint>
+			<biblScope unit="volume">65</biblScope>
+			<biblScope unit="page" from="55" to="63" />
+			<date type="published" when="1983">1983</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b13">
+	<analytic>
+		<title level="a" type="main">Cannabinoid receptors and their ligands : beyond CB 1 and CB 2</title>
+		<author>
+			<persName><forename type="first">R</forename><forename type="middle">G</forename><surname>Pertwee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">C</forename><surname>Howlett</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">E</forename><surname>Abood</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">P H</forename><surname>Alexander</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><surname>Di Marzo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">R</forename><surname>Elphick</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">J</forename><surname>Greasley</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">S</forename><surname>Hansen</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Kunos</surname></persName>
+		</author>
+		<idno type="DOI">10.1124/pr.110.003004.588</idno>
+		<ptr target="https://doi.org/10.1124/pr.110.003004.588" />
+	</analytic>
+	<monogr>
+		<title level="j">Pharmacol. Rev</title>
+		<imprint>
+			<biblScope unit="volume">62</biblScope>
+			<biblScope unit="page" from="588" to="631" />
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Acyl Amides, Ubiquitous endogenous cannabimimetic lipids that are in the right place at the right time</title>
+		<author>
+			<persName><forename type="first">E</forename><surname>Leishman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">B</forename><surname>Bradshaw</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">N</forename></persName>
+		</author>
+		<idno type="DOI">10.1016/B978-0-12-420126-2.00003-1</idno>
+		<ptr target="https://doi.org/10.1016/B978-0-12-420126-2.00003-1" />
+	</analytic>
+	<monogr>
+		<title level="j">Endocannabinoidome World Endocannabinoids Relat. Mediat</title>
+		<imprint>
+			<biblScope unit="page" from="33" to="48" />
+			<date type="published" when="2015">2015</date>
+			<publisher>Elsevier Inc</publisher>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b15">
+	<analytic>
+		<title level="a" type="main">Effects of cannabinoids and cannabinoid-enriched Cannabis extracts on TRP channels and endocannabinoid metabolic enzymes</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>De Petrocellis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Ligresti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">S</forename><surname>Moriello</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Allarà</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Bisogno</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Petrosino</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">G</forename><surname>Stott</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">V</forename><forename type="middle">Di</forename><surname>Marzo</surname></persName>
+		</author>
+		<idno type="DOI">10.1111/j.1476-5381.2010.01166.x</idno>
+		<ptr target="https://doi.org/10.1111/j.1476-5381.2010.01166.x" />
+	</analytic>
+	<monogr>
+		<title level="j">Br. J. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">163</biblScope>
+			<biblScope unit="page" from="1479" to="1494" />
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">The use of cannabinoids as anticancer agents</title>
+		<author>
+			<persName><forename type="first">G</forename><surname>Velasco</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Hernández-Tiedra</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Dávila</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Lorente</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.pnpbp.2015.05.010</idno>
+		<ptr target="https://doi.org/10.1016/j.pnpbp.2015.05.010" />
+	</analytic>
+	<monogr>
+		<title level="j">Prog. Neuro-Psychopharmacol. Biol. Psychiatry</title>
+		<imprint>
+			<biblScope unit="volume">64</biblScope>
+			<biblScope unit="page" from="259" to="266" />
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b17">
+	<analytic>
+		<title level="a" type="main">Multicenter, double-blind, randomized, placebo-controlled, parallelgroup study of the efficacy, safety, and tolerability of THC:CBD extract and THC extract in patients with intractable cancer-related pain</title>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">R</forename><surname>Johnson</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Burnell-Nugent</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Lossignol</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">D</forename><surname>Ganae-Motan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">R</forename><surname>Potts</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">T</forename><surname>Fallon</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.jpainsymman.2009.06.008</idno>
+		<ptr target="https://doi.org/10.1016/j.jpainsymman.2009.06.008" />
+	</analytic>
+	<monogr>
+		<title level="j">J. Pain Symptom Manag</title>
+		<imprint>
+			<biblScope unit="volume">39</biblScope>
+			<biblScope unit="page" from="167" to="179" />
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b18">
+	<analytic>
+		<title level="a" type="main">In vitro comparative analysis of antiproliferative activity of essential oil from Mandarin peel and its principal component limonene</title>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">A</forename><surname>Manassero</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">R</forename><surname>Girotti</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Mijailovsky</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">G</forename><surname>De Bravo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Polo</surname></persName>
+		</author>
+		<idno type="DOI">10.1080/14786419.2012.718775</idno>
+		<ptr target="https://doi.org/10.1080/14786419.2012.718775" />
+	</analytic>
+	<monogr>
+		<title level="j">Nat. Prod. Res</title>
+		<imprint>
+			<biblScope unit="volume">27</biblScope>
+			<biblScope unit="page" from="1475" to="1478" />
+			<date type="published" when="2013">2013</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b19">
+	<analytic>
+		<title level="a" type="main">Appraising the &quot;entourage effect&quot;: antitumor action of a pure cannabinoid versus a botanical drug preparation in preclinical models of breast cancer</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Blasco-Benito</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Seijo-Vila</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Caro-Villalobos</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Tundidor</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Andradas</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>García-Taboada</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Wade</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Smith</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Guzmán</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Pérez-Gómez</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Gordon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Sánchez</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.bcp.2018.06.025</idno>
+		<ptr target="https://doi.org/10.1016/j.bcp.2018.06.025" />
+	</analytic>
+	<monogr>
+		<title level="j">Biochem. Pharmacol</title>
+		<imprint>
+			<biblScope unit="volume">157</biblScope>
+			<biblScope unit="page" from="285" to="293" />
+			<date type="published" when="2018">2018</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b20">
+	<analytic>
+		<title level="a" type="main">The heterogeneity and complexity of Cannabis extracts as antitumor agents</title>
+		<author>
+			<persName><forename type="first">L</forename><surname>Baram</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Peled</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Berman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Yellin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><surname>Besser</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Benami</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">I</forename><surname>Louria-Hayon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">M</forename><surname>Lewitus</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><surname>Meiri</surname></persName>
+		</author>
+		<idno type="DOI">10.18632/oncotarget.26983</idno>
+		<ptr target="https://doi.org/10.18632/oncotarget.26983" />
+	</analytic>
+	<monogr>
+		<title level="j">Oncotarget</title>
+		<imprint>
+			<biblScope unit="volume">10</biblScope>
+			<biblScope unit="page" from="4091" to="4106" />
+			<date type="published" when="2019">2019</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b21">
+	<analytic>
+		<title level="a" type="main">A tale of two cannabinoids: the therapeutic rationale for combining tetrahydrocannabinol and cannabidiol</title>
+		<author>
+			<persName><forename type="first">E</forename><surname>Russo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">W</forename><surname>Guy</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.mehy.2005.08.026</idno>
+		<ptr target="https://doi.org/10.1016/j.mehy.2005.08.026" />
+	</analytic>
+	<monogr>
+		<title level="j">Med. Hypotheses</title>
+		<imprint>
+			<biblScope unit="volume">66</biblScope>
+			<biblScope unit="page" from="234" to="246" />
+			<date type="published" when="2005">2005</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b22">
+	<analytic>
+		<title level="a" type="main">Cannabis -a valuable drug that deserves better treatment</title>
+		<author>
+			<persName><forename type="first">R</forename><surname>Mechoulam</surname></persName>
+		</author>
+		<idno type="DOI">10.1016/j.mayocp.2011.12.002</idno>
+		<ptr target="https://doi.org/10.1016/j.mayocp.2011.12.002" />
+	</analytic>
+	<monogr>
+		<title level="j">Mayo Clin. Proc</title>
+		<imprint>
+			<biblScope unit="volume">87</biblScope>
+			<biblScope unit="page" from="107" to="109" />
+			<date type="published" when="2012">2012</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b23">
+	<analytic>
+		<title level="a" type="main">Cannabidiol attenuates the appetitive effects of d9-tetrahydrocannabinol in humans smoking their chosen cannabis</title>
+		<author>
+			<persName><forename type="first">C</forename><forename type="middle">J</forename><surname>Morgan</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><forename type="middle">P</forename><surname>Freeman</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><forename type="middle">L</forename><surname>Schafer</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><forename type="middle">V</forename><surname>Curran</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/npp.2010.58</idno>
+		<ptr target="https://doi.org/10.1038/npp.2010.58" />
+	</analytic>
+	<monogr>
+		<title level="j">Neuropsychopharmacology</title>
+		<imprint>
+			<biblScope unit="volume">35</biblScope>
+			<biblScope unit="page" from="1879" to="1885" />
+			<date type="published" when="2010">2010</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b24">
+	<analytic>
+		<title level="a" type="main">Cannabinoids synergize with carfilzomib, reducing multiple myeloma cells viability and migration</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Nabissi</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><forename type="middle">B</forename><surname>Morelli</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">M</forename><surname>Offidani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Amantini</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><surname>Gentili</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Soriani</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">C</forename><surname>Cardinali</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><surname>Leoni</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">G</forename><surname>Santoni</surname></persName>
+		</author>
+		<idno type="DOI">10.18632/oncotarget.12721</idno>
+		<ptr target="https://doi.org/10.18632/oncotarget.12721" />
+	</analytic>
+	<monogr>
+		<title level="j">Oncotarget</title>
+		<imprint>
+			<biblScope unit="volume">7</biblScope>
+			<biblScope unit="page" from="77543" to="77557" />
+			<date type="published" when="2016">2016</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b25">
+	<monogr>
+		<title level="m" type="main">Cytotoxic activity of β-caryophyllene oxide isolated from Jeju Guava (Psidium cattleianum Sabine) leaf</title>
+		<author>
+			<persName><forename type="first">N</forename><forename type="middle">J</forename><surname>Jun</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Mosaddik</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">Y</forename><surname>Moon</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">C</forename><surname>Jang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">S</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">K</forename><forename type="middle">S</forename><surname>Ahn</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">K</forename><surname>Cho</surname></persName>
+		</author>
+		<imprint>
+			<biblScope unit="page" from="242" to="246" />
+		</imprint>
+	</monogr>
+	<note>Record Nat. Prod. 5 (2011</note>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">Cytotoxic evaluation of essential oil from Casearia sylvestris Sw on human cancer cells and erythrocytes</title>
+		<author>
+			<persName><forename type="first">S</forename><forename type="middle">L</forename><surname>Da Silva</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><forename type="middle">D S</forename><surname>Chaar</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">D M S</forename><surname>Figueiredo</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">T</forename><surname>Yano</surname></persName>
+		</author>
+		<idno type="DOI">10.1590/S0044-59672008000100012</idno>
+		<ptr target="https://doi.org/10.1590/S0044-59672008000100012" />
+	</analytic>
+	<monogr>
+		<title level="j">Acta Amazonica</title>
+		<imprint>
+			<biblScope unit="volume">38</biblScope>
+			<biblScope unit="page" from="107" to="112" />
+			<date type="published" when="2008">2008</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b27">
+	<analytic>
+		<title level="a" type="main">Anti-cancer potential of cannabinoids, terpenes, and flavonoids present in cannabis</title>
+		<author>
+			<persName><forename type="first">A</forename><forename type="middle">M</forename><surname>Tomko</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">G</forename><surname>Whynot</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><forename type="middle">D</forename><surname>Ellis</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">D</forename><forename type="middle">J</forename><surname>Dupré</surname></persName>
+		</author>
+		<idno type="DOI">10.3390/cancers12071985</idno>
+		<ptr target="https://doi.org/10.3390/cancers12071985" />
+	</analytic>
+	<monogr>
+		<title level="j">Cancers</title>
+		<imprint>
+			<biblScope unit="volume">12</biblScope>
+			<date type="published" when="1985">2020. 1985</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b28">
+	<analytic>
+		<title level="a" type="main">Helichrysum gymnocephalum essential oil: chemical composition and cytotoxic, antimalarial and antioxidant activities, attribution of the activity origin by correlations</title>
+		<author>
+			<persName><forename type="first">S</forename><surname>Afoulous</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">H</forename><surname>Ferhout</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">E</forename><forename type="middle">G</forename><surname>Raoelison</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">A</forename><surname>Valentin</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">B</forename><surname>Moukarzel</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">F</forename><surname>Couderc</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Bouajila</surname></persName>
+		</author>
+		<idno type="DOI">10.3390/molecules16108273</idno>
+		<ptr target="https://doi.org/10.3390/molecules16108273" />
+	</analytic>
+	<monogr>
+		<title level="j">Molecules</title>
+		<imprint>
+			<biblScope unit="volume">16</biblScope>
+			<biblScope unit="page" from="8273" to="8291" />
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+<biblStruct status="extracted" xml:id="b29">
+	<analytic>
+		<title level="a" type="main">Elemene inhibits cell proliferation by regulating the expression and activity of topoisomerases i and II α in human hepatocarcinoma HepG-2 cells</title>
+		<author>
+			<persName><forename type="first">M</forename><surname>Gong</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">J</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><forename type="middle">J</forename><surname>Gao</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">P</forename><forename type="middle">P</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Su</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">L</forename><surname>Hou</surname></persName>
+		</author>
+		<author>
+			<persName><forename type="first">X</forename><forename type="middle">N</forename><surname>Cui</surname></persName>
+		</author>
+		<idno type="DOI">10.1155/2015/153987</idno>
+		<ptr target="https://doi.org/10.1155/2015/153987" />
+	</analytic>
+	<monogr>
+		<title level="j">BioMed Res. Int</title>
+		<imprint>
+			<date type="published" when="2015">2015. 2015</date>
+		</imprint>
+	</monogr>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

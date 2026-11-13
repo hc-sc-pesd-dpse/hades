@@ -4,6 +4,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from bs4 import BeautifulSoup
 from elasticsearch.exceptions import NotFoundError
 from textacy import extract as textract
 
@@ -83,6 +84,101 @@ class JsonlExtractor(Extractor, LoggingMixin):
         with open(filepath, 'r') as f:
             for x in f:
                 yield json.loads(x)
+
+
+class GrobidExtractor(Extractor, LoggingMixin):
+
+    '''
+    Extract relevant article information from grobid xml output.
+    Uses BeautifulSoup with CSS selectors - easier than xpath since we do not need to worry about namespaces.
+
+    Example:
+        >>> g = GrobidExtractor()
+        >>> g.extract(content=tei)
+    '''
+
+    @staticmethod
+    def _get_first(soup:BeautifulSoup, selector:str) -> str|None:
+        if a := soup.select_one(selector):
+            return a.get_text(separator=' ', strip=True)
+
+    def get_title(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader title'
+        return self._get_first(soup, selector)
+
+    def get_abstract(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader abstract'
+        return self._get_first(soup, selector)
+
+    def get_doi(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader idno[type="DOI"]'
+        return self._get_first(soup, selector)
+
+    def get_journal(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader title[type="abbrev"]'
+        return self._get_first(soup, selector)
+
+    def get_volume(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader imprint biblScope[unit="volume"]'
+        return self._get_first(soup, selector)
+
+    def get_pages(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader imprint biblScope[unit="page"]'
+        if a := soup.select_one(selector):
+            if start := a.attrs.get('from'):
+                if end := a.attrs.get('to'):
+                    return f"{start}-{end}"
+                else:
+                    return start
+
+    def get_year(self, soup:BeautifulSoup) -> str|None:
+        selector = 'teiHeader imprint date[type="published"]'
+        if a := soup.select_one(selector):
+            return a.attrs.get('when').split('-')[0]
+
+    def get_first_author(self, soup:BeautifulSoup) -> str|None:
+        selector = 'author > persName'
+        if a := soup.select_one(selector):
+            initials = [x.text[0] for x in a.select('forename')]
+            lastname = a.select_one('surname').text
+            return f'{lastname}, {"".join(initials)}'
+
+    def get_reference(self, soup:BeautifulSoup) -> str|None:
+        s = '{}{} {}. {}, {}, {}.'
+        first_author = self.get_first_author(soup)
+        title = self.get_title(soup)
+        return s.format(
+            f'{first_author} et al. ' if first_author else '',
+            f'{title}.' if not title.endswith('.') else title,
+            self.get_journal(soup),
+            self.get_year(soup),
+            self.get_volume(soup),
+            self.get_pages(soup)
+        )
+
+    def extract(self, content:str) -> dict:
+        '''
+        Extract relevant article information from grobid xml output.
+
+        Parameters:
+            content: xml output from grobid
+
+        Returns:
+            dict: extracted article information
+        '''
+        self.info('Extracting article info from grobid output')
+        soup = BeautifulSoup(content, 'xml')
+        return dict(
+            title = self.get_title(soup),
+            abstract = self.get_abstract(soup),
+            journal = self.get_journal(soup),
+            year = self.get_year(soup),
+            volume = self.get_volume(soup),
+            pages = self.get_pages(soup),
+            first_author = self.get_first_author(soup),
+            reference = self.get_reference(soup),
+            doi = self.get_doi(soup),
+        )
 
 
 @register
@@ -215,6 +311,34 @@ class NERTransformer(Transformer, LoggingMixin):
 
 
 @register
+class GenericNERTransformer(NERTransformer):
+
+    def transform(self, d:dict) -> Data:
+        '''
+        Transform single article into data model instances.
+
+        Parameters:
+            d: dictionary containing article info - title and abstract keys must be present
+
+        Returns:
+            dictionary of Article, Sentence and Span instances
+
+        Example:
+            >>> a = GenericNERTransformer()
+            >>> a.transform(d={'title':'<title text>', 'abstract':'<abstract text>'})
+        '''
+        self.info("Applying transformer...")
+        article = self.prep_article(d=d)
+        sentences = self.prep_sentences(article=article)
+        spans = list(flatten([self.prep_spans(sentence=y) for y in sentences]))
+        return dict(
+            article = article,
+            sentences = sentences,
+            spans = spans,
+        )
+
+
+@register
 class SVOTransformer(NERTransformer):
 
     '''SVO transformer.'''
@@ -318,6 +442,53 @@ class JsonlOutput(Loader, LoggingMixin):
             with open(output_filepath, 'a') as f:
                 f.write(json.dumps(data['document'].to_dict()) + '\n')
             data['session'].close()
+
+
+@register
+class JsonOutput(Loader, LoggingMixin):
+
+    '''Write data as json.'''
+
+    @staticmethod
+    def get_dict_with_id(obj:Article|ArticleIdentifier|Sentence|Span|Substance) -> dict:
+        a = obj.to_dict()
+        if hasattr(obj.meta, 'id'):
+            a['id'] = obj.meta.id
+        else:
+            a['id'] = None
+        return a
+
+    def load(self, data:Data) -> str:
+        '''
+        Output transformed data in json format.
+
+        Parameters:
+            data: dictionary of Article, Sentence and Span instances, with ArticleIdentifier and Substance instances optionally also present.
+
+        Returns:
+            data in json format
+
+        Example:
+            >>> json_str = JsonOutput().load(data=transformed_data)
+        '''
+        if data:
+            self.info('Applying json output loader')
+            temp = {}
+            for k, v in data.items():
+                if isinstance(v, list):
+                    temp[k] = [self.get_dict_with_id(obj=x) for x in v]
+                else:
+                    temp[k] = self.get_dict_with_id(obj=v)
+            return json.dumps(temp, indent=2)
+
+
+@register
+class ExcelOutput(Loader, LoggingMixin):
+
+    '''Write data as xlsx.'''
+
+    def load(self, data:Data) -> None:
+        ...
 
 
 @register
