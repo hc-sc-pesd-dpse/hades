@@ -5,9 +5,9 @@ import plotly.express as px
 from dash import Input, Output, State, callback, dcc, html
 
 from db import queries
-from db.enums import Doctype
+from db.enums import Doctype, SpanTypes
 from db.models import ArticleIdentifier, Substance
-from db.queries import get_most_common
+from db.queries import get_most_common, get_spans_and_entity_counts
 from frontend.app_settings import BASE_URL
 from frontend.components import data_table, query_form, substance_summary
 from frontend.components.data_table import get_column_mapping
@@ -187,6 +187,7 @@ def update_substance_image_options(casrn: str):
 @callback(
     Output('document-table', 'data'), 
     Output('year-histogram', 'figure'),
+    Output('ner-histogram', 'figure'),
     Output('documents-data', 'data'),
     Input('casrn-input', 'value')
 )
@@ -198,14 +199,20 @@ def update_related_article_table(casrn: str):
         table_data = data.to_dict("records")
 
         if len(table_data) == 0:
-            return table_data, None, table_data
+            return table_data, None, None, table_data
 
+        # NER histogram 
+        doc_ids = data["id"].tolist()
+        df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
+        ner_histogram = px.histogram(df, "Label", "Count")
+
+        # Year histogram
         df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
-        histogram = px.histogram(df, "Year", "Count")
+        year_histogram = px.histogram(df, "Year", "Count")
         
-        return table_data, histogram, table_data
+        return table_data, year_histogram, ner_histogram, table_data
 
-    return [], None, []
+    return [], None, None, []
 
 
 @callback(
