@@ -109,7 +109,7 @@ def layout(**kwargs):
 )
 def update_label_counts(article_id):
     print("article_id1", article_id)
-    label_counts = queries.get_span_label_counts([article_id])
+    label_counts = queries.get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, article_id)
     print("document_stats", label_counts)
 
     
