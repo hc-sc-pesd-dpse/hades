@@ -137,7 +137,7 @@ def get_spans_and_entity_counts(type_:SpanTypes, article_id:str | list[str], fie
         Span.search()
         .query('match', doctype=Doctype.SPAN)
         .query('match', type_=type_)
-        .query('terms', article_id=article_id)
+        .query('terms' if isinstance(article_id, list) else 'term', article_id=article_id)
     )
     s.aggs.bucket('label', label_agg).bucket(field, sub_field_agg)
     r = s.execute()
