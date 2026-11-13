@@ -71,19 +71,6 @@ class SpanSearch(FacetedSearch):
         s = super().search()
         return s.filter('term', doctype=Doctype.SPAN)
 
-
-def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
-    '''Get NER and SVO span label counts.'''
-    a = A('terms', field='label', size=size)
-    s = (
-        Span.search()
-        .query('match', doctype=Doctype.SPAN)
-        .query('terms', article_id=article_id)
-    )
-    s.aggs.bucket('label_terms', a)
-    r = s.execute()
-    return [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
-
 def get_most_common(search, field:str, size:int=100, order=None) -> list:
     '''Get most common values for given search query and field.'''
     a = A('terms',
