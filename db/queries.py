@@ -126,7 +126,7 @@ def get_entity_counts_slow(labels:NERLabels|SVOLabels, article_id:list[str], fie
         d[x.value] = [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
     return d, elapsed_ms
 
-def get_spans_and_entity_counts(type_:SpanTypes, article_id:str, field:str='normalized_text', size:int=20) -> Response:
+def get_spans_and_entity_counts(type_:SpanTypes, article_id:str | list[str], field:str='normalized_text', size:int=20) -> Response:
     '''
     Get entity counts for given type_, field, and one or more article_id in a list.
     Using a nested aggregation is > 10x faster than get_entity_counts_slow()
@@ -137,7 +137,8 @@ def get_spans_and_entity_counts(type_:SpanTypes, article_id:str, field:str='norm
         Span.search()
         .query('match', doctype=Doctype.SPAN)
         .query('match', type_=type_)
-        .query('term', article_id=article_id)
+        .query('terms', article_id=article_id)
     )
     s.aggs.bucket('label', label_agg).bucket(field, sub_field_agg)
-    return s.execute()
+    r = s.execute()
+    return [(y['key'], y['doc_count']) for y in r.aggs['label'].buckets]
