@@ -1,4 +1,4 @@
-#!/bin/bash 
+#!/bin/bash
 
-source venv/bin/activate
+source venv_es9/bin/activate
 python -m frontend.app
