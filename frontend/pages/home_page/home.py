@@ -22,26 +22,32 @@ from frontend.utils import image
 
 TABLE_COLUMNS = [
     {
-        "id": "title",
-        "name": "title",
+        "field": "title",
+        "headerName": "Title",
         "type": "text",
-        "presentation": "markdown",
+        "cellRenderer": "markdown",
+        "flex": 4, 
+        "wrapText": True, 
+        "autoHeight": True
     },
     {
-        "id": "year",
-        "name": "year",
+        "field": "year",
+        "headerName": "Year",
         "type": "numeric",
+        "flex": 1
     },
     {
-        "id": "journal",
-        "name": "journal",
+        "field": "journal",
+        "headerName": "Journal",
         "type": "text",
+        "flex": 2
     },
     {
-        "id": "identifiers",
-        "name": "identifiers",
+        "field": "identifiers",
+        "headerName": "Identifiers",
         "type": "text",
-        "presentation": "markdown",
+        "cellRenderer": "markdown",
+        "flex": 1
     },
 ]
 
@@ -128,7 +134,6 @@ def article_table():
 
 def layout():
     return html.Div([
-        dcc.Store(id="documents-data"),
         dbc.Row([
             dbc.Col(query_form, className="col-4"), 
             dbc.Col(substance_info_card, className="col-8")
@@ -185,10 +190,9 @@ def update_substance_image_options(casrn: str):
 
 
 @callback(
-    Output('document-table', 'data'), 
+    Output('document-table', 'rowData'), 
     Output('year-histogram', 'figure'),
     Output('ner-histogram', 'figure'),
-    Output('documents-data', 'data'),
     Input('casrn-input', 'value')
 )
 def update_related_article_table(casrn: str):
@@ -199,7 +203,7 @@ def update_related_article_table(casrn: str):
         table_data = data.to_dict("records")
 
         if len(table_data) == 0:
-            return table_data, None, None, table_data
+            return table_data, None, None
 
         # NER histogram 
         doc_ids = data["id"].tolist()
@@ -210,28 +214,30 @@ def update_related_article_table(casrn: str):
         df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
         year_histogram = px.histogram(df, "Year", "Count")
         
-        return table_data, year_histogram, ner_histogram, table_data
+        return table_data, year_histogram, ner_histogram
 
-    return [], None, None, []
+    return [], None, None
 
 
 @callback(
     Output("document-table-message-span", 'children'),
-    Input("document-table", "filter_query"), 
-    Input("document-table", "page_current"),
-    Input("documents-data", "data"), 
-    Input("document-table", "derived_virtual_data")
+    Input("document-table", "rowData"),
+    Input("document-table", "filterModel"), 
+    Input("document-table", "paginationInfo"),
+    Input("document-table", "virtualRowData")
 )
-def update_table_message(filter_query, page_current, documents, filtered_data):
-    count = len(documents)
+def update_table_message(raw_documents_list, filterModel, pagination_info, filtered_data):
+
+    count = len(raw_documents_list)
 
     if count == 0:
         return "Showing 0 to 0 of 0 articles"
 
+    page_current = pagination_info["currentPage"]
     lower = page_current * PAGE_SIZE + 1
     upper = page_current * PAGE_SIZE + PAGE_SIZE
 
-    if filter_query:
+    if filterModel:
         filtered_count = len(filtered_data)
         if filtered_count == 0:
             return f"Showing 0 to 0 of 0 articles (filtered from {count} articles)"

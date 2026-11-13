@@ -26,7 +26,7 @@ def serve_layout() -> html.Div:
                 info_modals.stats_modal, 
                 info_modals.feedback_modal,
                 page_container,
-            ], className="my-2", fluid=True), 
+            ], className="py-2 px-3"),
             footer
         ]
     )
@@ -67,4 +67,4 @@ def show_feedback_modal(n_clicks):
 app.layout = serve_layout
 
 if __name__ == "__main__":
-    app.run(port=8050, debug=False)
+    app.run(port=8050, debug=True)

@@ -18,7 +18,7 @@ ner_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='ner-histogram')
 year_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='year-histogram')
 
 substance_summary = html.Div([
-                        heading("Summary of Substance"),
+                        heading("Summary of Articles"),
                         dbc.Row([
                             dbc.Col([
                                 html.H4("NER Labels"), 
