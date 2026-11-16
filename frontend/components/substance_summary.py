@@ -2,8 +2,13 @@ import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
 from dash import dcc, html
+from db.enums import NERLabels
 
 from frontend.components.general.custom_components import heading, rowcol
+
+PRESENT_LABELS = [
+    NERLabels.SPECIES, NERLabels.ADVERSE_EFFECT, NERLabels.ENDPOINT
+]
 
 stats_alert = rowcol(dbc.Alert(dbc.Row([
     dbc.Col(html.P("x articles found (y unique) in z seconds on t time"), width=7, className='align-self-center'), 
@@ -14,8 +19,8 @@ stats_alert = rowcol(dbc.Alert(dbc.Row([
     ], width=5, className='d-grid gap-2 d-md-flex justify-content-md-end'),
 ])))
 
-ner_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='ner-histogram')
-year_histogram = dcc.Graph(figure=px.bar(pd.DataFrame([])), id='year-histogram')
+ner_histogram = dcc.Graph(figure=px.histogram([]), id='ner-histogram')
+year_histogram = dcc.Graph(figure=px.histogram([]), id='year-histogram')
 
 substance_summary = html.Div([
                         heading("Summary of Articles"),
@@ -28,5 +33,11 @@ substance_summary = html.Div([
                                 html.H4("Publication Year"), 
                                 dcc.Loading(year_histogram, style={"minHeight": "200px"}, type='circle')
                             ], md=6)
+                        ]), 
+                        dcc.Tabs([
+                            dcc.Tab(dcc.Loading(
+                                    dcc.Graph(figure=px.bar([]), id=f'{label.value.lower()}-barchart')), 
+                                    label=label.value)
+                            for label in PRESENT_LABELS 
                         ])
                     ])
