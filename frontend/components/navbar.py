@@ -16,28 +16,28 @@ navbar = dbc.NavbarSimple(
                 html.I(className='fa-solid fa-fw fa-circle-question m-1'),
                 'Help'
             ],
-        id="help-link")),
+        id="help-link", href="")),
 
         dbc.NavItem(dbc.NavLink(
             [
                 html.I(className='fa-solid fa-fw fa-circle-info m-1'),
                 'About'
             ], 
-        id="about-link")), 
+        id="about-link", href="")), 
 
         dbc.NavItem(dbc.NavLink(
             [
                 html.I(className='fa-solid fa-fw fa-chart-simple m-1'),
                 'Stats'
             ], 
-        id="stats-link")), 
+        id="stats-link", href="")), 
 
         dbc.NavItem(dbc.NavLink(
             [
                 html.I(className='fa-solid fa-fw fa-comment m-1'),
                 'Provide Feedback'
             ], 
-        id="feedback-link")), 
+        id="feedback-link", href="")), 
     ], 
     brand="HADES: Health Canada Automated Data Extraction System", 
     brand_href=BASE_URL, 
