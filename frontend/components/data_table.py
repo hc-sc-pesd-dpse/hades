@@ -13,22 +13,16 @@ def get_dash_type(dtype):
 
 def get_data_table(
         df: pd.DataFrame, 
-        page_size: int=20, 
         display_columns: list[str]=[], 
         presentation: dict = {}, 
         id: str = "data-table", 
         columns_label: list[str] = [], 
         column_mapping: list[dict]=None, 
-        sort_column_id: str = "", 
-        page_count: int=1, 
         ) -> dash_table.DataTable: 
-
-    default_sort = [dict(column_id=sort_column_id, direction='desc')]
 
 
     if df.empty:
         data = []
-        print("Empty dataframe")
         if not column_mapping:
             column_mapping = []
     else:
@@ -42,22 +36,9 @@ def get_data_table(
         columnDefs=column_mapping,
         dashGridOptions={'pagination': True, 'animateRows': True},
         defaultColDef={"filter": True, "sortable": True, "floatingFilter": True},
-        
+        style={"height": 600}
     )
 
-"""
-style_cell={'textAlign': 'left'},
-style_data={
-    'whiteSpace': 'normal',
-    'height': 'auto',
-    'lineHeight': '15px',
-},
-row_selectable='single',
-markdown_options={
-    "html": True, 
-    "link_target": "_blank"
-}
-"""
 
 def get_column_mapping( display_columns, df: pd.DataFrame=None, presentation={}, columns_label=[]):
     column_mapping = []

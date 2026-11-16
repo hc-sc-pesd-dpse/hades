@@ -1,7 +1,9 @@
+import pprint
+from collections import defaultdict
+
 import dash
 import pandas as pd
 from dash import Input, Output, callback, dcc, html
-from collections import defaultdict
 
 import frontend.components.general.custom_components as du
 from db import queries
@@ -10,11 +12,10 @@ from frontend.app_settings import BASE_URL
 from frontend.components import data_table
 from frontend.pages.document_page import (
     abstract_display,
+    label_count_bar_chart,
     metadata_card,
     stats_display,
-    label_count_bar_chart
 )
-import pprint
 
 dash.register_page(__name__, path_template="/document/<article_id>")
 
