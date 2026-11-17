@@ -130,7 +130,7 @@ def article_table():
             data_table(data, column_mapping=TABLE_COLUMNS, id="document-table")
         ]), 
         type="graph", 
-    )
+        target_components={"document-table": "rowData"})
     return html.Div([header, table_div])
     
 
@@ -206,14 +206,14 @@ def update_related_article_table(casrn: str):
     if casrn and casrn_preprocessing.validate_casrn(casrn):
 
         data, year_counts = get_related_documents(casrn)
+        if len(data) == 0: # No data
+            return [], None, None, None, None, None
+        
         table_data = data.to_dict("records")
         doc_ids = data["id"].tolist()
         species_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.SPECIES)
         adverse_effect_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ADVERSE_EFFECT)
         endpoint_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ENDPOINT)
-
-        if len(table_data) == 0:
-            return table_data, None, None, None, None, None
 
         # NER histogram 
         
