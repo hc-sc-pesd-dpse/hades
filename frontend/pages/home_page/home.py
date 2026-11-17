@@ -24,6 +24,11 @@ from frontend.pages.home_page import substance_info_card
 from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
 
+SORT_MODEL = [
+    {"colId": "title", "sort": "asc", 'sortIndex': 0}, 
+    {"colId": "year", "sort": "desc", 'sortIndex': 1}
+]
+
 TABLE_COLUMNS = [
     {
         "field": "title",
@@ -32,7 +37,7 @@ TABLE_COLUMNS = [
         "cellRenderer": "markdown",
         "flex": 4, 
         "wrapText": True, 
-        "autoHeight": True
+        "autoHeight": True, 
     },
     {
         "field": "year",
@@ -56,7 +61,9 @@ TABLE_COLUMNS = [
         "headerName": "Identifiers",
         "type": "text",
         "cellRenderer": "markdown",
-        "flex": 1
+        "flex": 1, 
+        'filter': False, 
+        'sortable': False
     },
 ]
 
@@ -132,7 +139,7 @@ def article_table():
     table_div = dcc.Loading(
         children=html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
             html.Span(id="document-table-message-span"),
-            data_table(data, column_mapping=TABLE_COLUMNS, id="document-table")
+            data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
         ]), 
         type="graph", 
         target_components={"document-table": "rowData"})
@@ -199,6 +206,7 @@ def update_substance_image_options(casrn: str):
 
 @callback(
     Output('document-table', 'rowData'), 
+    Output('document-table', 'columnState'),
     Output('year-histogram', 'figure'),
     Output('ner-histogram', 'figure'),
     Output('species-barchart', 'figure'),
@@ -212,7 +220,7 @@ def update_related_article_table(casrn: str):
 
         data, year_counts = get_related_documents(casrn)
         if len(data) == 0: # No data
-            return [], None, None, None, None, None
+            return [], SORT_MODEL, None, None, None, None, None
         
         table_data = data.to_dict("records")
         doc_ids = data["id"].tolist()
@@ -243,9 +251,9 @@ def update_related_article_table(casrn: str):
 
 
         
-        return table_data, year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart
+        return table_data, SORT_MODEL, year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart
 
-    return [], None, None, None, None, None
+    return [], None, None, None, None, None, None
 
 
 

@@ -18,6 +18,7 @@ def get_data_table(
         id: str = "data-table", 
         columns_label: list[str] = [], 
         column_mapping: list[dict]=None, 
+        sort_model: list[dict]=None,
         ) -> dash_table.DataTable: 
 
 
@@ -34,7 +35,7 @@ def get_data_table(
         id=id,
         rowData=data,
         columnDefs=column_mapping,
-        dashGridOptions={'pagination': True, 'animateRows': True},
+        dashGridOptions={'pagination': True, 'animateRows': True, 'sortModel': sort_model},
         defaultColDef={"filter": True, "sortable": True, "floatingFilter": True},
         style={"height": 600}
     )
