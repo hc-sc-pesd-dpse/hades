@@ -38,6 +38,11 @@ TABLE_COLUMNS = [
         "field": "year",
         "headerName": "Year",
         "type": "numeric",
+        'filter': 'agNumberColumnFilter',
+        'filterParams': {
+            'buttons': ["apply", "clear"], 
+            'filterOptions': ['equals', 'greaterThanOrEqual', 'lessThanOrEqual', 'inRange', 'blank']
+        },
         "flex": 1
     },
     {
