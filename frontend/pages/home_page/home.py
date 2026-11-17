@@ -71,12 +71,9 @@ PAGE_SIZE = 20
 
 
 def get_related_documents(casrn: str):
-    year_counts = {}
     try:
         query = queries.ArticleSearch().search().query("match", casrn=casrn)
         documents = list(query.scan())
-
-        year_counts = get_most_common(query, "year", order={"_key": "asc"})
     except Exception as e: 
         print(e)
         return
@@ -108,7 +105,19 @@ def get_related_documents(casrn: str):
                 "identifiers": get_external_links(ids)
             }
         )
-    return pd.DataFrame(related_documents), year_counts
+    return pd.DataFrame(related_documents)
+
+def get_related_documents_year_count(casrn: str):
+    year_counts = {}
+    try:
+        query = queries.ArticleSearch().search().query("match", casrn=casrn)
+        year_counts = get_most_common(query, "year", order={"_key": "asc"})
+    except Exception as e:
+        print(e)
+
+    return year_counts
+    
+
 
 # App components 
 dash.register_page(
@@ -142,13 +151,15 @@ def article_table():
             data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
         ]), 
         type="graph", 
-        target_components={"document-table": "rowData"})
+        target_components={"document-table": "rowData", "related-articles": "data"})
     return html.Div([header, table_div])
     
 
 
 def layout():
     return html.Div([
+        dcc.Store('related-articles'),
+        dcc.Store('article-year-counts'),
         dbc.Row([
             dbc.Col(query_form, className="col-4"), 
             dbc.Col(substance_info_card, className="col-8")
@@ -205,55 +216,85 @@ def update_substance_image_options(casrn: str):
 
 
 @callback(
+    Output('related-articles', 'data'), 
+    Output('article-year-counts', 'data'), 
+    Input('casrn-input', 'value')
+)
+def request_and_store_related_articles(casrn: str):
+    casrn = casrn_preprocessing.clean_casrn(casrn)
+    if casrn and casrn_preprocessing.validate_casrn(casrn):
+
+        related_articles = get_related_documents(casrn)
+        year_counts = get_related_documents_year_count(casrn)
+
+        return related_articles.to_dict("records"), year_counts
+    
+    return None, None
+
+
+@callback(
     Output('document-table', 'rowData'), 
     Output('document-table', 'columnState'),
+    Input('related-articles', 'data')
+)
+def update_document_table_data(data):
+    if not data: 
+        return [], SORT_MODEL
+    
+    if len(data) == 0:
+        return [], SORT_MODEL
+    
+    return data, SORT_MODEL
+
+@callback(
+    
     Output('year-histogram', 'figure'),
     Output('ner-histogram', 'figure'),
     Output('species-barchart', 'figure'),
     Output('adverse_effect-barchart', 'figure'),
     Output('endpoint-barchart', 'figure'),
-    Input('casrn-input', 'value')
+    Input('related-articles', 'data'), 
+    Input('article-year-counts', 'data'),
 )
-def update_related_article_table(casrn: str):
-    casrn = casrn_preprocessing.clean_casrn(casrn)
-    if casrn and casrn_preprocessing.validate_casrn(casrn):
+def update_related_article_table(data, year_counts):
+    if not data:
+        return None, None, None, None, None
 
-        data, year_counts = get_related_documents(casrn)
-        if len(data) == 0: # No data
-            return [], SORT_MODEL, None, None, None, None, None
-        
-        table_data = data.to_dict("records")
-        doc_ids = data["id"].tolist()
-        species_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.SPECIES)
-        adverse_effect_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ADVERSE_EFFECT)
-        endpoint_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ENDPOINT)
+    if len(data) == 0: # No data
+        return None, None, None, None, None
 
-        # NER histogram 
-        
-        df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
-        ner_histogram = px.histogram(df, "Label", "Count")
+    data = pd.DataFrame(data)
+    doc_ids = data["id"].tolist()
+    species_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.SPECIES)
+    adverse_effect_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ADVERSE_EFFECT)
+    endpoint_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ENDPOINT)
 
-        # Year histogram
-        df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
-        year_histogram = px.histogram(df, "Year", "Count")
+    # NER histogram 
+    
+    df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
+    ner_histogram = px.histogram(df, "Label", "Count")
 
-        # Species bar chart
-        df = pd.DataFrame(species_count, columns=['Species', 'Count'])
-        species_barchart = px.bar(df, "Species", "Count")
+    # Year histogram
+    df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
+    year_histogram = px.histogram(df, "Year", "Count")
 
-        # Adverse effect bar chart
-        df = pd.DataFrame(adverse_effect_count, columns=['Adverse effect', 'Count'])
-        adverse_effect_barchart = px.bar(df, "Adverse effect", "Count")
+    # Species bar chart
+    df = pd.DataFrame(species_count, columns=['Species', 'Count'])
+    species_barchart = px.bar(df, "Species", "Count")
 
-        # Species bar chart
-        df = pd.DataFrame(endpoint_count, columns=['Endpoint', 'Count'])
-        endpoint_barchart = px.bar(df, "Endpoint", "Count")
+    # Adverse effect bar chart
+    df = pd.DataFrame(adverse_effect_count, columns=['Adverse effect', 'Count'])
+    adverse_effect_barchart = px.bar(df, "Adverse effect", "Count")
+
+    # Species bar chart
+    df = pd.DataFrame(endpoint_count, columns=['Endpoint', 'Count'])
+    endpoint_barchart = px.bar(df, "Endpoint", "Count")
 
 
-        
-        return table_data, SORT_MODEL, year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart
+    
+    return year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart
 
-    return [], None, None, None, None, None, None
+
 
 
 
