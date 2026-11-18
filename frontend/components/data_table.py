@@ -35,9 +35,9 @@ def get_data_table(
         id=id,
         rowData=data,
         columnDefs=column_mapping,
-        dashGridOptions={'domLayout': 'autoHeight', 'pagination': True, 'animateRows': True, 'sortModel': sort_model},
+        dashGridOptions={'domLayout': 'autoHeight', 'pagination': True, 'animateRows': True, 'sortModel': sort_model, 'paginationPageSize': 20},
         defaultColDef={"filter": True, "sortable": True, "floatingFilter": True},
-        style={"height": None}
+        style={"height": None}, 
     )
 
 

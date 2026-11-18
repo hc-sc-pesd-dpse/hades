@@ -314,9 +314,10 @@ def update_related_article_table(data, year_counts):
     Input("document-table", "rowData"),
     Input("document-table", "filterModel"), 
     Input("document-table", "paginationInfo"),
-    Input("document-table", "virtualRowData")
+    Input("document-table", "virtualRowData"), 
+    State("document-table", "paginationInfo")
 )
-def update_table_message(raw_documents_list, filterModel, pagination_info, filtered_data):
+def update_table_message(raw_documents_list, filterModel, pagination_info, filtered_data, pagination):
 
     count = len(raw_documents_list)
 
@@ -324,8 +325,9 @@ def update_table_message(raw_documents_list, filterModel, pagination_info, filte
         return "Showing 0 to 0 of 0 articles"
 
     page_current = pagination_info["currentPage"]
-    lower = page_current * PAGE_SIZE + 1
-    upper = page_current * PAGE_SIZE + PAGE_SIZE
+    page_size = pagination["pageSize"]
+    lower = page_current * page_size + 1
+    upper = (page_current + 1) * page_size
 
     if filterModel:
         filtered_count = len(filtered_data)
