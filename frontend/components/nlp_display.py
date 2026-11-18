@@ -35,20 +35,32 @@ def get_presentable_nlp(spans: list[Span], sentence: Sentence):
 
     if spans:
 
-        entities = {"text": text, "tokens": [], "spans": []}
+        entities = {"text": text, "ents": []}
 
-        entities["tokens"] = [token.text for token in nlp.tokenizer(text)]
 
         for span in spans:
-            entities["spans"].append(
+            entities["ents"].append({"start": span.start_char, "end": span.end_char, "label": span.label})
+
+            """ entities["spans"].append(
                 {"start_token": span.start, "end_token": span.end, "label": span.label}
-            )
+            ) """
 
         try:
-            highlighted = displacy.render(entities, style="span", page=False, manual=True, minify=True, options={"colors": SPANS_COLOURS})
-            highlighted = re.sub(r"</span>", r"</span> ", highlighted) # Adding spacing between span and standard paragraph
+            highlighted = displacy.render(entities, style="ent", page=False, manual=True, minify=True, options={"colors": SPANS_COLOURS})
         except Exception as e:
             print(e)
+            return html.Div([
+                html.Span("Unable to render through NLP display"), 
+                html.P(e.__repr__()), 
+                html.P(text, 
+                        style={
+                            "backgroundColor": "#f3f4f6",
+                            "padding": "10px 12px",
+                            "marginBottom": "8px",
+                            "borderRadius": "6px",
+                            "lineHeight": "1.2",
+                        },)
+            ])
 
         return html.Div(
             dcc.Markdown(highlighted, dangerously_allow_html=True), 
@@ -60,7 +72,7 @@ def get_presentable_nlp(spans: list[Span], sentence: Sentence):
             },
         )
     else:
-        return html.Span(text, 
+        return html.Div(text, 
                         style={
                             "backgroundColor": "#f3f4f6",
                             "padding": "10px 12px",

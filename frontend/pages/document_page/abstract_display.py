@@ -28,10 +28,6 @@ def merge_intervals(intervals):
 def layout(spans: dict[list[Span]], abstract: list[Sentence]) -> html.Div:
 
     return html.Div([
-        dbc.Row(
-            dbc.Col(
-                presentable_nlp(spans.get(sentence.meta.id), sentence)
-            )
-        )
+            presentable_nlp(spans.get(sentence.meta.id), sentence)
         for sentence in abstract
-    ], className="gap-3")
+    ])

@@ -1,7 +1,3 @@
-from frontend.pages.home_page.substance_info_card import (
-    substance_info_card as substance_info_card,
-)
-
 from .data_table import get_data_table as data_table
 from .footer import footer as footer
 from .navbar import navbar as navbar
