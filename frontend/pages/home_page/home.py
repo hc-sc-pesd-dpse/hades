@@ -25,8 +25,8 @@ from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
 
 SORT_MODEL = [
-    {"colId": "title", "sort": "asc", 'sortIndex': 0}, 
-    {"colId": "year", "sort": "desc", 'sortIndex': 1}
+    {"colId": "title", "sort": "asc", 'sortIndex': 1}, 
+    {"colId": "year", "sort": "desc", 'sortIndex': 0}
 ]
 
 TABLE_COLUMNS = [
@@ -146,12 +146,14 @@ def article_table():
     data = pd.DataFrame([])
     
     table_div = dcc.Loading(
-        children=html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
+        children=[
+            dcc.Store(id="loading-table-data"),
+            html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
             html.Span(id="document-table-message-span"),
             data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
-        ]), 
+        ])], 
         type="graph", 
-        target_components={"document-table": "rowData", "related-articles": "data"})
+        target_components={"loading-table-data": "data", 'document-table': 'rowData'})
     return html.Div([header, table_div])
     
 
@@ -218,7 +220,14 @@ def update_substance_image_options(casrn: str):
 @callback(
     Output('related-articles', 'data'), 
     Output('article-year-counts', 'data'), 
-    Input('casrn-input', 'value')
+    Output('loading-table-data', 'data'),
+    Output('loading-ner', 'data'),
+    Output('loading-year', 'data'),
+    Output('loading-species', 'data'),
+    Output('loading-adverse_effect', 'data'),
+    Output('loading-endpoint', 'data'),
+    Input('casrn-input', 'value'), 
+    prevent_initial_call=True
 )
 def request_and_store_related_articles(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
@@ -227,15 +236,16 @@ def request_and_store_related_articles(casrn: str):
         related_articles = get_related_documents(casrn)
         year_counts = get_related_documents_year_count(casrn)
 
-        return related_articles.to_dict("records"), year_counts
+        return related_articles.to_dict("records"), year_counts, True, True, True, True, True, True
     
-    return None, None
+    return None, None, True, True, True, True, True, True
 
 
 @callback(
     Output('document-table', 'rowData'), 
     Output('document-table', 'columnState'),
-    Input('related-articles', 'data')
+    Input('related-articles', 'data'), 
+    prevent_initial_call=True
 )
 def update_document_table_data(data):
     if not data: 
@@ -246,8 +256,8 @@ def update_document_table_data(data):
     
     return data, SORT_MODEL
 
-@callback(
-    
+
+@callback(    
     Output('year-histogram', 'figure'),
     Output('ner-histogram', 'figure'),
     Output('species-barchart', 'figure'),
