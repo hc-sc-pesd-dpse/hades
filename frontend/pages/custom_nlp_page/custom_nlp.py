@@ -146,6 +146,7 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
             content = io.BytesIO(decoded_bytes)
             
             name, status, tei = grobid_client.process_documents('processFulltextDocument', [content])[0]
+            print("status", status)
             extracted = GrobidExtractor().extract(tei)
 
             if status == 200:
@@ -155,18 +156,22 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
                 data = GenericNERTransformer().transform(d=extracted)
 
                 sentences = data.get("sentences")
+
+                presentable_rows = []
+                
+                for sentence in tqdm(sentences, desc="Processing sentences"):
+                    try:
+                        spans = transformer.prep_ner_spans(sentence)
+                    except Exception as e: 
+                        print(e.__str__())
+
+                    presentable_rows.append(presentable_nlp(spans, sentence))
+
+                return html.Div([html.H3("NLP Analysis"), *presentable_rows])
+            else:
+                return [html.H3("Grobid Error"), html.P(status)]
         except Exception as e:
-            return [html.H3("Error"), html.P(e)]
+            return [html.H3("Error"), html.P(e.__str__()), html.P(extracted.__str__())]
 
     
 
-    presentable_rows = []
-    for sentence in tqdm(sentences, desc="Processing sentences"):
-        try:
-            spans = transformer.prep_ner_spans(sentence)
-        except Exception as e: 
-            print(e)
-
-        presentable_rows.append(presentable_nlp(spans, sentence))
-
-    return html.Div([html.H3("NLP Analysis"), dbc.Row(presentable_rows)])
