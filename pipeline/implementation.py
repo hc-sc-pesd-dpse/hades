@@ -1,9 +1,11 @@
 import json
 import multiprocessing
 from functools import partial
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from bs4 import BeautifulSoup
 from elasticsearch.exceptions import NotFoundError
 from textacy import extract as textract
@@ -487,8 +489,15 @@ class ExcelOutput(Loader, LoggingMixin):
 
     '''Write data as xlsx.'''
 
-    def load(self, data:Data) -> None:
-        ...
+    def load(self, data:Data) -> bytes:
+        if data:
+            self.info('Loading data into xlsx')
+            buffer = BytesIO()
+            df = pd.DataFrame(data)
+            with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+                df.to_excel(writer, sheet_name="Articles", index=False)
+
+            return buffer.getvalue()
 
 
 @register
