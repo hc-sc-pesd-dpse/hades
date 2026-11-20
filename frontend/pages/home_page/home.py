@@ -1,9 +1,13 @@
+from urllib.error import HTTPError
+
 import dash
 import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
+import requests
 from dash import Input, Output, State, callback, dcc, html
 
+from common import config
 from db import queries
 from db.enums import Doctype, NERLabels, SpanTypes
 from db.models import ArticleIdentifier, Substance
@@ -336,6 +340,17 @@ def update_table_message(raw_documents_list, filterModel, pagination_info, filte
         return f"Showing {lower} to {min(upper, filtered_count)} of {filtered_count} articles (filtered from {count} articles)"
     else:
         return f"Showing {lower} to {min(upper, count)} of {count} articles"
+
+
+def get_substance_synonyms(casrn: str) -> list[str]:
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/synonyms"
+
+    res = requests.get(url)
+    if res.status_code == 200:
+        data = res.json()
+        return data["results"] 
+    else:
+        raise HTTPError(response=res)
 
 
 @callback(
