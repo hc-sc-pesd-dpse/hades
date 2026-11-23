@@ -15,7 +15,7 @@ def identifiers_row(document_ids) -> dbc.Row:
 
         row_content.append(dbc.Col(
             html.Div(children=[
-                html.Span(f"{id.identifier_type}:"),
+                html.Span(f"{id.identifier_type.upper()}:"),
                 html.A(id.identifier, href=link, target="_blank")
             ], className="gap-1 d-flex")
             
@@ -27,9 +27,6 @@ def identifiers_row(document_ids) -> dbc.Row:
 def layout(document, document_ids) -> html.Div:
 
     document_metadata = []
-    if document.created:
-        document_metadata.append({"type": "Created", "value": document.created.date()})
-
     info_row_content = identifiers_row(document_ids)
     
     info_row_content += [
@@ -41,7 +38,7 @@ def layout(document, document_ids) -> html.Div:
         html.P(document.reference, className="text-muted"), 
         dbc.Row(info_row_content), 
         html.Div(children=[
-            du.heading("Abstract"),
+            du.heading("Title and Abstract"),
             html.Div(id="document-abstract", children=[
                 html.P(document.abstract)
             ])
