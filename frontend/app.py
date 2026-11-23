@@ -10,7 +10,7 @@ app = Dash(name=__name__,
            #prevent_initial_callbacks=True,
            #suppress_callback_exceptions=True,
            use_pages=True,
-           url_base_pathname=BASE_URL, 
+           url_base_pathname=BASE_URL,
            assets_folder="../assets",
            meta_tags=[{'name': 'robots', 'content': 'noindex'}] # Disallow indexing by crawlers
            )
@@ -19,11 +19,11 @@ def serve_layout() -> html.Div:
     '''The layout of the application'''
     return html.Div(
         [
-            navbar, 
+            navbar,
             dbc.Container([
-                info_modals.help_modal, 
-                info_modals.about_modal, 
-                info_modals.stats_modal, 
+                info_modals.help_modal,
+                info_modals.about_modal,
+                info_modals.stats_modal,
                 info_modals.feedback_modal,
                 page_container,
             ], className="py-2 px-3"),
@@ -33,15 +33,15 @@ def serve_layout() -> html.Div:
 
 
 @callback(
-    Output('help-modal', 'is_open'), 
-    Input('help-link', 'n_clicks'), 
+    Output('help-modal', 'is_open'),
+    Input('help-link', 'n_clicks'),
 )
 def show_help_modal(n_clicks):
     if n_clicks: return True
 
 
 @callback(
-    Output('about-modal', 'is_open'), 
+    Output('about-modal', 'is_open'),
     Input('about-link', 'n_clicks')
 )
 def show_about_modal(n_clicks):
@@ -49,7 +49,7 @@ def show_about_modal(n_clicks):
 
 
 @callback(
-    Output('stats-modal', 'is_open'), 
+    Output('stats-modal', 'is_open'),
     Input('stats-link', 'n_clicks')
 )
 def show_stats_modal(n_clicks):
@@ -57,7 +57,7 @@ def show_stats_modal(n_clicks):
 
 
 @callback(
-    Output('feedback-modal', 'is_open'), 
+    Output('feedback-modal', 'is_open'),
     Input('feedback-link', 'n_clicks')
 )
 def show_feedback_modal(n_clicks):
@@ -67,4 +67,4 @@ def show_feedback_modal(n_clicks):
 app.layout = serve_layout
 
 if __name__ == "__main__":
-    app.run(port=8050, debug=True)
+    app.run(port=8050, debug=False)
