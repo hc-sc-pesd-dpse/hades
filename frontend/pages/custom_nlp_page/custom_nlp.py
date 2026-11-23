@@ -23,17 +23,21 @@ grobid_client = GrobidClient(grobid_server="http://localhost:8070")
 
 def input_div() -> html.Div:
     return html.Div([
-        html.H3("Custom Text"), 
+        html.H3("Custom Input"),
+        html.Span("Provide text or upload an article in PDF format"), 
         html.Div(dcc.Tabs(id="input-type-tabs", value="text-tab", children=[
                     dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
-                    dcc.Tab(label="Upload document", value="upload-tab", children=upload_input_div())
-                ]), className="p-2", style={
+                    dcc.Tab(label="Upload PDF", value="upload-tab", children=upload_input_div())
+                ]), className="p-2 mt-3", style={
                     "height": "450px",
                     "display": "flex",
                     "flexDirection": "column"
                 }),
         dbc.Button("Submit", color="primary", className="me-1 w-100", id="submit-button", style={
-            "height": "40px"
+            "height": "60px"
+        }), 
+        html.Div(id="tab-content", style={
+            "margin-top": "10px"
         })
     ], className="mb-10 p-2")
 
@@ -51,14 +55,12 @@ def text_input_div() -> html.Div:
 
 def upload_input_div() -> html.Div:
     return html.Div([
-        html.P("Upload a pdf"),
         dcc.Upload(
             id="upload-file", 
             children=html.Div([
                 "Drag and Drop or ", html.A("Select File")
             ]), 
             style={
-                "width": "100%", 
                 "height": "100%", 
                 'lineHeight': '60px',
                 'borderWidth': '1px',
@@ -104,10 +106,10 @@ def update_uploaded_details(file_content, file_name, modified_date):
         if file_type in [".pdf"]:
 
             return html.Div([
-                        html.H3("Uploaded file"),
+                        html.H3("Uploaded File"),
                         html.H5(file_name), 
                         html.P(f"Last updated: {datetime.fromtimestamp(modified_date)}"), 
-                    ], className="p-1")
+                    ], style={"margin": "10px"})
             
         else: 
             return html.P(f"Unsupported file type: {file_type}")
