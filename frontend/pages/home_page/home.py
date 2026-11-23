@@ -151,7 +151,6 @@ def get_external_links(identifiers: list[ArticleIdentifier]):
 
 
 def article_table():
-    header = heading("Related Articles")
     
     data = pd.DataFrame([])
     
@@ -173,7 +172,7 @@ def article_table():
         ], 
         type="graph", 
         target_components={"loading-table-data": "data", 'document-table': 'rowData'})
-    return html.Div([header, table_div])
+    return html.Div(table_div)
     
 
 

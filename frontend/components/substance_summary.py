@@ -23,7 +23,7 @@ ner_histogram = dcc.Graph(figure=px.histogram(), id='ner-histogram')
 year_histogram = dcc.Graph(figure=px.histogram(), id='year-histogram')
 
 substance_summary = html.Div([
-                        heading("Summary of Articles"),
+                        heading("Results"),
                         dbc.Row([
                             dbc.Col([
                                 html.H4("NER Labels"), 
@@ -49,4 +49,4 @@ substance_summary = html.Div([
                                 )
                             for label in PRESENT_LABELS 
                         ])
-                    ])
+                    ], className="mb-3")
