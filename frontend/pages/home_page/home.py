@@ -456,3 +456,15 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
         return dcc.send_bytes(lambda file: file.write(xlsx_bytes), f"{casrn}_filtered_articles.xlsx")
 
     print("article is empty")
+
+
+@callback(
+    Output("document-table", "filterModel"), 
+    Input("year-histogram", "clickData")
+)
+def click_and_filter_by_year_graph(clicked):
+    if clicked:
+        clicked_year = clicked["points"][0].get("x")
+
+        return {"year": {"filterType": "numeric", "type": "equals", "filter": clicked_year}}
+
