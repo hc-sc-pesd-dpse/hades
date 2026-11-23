@@ -34,8 +34,8 @@ substance_info_accordion = dbc.Row([
     ], id="substance-info-accordion")
 ])
 
-substance_info_card = dbc.Row([
-    dbc.Col(heading("Substance Info")),
+substance_info_card = html.Div([
+    heading("Substance Info"),
     dbc.Card(
     [
         dbc.CardBody([
@@ -44,5 +44,5 @@ substance_info_card = dbc.Row([
                 dbc.Col(substance_info_accordion, width=9)
             ])
         ])
-    ], className="mb-3")
-])
+    ])
+], className="m-3")

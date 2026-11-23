@@ -93,9 +93,8 @@ def update_casrn_validation_status(casrn):
 
 
 
-query_form = du.rowcol([
+query_form = html.Div([
     title, 
     casrn_input, 
-    cached_casrns,
-    submit_button
-])
+    cached_casrns
+], className="m-3")
