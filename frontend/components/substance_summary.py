@@ -30,14 +30,14 @@ substance_summary = html.Div([
                                 dcc.Loading([ner_histogram, dcc.Store('loading-ner')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle', 
-                                            target_components={"loading-ner": "data", "ner-histogram": "figure"})
+                                            target_components={"loading-ner": "data"})
                             ], md=6),
                             dbc.Col([
                                 html.H4("Publication Year"), 
                                 dcc.Loading([year_histogram, dcc.Store('loading-year')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle',
-                                            target_components={"loading-year": "data", "year-histogram": "figure"})
+                                            target_components={"loading-year": "data"})
                             ], md=6)
                         ]), 
                         dcc.Tabs([

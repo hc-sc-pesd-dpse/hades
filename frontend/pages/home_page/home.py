@@ -5,7 +5,7 @@ import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
 import requests
-from dash import Input, Output, State, callback, dcc, html
+from dash import Input, Output, Patch, State, callback, dcc, html
 
 from common import config
 from db import queries
@@ -242,8 +242,8 @@ def update_substance_image_options(casrn: str):
     Output('full-detail-articles', 'data'), 
     Output('article-year-counts', 'data'), 
     Output('loading-table-data', 'data'),
-    Output('loading-ner', 'data'),
-    Output('loading-year', 'data'),
+    Output('loading-ner', 'data', allow_duplicate=True),
+    Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-species', 'data'),
     Output('loading-adverse_effect', 'data'),
     Output('loading-endpoint', 'data'),
@@ -284,15 +284,18 @@ def update_document_table_data(data):
     Output('species-barchart', 'figure'),
     Output('adverse_effect-barchart', 'figure'),
     Output('endpoint-barchart', 'figure'),
+    Output('loading-ner', 'data', allow_duplicate=True),
+    Output('loading-year', 'data', allow_duplicate=True),
     Input('related-articles', 'data'), 
     Input('article-year-counts', 'data'),
+    prevent_initial_call=True
 )
 def update_related_article_table(data, year_counts):
     if not data:
-        return None, None, None, None, None
+        return None, None, None, None, None, False, False
 
     if len(data) == 0: # No data
-        return None, None, None, None, None
+        return None, None, None, None, None, False, False
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
@@ -323,7 +326,7 @@ def update_related_article_table(data, year_counts):
 
 
     
-    return year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart
+    return year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart, True, True
 
 
 
@@ -460,11 +463,22 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
 
 @callback(
     Output("document-table", "filterModel"), 
-    Input("year-histogram", "clickData")
+    Output("year-histogram", "figure", allow_duplicate=True),
+    Input("year-histogram", "clickData"), 
+    Input("year-histogram", "figure"), 
+    prevent_initial_call=True
 )
-def click_and_filter_by_year_graph(clicked):
-    if clicked:
+def click_and_filter_by_year_graph(clicked, figure):
+    if clicked and figure:
         clicked_year = clicked["points"][0].get("x")
+        clicked_index = clicked["points"][0].get("pointNumbers")[0]
+        
+        chart_data = figure["data"][0]["x"]
 
-        return {"year": {"filterType": "numeric", "type": "equals", "filter": clicked_year}}
+        colours = ["green" if i == clicked_index else "blue" for i in range(len(chart_data))]
+
+        patched_figure = Patch()
+        patched_figure["data"][0]["marker"]["color"] = colours
+
+        return {"year": {"filterType": "numeric", "type": "equals", "filter": clicked_year}}, patched_figure
 
