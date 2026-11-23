@@ -27,6 +27,7 @@ from frontend.components.general.custom_components import (
 from frontend.pages.home_page import substance_info_card
 from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
+from pipeline.implementation import ExcelOutput
 
 SORT_MODEL = [
     {"colId": "title", "sort": "asc", 'sortIndex': 1}, 
@@ -95,21 +96,26 @@ def get_related_documents(casrn: str):
 
         documents_ids[document_id.article_id] = document 
 
-    related_documents = []
+    display_documents = []
+    full_detail_documents = {}
 
     for document in documents:
         ids = documents_ids.get(document.meta.id, [])
 
-        related_documents.append(
+        display_documents.append(
             {
                 "id": document.meta.id, 
                 "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})", 
                 "journal": document.journal, 
                 "year": document.year, 
-                "identifiers": get_external_links(ids)
+                "identifiers": get_external_links(ids), 
+            
             }
         )
-    return pd.DataFrame(related_documents)
+
+        full_detail_documents[document.meta.id] = document.to_dict()
+
+    return display_documents, full_detail_documents
 
 def get_related_documents_year_count(casrn: str):
     year_counts = {}
@@ -153,9 +159,18 @@ def article_table():
         children=[
             dcc.Store(id="loading-table-data"),
             html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
-            html.Span(id="document-table-message-span"),
-            data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
-        ])], 
+                dcc.Download(id="download-xlsx"),
+                dcc.Download(id="download-filtered-xlsx"),
+                dbc.Row([
+                    dbc.Col(html.Span(id="document-table-message-span"), width="auto"),
+                    dbc.Col(html.Div([
+                        dbc.Button("Export data", id="export-button", color="primary"),
+                        dbc.Button("Export filtered data", id="export-filtered-button", color="primary"),
+                    ], className="gap-2"), width="auto"),
+                ], justify="between", className="w-100"),
+                data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
+            ],)
+        ], 
         type="graph", 
         target_components={"loading-table-data": "data", 'document-table': 'rowData'})
     return html.Div([header, table_div])
@@ -165,6 +180,7 @@ def article_table():
 def layout():
     return html.Div([
         dcc.Store('related-articles'),
+        dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
         dbc.Row([
             dbc.Col(query_form, className="col-4"), 
@@ -223,6 +239,7 @@ def update_substance_image_options(casrn: str):
 
 @callback(
     Output('related-articles', 'data'), 
+    Output('full-detail-articles', 'data'), 
     Output('article-year-counts', 'data'), 
     Output('loading-table-data', 'data'),
     Output('loading-ner', 'data'),
@@ -237,12 +254,12 @@ def request_and_store_related_articles(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
 
-        related_articles = get_related_documents(casrn)
+        display_articles, full_detail_articles = get_related_documents(casrn)
         year_counts = get_related_documents_year_count(casrn)
 
-        return related_articles.to_dict("records"), year_counts, True, True, True, True, True, True
+        return display_articles, full_detail_articles, year_counts, True, True, True, True, True, True
     
-    return None, None, True, True, True, True, True, True
+    return None, None, None, True, True, True, True, True, True
 
 
 @callback(
@@ -376,12 +393,14 @@ def update_substance_info(casrn: str):
                 "created": substance.created.date(),
             })
 
-            names = [substance.name] # Can be replaced by a list of substance names
+            synonyms = get_substance_synonyms(casrn)
+            names = [substance.name, *synonyms] # Can be replaced by a list of substance names
 
-            return standard_list(names), f"Names ({len(names)})", general_info, 'names-accordion'
+            open_accordion = "names-accordion" if len(synonyms) <= 7 else None
 
+            return standard_list(names), f"Names ({len(names)})", general_info, open_accordion
     return html.Span("Select a substance to start"), "Names", html.Span("Select a substance to start"), 'names-accordion'
-        
+
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),
@@ -392,5 +411,48 @@ def update_substance_info(casrn: str):
 def update_substance_image(casrn: str, option: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
-        image_path = image.get_image_path(casrn, option)
-        return dash.get_asset_url(image_path)
+        
+        return f"{config.CMP_INVENTORY_URL}inventory/{option}/casrn/{casrn}/image"
+        
+
+
+@callback(
+    Output("download-xlsx", "data"),
+    State('full-detail-articles', 'data'),
+    State('casrn-input', 'value'), 
+    Input("export-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def download_xlsx(articles, casrn, n_clicks):
+
+    if articles:
+        
+        output = ExcelOutput()
+
+        xlsx_bytes = output.load(articles)
+
+        return dcc.send_bytes(lambda file: file.write(xlsx_bytes), f"{casrn}_articles.xlsx")
+
+    print("article is empty")
+
+
+@callback(
+    Output("download-filtered-xlsx", "data"),
+    State("document-table", "virtualRowData"),
+    State("full-detail-articles", "data"),
+    State('casrn-input', 'value'), 
+    Input("export-filtered-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_clicks):
+
+    if filtered_articles:
+        article_ids = pd.DataFrame(filtered_articles)["id"]
+        export_articles = [full_detail_articles[a_id] for a_id in article_ids]
+        output = ExcelOutput()
+
+        xlsx_bytes = output.load(export_articles)
+
+        return dcc.send_bytes(lambda file: file.write(xlsx_bytes), f"{casrn}_filtered_articles.xlsx")
+
+    print("article is empty")

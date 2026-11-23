@@ -493,7 +493,11 @@ class ExcelOutput(Loader, LoggingMixin):
         if data:
             self.info('Loading data into xlsx')
             buffer = BytesIO()
-            df = pd.DataFrame(data)
+            if isinstance(data, dict):
+                df = pd.DataFrame.from_dict(data, orient="index")
+            else: 
+                df = pd.DataFrame(data)
+                
             with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
                 df.to_excel(writer, sheet_name="Articles", index=False)
 
