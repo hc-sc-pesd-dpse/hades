@@ -163,12 +163,12 @@ def article_table():
                 dbc.Row([
                     dbc.Col(html.Span(id="document-table-message-span"), width="auto"),
                     dbc.Col(html.Div([
-                        dbc.Button("Export data", id="export-button", color="primary"),
-                        dbc.Button("Export filtered data", id="export-filtered-button", color="primary"),
-                    ], className="gap-2"), width="auto"),
-                ], justify="between", className="w-100"),
+                        dbc.Button("Export xlsx", id="export-button", color="primary"),
+                        dbc.Button("Export filtered xlsx", id="export-filtered-button", color="primary"),
+                    ], className="d-flex gap-2"), width="auto"),
+                ], justify="between", className="mb-2"),
                 data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
-            ],)
+            ])
         ], 
         type="graph", 
         target_components={"loading-table-data": "data", 'document-table': 'rowData'})
