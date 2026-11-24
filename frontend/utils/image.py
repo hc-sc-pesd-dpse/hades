@@ -15,8 +15,6 @@ def get_image_options(casrn: str) -> list:
         if check_file_exist(file_path):
             options.append(label)
 
-    print(len(options))
-
     return options
 
 def get_image_path(casrn: str, label: str):

@@ -12,7 +12,7 @@ from dash import Input, Output, Patch, State, callback, dcc, html
 from common import config
 from db import queries
 from db.enums import Doctype, NERLabels, SpanTypes
-from db.models import ArticleIdentifier, Substance
+from db.models import Article, ArticleIdentifier, Substance
 from db.queries import (
     get_most_common,
     get_normalized_text_counts,
@@ -74,13 +74,12 @@ TABLE_COLUMNS = [
     },
 ]
 
-PAGE_SIZE = 20
-
 
 def get_related_documents(casrn: str):
     try:
-        query = queries.ArticleSearch().search().query("match", casrn=casrn)
+        query = Article().search().query("match", casrn=casrn).query("match", doctype="article")
         documents = list(query.scan())
+
     except Exception as e: 
         print(e)
         return
@@ -255,6 +254,7 @@ def update_substance_image_options(casrn: str):
 def request_and_store_related_articles(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
+        print(casrn)
 
         start = time.time()
         utc_start = datetime.now(timezone.utc)
@@ -272,6 +272,7 @@ def request_and_store_related_articles(casrn: str):
         runtime = end - start
         status_text = f"{len(display_articles)} articles found in {runtime:.3f} seconds on {utc_start}"
 
+        print(len(display_articles))
         return (display_articles, 
                 full_detail_articles, 
                 year_counts, 
@@ -307,10 +308,10 @@ def update_document_table_data(data):
 )
 def update_related_article_table(data, year_counts):
     if not data:
-        return None, None, None, None, None, False, False
+        return None, False
 
     if len(data) == 0: # No data
-        return None, None, None, None, None, False, False
+        return None, False
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
@@ -347,10 +348,10 @@ def update_related_article_table(data, year_counts):
 )
 def update_ner_histogram(data):
     if not data:
-        return None, None, None, None, None, False, False
+        return None, False
 
     if len(data) == 0: # No data
-        return None, None, None, None, None, False, False
+        return None, False
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
@@ -512,3 +513,4 @@ def click_and_filter_by_year_graph(clicked, figure):
 
         return {"year": {"filterType": "numeric", "type": "equals", "filter": clicked_year}}, patched_figure
 
+    return dash.no_update

@@ -155,8 +155,6 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
             if status == 200:
 
-                print(extracted)
-
                 return get_labelled_sentences_layout(extracted)
             else:
                 return [html.H3("Grobid Error"), du.status_alert(f"Unexpected Error from Grobid Extractor: {status}", False), html.P(status)]
