@@ -300,11 +300,6 @@ def update_document_table_data(data):
 
 @callback(    
     Output('year-histogram', 'figure'),
-    Output('ner-histogram', 'figure'),
-    Output('species-barchart', 'figure'),
-    Output('adverse_effect-barchart', 'figure'),
-    Output('endpoint-barchart', 'figure'),
-    Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
     Input('related-articles', 'data'), 
     Input('article-year-counts', 'data'),
@@ -322,11 +317,6 @@ def update_related_article_table(data, year_counts):
     species_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.SPECIES)
     adverse_effect_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ADVERSE_EFFECT)
     endpoint_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ENDPOINT)
-
-    # NER histogram 
-    
-    df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
-    ner_histogram = px.histogram(df, "Label", "Count")
 
     # Year histogram
     df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
@@ -346,10 +336,29 @@ def update_related_article_table(data, year_counts):
 
 
     
-    return year_histogram, ner_histogram, species_barchart, adverse_effect_barchart, endpoint_barchart, True, True
+    return year_histogram, True
 
 
+@callback(
+    Output('ner-histogram', 'figure'),
+    Output('loading-ner', 'data', allow_duplicate=True),
+    Input('related-articles', 'data'), 
+    prevent_initial_call=True
+)
+def update_ner_histogram(data):
+    if not data:
+        return None, None, None, None, None, False, False
 
+    if len(data) == 0: # No data
+        return None, None, None, None, None, False, False
+
+    data = pd.DataFrame(data)
+    doc_ids = data["id"].tolist()
+    df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
+    
+    ner_histogram = px.histogram(df, "Label", "Count")
+
+    return ner_histogram, True
 
 
 
@@ -359,7 +368,8 @@ def update_related_article_table(data, year_counts):
     Input("document-table", "filterModel"), 
     Input("document-table", "paginationInfo"),
     Input("document-table", "virtualRowData"), 
-    State("document-table", "paginationInfo")
+    State("document-table", "paginationInfo"),
+    prevent_initial_call=True
 )
 def update_table_message(raw_documents_list, filterModel, pagination_info, filtered_data, pagination):
 
