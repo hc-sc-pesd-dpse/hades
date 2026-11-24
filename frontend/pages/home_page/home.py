@@ -1,3 +1,5 @@
+import time
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 
 import dash
@@ -21,8 +23,8 @@ from frontend.components import data_table, query_form, substance_summary
 from frontend.components.data_table import get_column_mapping
 from frontend.components.general.custom_components import (
     description_list,
-    heading,
     standard_list,
+    status_alert,
 )
 from frontend.pages.home_page import substance_info_card
 from frontend.utils import casrn as casrn_preprocessing
@@ -240,6 +242,7 @@ def update_substance_image_options(casrn: str):
     Output('related-articles', 'data'), 
     Output('full-detail-articles', 'data'), 
     Output('article-year-counts', 'data'), 
+    Output('status-alert-div', 'children'), 
     Output('loading-table-data', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
@@ -253,12 +256,30 @@ def request_and_store_related_articles(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
 
-        display_articles, full_detail_articles = get_related_documents(casrn)
-        year_counts = get_related_documents_year_count(casrn)
+        start = time.time()
+        utc_start = datetime.now(timezone.utc)
+        utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
-        return display_articles, full_detail_articles, year_counts, True, True, True, True, True, True
+        try:
+            display_articles, full_detail_articles = get_related_documents(casrn)
+            year_counts = get_related_documents_year_count(casrn)
+        except Exception as e:
+            return (None, None, None, 
+                    status_alert("Failed to fetch articles: " + str(e), False),
+            True, True, True, True, True, True)
+
+        end = time.time()
+        runtime = end - start
+        status_text = f"{len(display_articles)} articles found in {runtime:.3f} seconds on {utc_start}"
+
+        return (display_articles, 
+                full_detail_articles, 
+                year_counts, 
+                status_alert(status_text, True),
+                True, True, True, True, True, True)
     
-    return None, None, None, True, True, True, True, True, True
+    return (None, None, None, None,
+            True, True, True, True, True, True)
 
 
 @callback(

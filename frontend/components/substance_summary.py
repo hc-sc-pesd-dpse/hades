@@ -2,8 +2,8 @@ import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
 from dash import dcc, html
-from db.enums import NERLabels
 
+from db.enums import NERLabels
 from frontend.components.general.custom_components import heading, rowcol
 
 PRESENT_LABELS = [
@@ -24,6 +24,7 @@ year_histogram = dcc.Graph(figure=px.histogram(), id='year-histogram')
 
 substance_summary = html.Div([
                         heading("Results"),
+                        html.Div(id="status-alert-div", className="mb-2"),
                         dbc.Row([
                             dbc.Col([
                                 html.H4("NER Labels"), 

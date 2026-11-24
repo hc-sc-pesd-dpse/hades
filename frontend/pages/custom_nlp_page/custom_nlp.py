@@ -28,7 +28,7 @@ def input_div() -> html.Div:
         html.Div(dcc.Tabs(id="input-type-tabs", value="text-tab", children=[
                     dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
                     dcc.Tab(label="Upload PDF", value="upload-tab", children=upload_input_div())
-                ]), className="p-2 mt-3", style={
+                ]), className="mt-3", style={
                     "height": "450px",
                     "display": "flex",
                     "flexDirection": "column"
@@ -58,7 +58,7 @@ def upload_input_div() -> html.Div:
         dcc.Upload(
             id="upload-file", 
             children=html.Div([
-                "Drag and Drop or ", html.A("Select File")
+                html.Span("Drag and Drop or "), html.A( "Select File", href="")
             ]), 
             style={
                 "height": "100%", 
@@ -76,20 +76,15 @@ def upload_input_div() -> html.Div:
 
 def output_div() -> html.Div:
     return dcc.Loading(
-        html.Div(id="nlp-output-div", className="py-5 px-2"), 
+        html.Div(id="nlp-output-div", className="py-5"), 
         type="circle")
 
-def layout():
-     return dbc.Container(
-        [
-            dbc.Row([
-                input_div(),
-                output_div()
-            ]
-                
-            ),
-        ],
-    )
+def layout(): 
+    return html.Div([
+            input_div(),
+            output_div()
+        ])
+    
 
 
 @callback(

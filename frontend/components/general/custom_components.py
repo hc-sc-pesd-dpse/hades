@@ -213,3 +213,18 @@ def info_alert(text:str):
         class_name='mt-4 mb-0',
         color='info'
     ))
+
+def status_alert(text, is_success: bool=True):
+    icon = "fa-check" if is_success else "fa-circle-exclamation"
+    color = "success" if is_success else "danger"
+    return dbc.Alert(html.Div([
+                html.Div(
+                    html.I(className=f"fa-solid fa-fw {icon}")
+                , className='p-2'), 
+                html.Div(text)
+            ], className="d-flex flex-row align-items-center"
+        ), 
+        dismissable=False, 
+        className="mb-4", 
+        color=color
+    )
