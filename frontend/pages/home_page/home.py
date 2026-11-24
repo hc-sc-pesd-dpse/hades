@@ -392,8 +392,30 @@ def update_table_message(raw_documents_list, filterModel, pagination_info, filte
         return f"Showing {lower} to {min(upper, count)} of {count} articles"
 
 
-def get_substance_synonyms(casrn: str) -> list[str]:
-    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/synonyms"
+def get_substance_names(casrn: str) -> list[str]:
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/names/?sourcetype=internal"
+
+    res = requests.get(url)
+    if res.status_code == 200:
+        data = res.json()
+        return data["results"] 
+    else:
+        raise HTTPError(response=res)
+
+
+def get_substance_structures(casrn: str) -> list[str]:
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/structures/?sourcetype=internal"
+
+    res = requests.get(url)
+    if res.status_code == 200:
+        data = res.json()
+        return data["results"] 
+    else:
+        raise HTTPError(response=res)
+
+
+def get_substance_inventories(casrn: str) -> list[str]:
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/inventories/?sourcetype=internal"
 
     res = requests.get(url)
     if res.status_code == 200:
@@ -404,9 +426,12 @@ def get_substance_synonyms(casrn: str) -> list[str]:
 
 
 @callback(
+    Output('inventory-accordion', 'children'),
+    Output('inventory-accordion', 'title'),
     Output('names-accordion', 'children'), 
     Output('names-accordion', 'title'), 
-    Output('general-info-accordion', 'children'),
+    Output('structure-accordion', 'children'), 
+    Output('structure-accordion', 'title'), 
     Output('substance-info-accordion', 'active_item'),
     Input('casrn-input', 'value')
 )
@@ -422,17 +447,28 @@ def update_substance_info(casrn: str):
 
         if substance:
 
-            general_info = description_list({
-                "created": substance.created.date(),
-            })
 
-            synonyms = get_substance_synonyms(casrn)
-            names = [substance.name, *synonyms] # Can be replaced by a list of substance names
+            inventories = get_substance_inventories(casrn)
+            names = get_substance_names(casrn)
+            structures = get_substance_structures(casrn)
 
-            open_accordion = "names-accordion" if len(synonyms) <= 7 else None
+            open_accordion = "names-accordion"
 
-            return standard_list(names), f"Names ({len(names)})", general_info, open_accordion
-    return html.Span("Select a substance to start"), "Names", html.Span("Select a substance to start"), 'names-accordion'
+            return (standard_list(inventories), 
+                    f"GC Inventory ({len(inventories)})", 
+                    standard_list(names), 
+                    f"Names ({len(names)})", 
+                    standard_list(structures), 
+                    f"Structure ({len(structures)})",
+                    open_accordion)
+    return (
+        html.Span("Select a substance to start"), 
+        "GC Inventory",
+        html.Span("Select a substance to start"), 
+        "Names", 
+        html.Span("Select a substance to start"), 
+        "Structure",
+        'names-accordion')
 
 
 @callback(

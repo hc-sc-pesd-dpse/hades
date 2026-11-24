@@ -25,12 +25,15 @@ d = {
 name_count = 1
 substance_info_accordion = dbc.Row([
     dbc.Accordion([
+        dbc.AccordionItem(id="inventory-accordion", 
+                        item_id="inventory-accordion", 
+                        title="GC Inventory"),
         dbc.AccordionItem(id="names-accordion", 
                           item_id="names-accordion", 
                           title="Names"),
-        dbc.AccordionItem(id="general-info-accordion", 
-                          item_id="general-info-accordion", 
-                          title="General Info")
+        dbc.AccordionItem(id="structure-accordion", 
+                          item_id="structure-accordion", 
+                          title="Structure")
     ], id="substance-info-accordion")
 ])
 
