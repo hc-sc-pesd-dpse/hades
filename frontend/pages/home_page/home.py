@@ -229,10 +229,9 @@ def update_substance_image_options(casrn: str):
         if options:
             image_path = image.get_image_path(casrn, options[0])
             value = options[0]
-            print("image_path", image.get_image_path(casrn, options[0]))
-            print("actual graph", dash.get_asset_url(image_path))
+            print("image_path", image_path)
 
-            return dash.get_asset_url(image_path), options, value
+            return image_path, options, value
 
     return None, [], None
 
@@ -446,7 +445,7 @@ def update_substance_image(casrn: str, option: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
         
-        return f"{config.CMP_INVENTORY_URL}inventory/{option}/casrn/{casrn}/image"
+        return image.get_image_path(casrn, option)
         
 
 
