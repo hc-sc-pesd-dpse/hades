@@ -1,24 +1,32 @@
-from datetime import datetime
-
 import base64
-from bs4 import BeautifulSoup
+import datetime
+import io
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
 import dash
 import dash_bootstrap_components as dbc
+from bs4 import BeautifulSoup
 from dash import Input, Output, State, callback, dcc, html
-import io
-from tqdm import tqdm
-from pathlib import Path
 from grobid_client.grobid_client import GrobidClient
+from tqdm import tqdm
 
+import frontend.components.general.custom_components as du
 from common.utilities import clean_string, remove_html_tags
 from db.models import Article
 from frontend.components import presentable_nlp
-from pipeline.implementation import GrobidExtractor, MultiTransformer, NERTransformer, GenericNERTransformer
+from pipeline.implementation import (
+    GenericNERTransformer,
+    GrobidExtractor,
+    MultiTransformer,
+    NERTransformer,
+)
 
 dash.register_page(__name__, path="/custom")
 
 transformer = MultiTransformer()
-ner_transformer = NERTransformer()
+ner_transformer = GenericNERTransformer()
 grobid_client = GrobidClient(grobid_server="http://localhost:8070")
 
 def input_div() -> html.Div:
@@ -127,14 +135,13 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
         return html.P("No text entered or file uploaded")
 
     # Clean string 
-    if input_type == "text-tab":
-        text = remove_html_tags(text)
-        text = clean_string(text)
+    try: 
+        if input_type == "text-tab":
+            text = remove_html_tags(text)
+            text = clean_string(text)
 
-        text_article = Article(title="", abstract=text, meta={"id": 1})
-        sentences = ner_transformer.prep_sentences(text_article)
-    else: 
-        try:
+            return get_labelled_sentences_layout(text, is_str=True)
+        else: 
             # Decode content to base64
             _, content_string = file_content.split(",")
             decoded_bytes = base64.b64decode(content_string)
@@ -150,25 +157,36 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
                 print(extracted)
 
-                data = GenericNERTransformer().transform(d=extracted)
-
-                sentences = data.get("sentences")
-
-                presentable_rows = []
-                
-                for sentence in tqdm(sentences, desc="Processing sentences"):
-                    try:
-                        spans = transformer.prep_ner_spans(sentence)
-                    except Exception as e: 
-                        print(e.__str__())
-
-                    presentable_rows.append(presentable_nlp(spans, sentence))
-
-                return html.Div([html.H3("NLP Analysis"), *presentable_rows])
+                return get_labelled_sentences_layout(extracted)
             else:
-                return [html.H3("Grobid Error"), html.P(status)]
-        except Exception as e:
-            return [html.H3("Error"), html.P(e.__str__()), html.P(extracted.__str__())]
+                return [html.H3("Grobid Error"), du.status_alert(f"Unexpected Error from Grobid Extractor: {status}", False), html.P(status)]
+    except Exception as e:
+        return [html.H3("Error"), du.status_alert(f"Unexpected Error: {e.__str__()}", False), html.P(extracted.__str__())]
 
     
 
+def get_labelled_sentences_layout(text, is_str = False):
+
+    
+    start = time.time()
+    utc_start = datetime.now(timezone.utc)
+    utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
+
+    if is_str:
+        text_article = Article(title="", abstract=text, meta={"id": 1})
+        sentences = ner_transformer.prep_sentences(text_article)
+    else:
+        data = ner_transformer.transform(d=text)
+        sentences = data.get("sentences")
+
+    presentable_rows = []
+                    
+    for sentence in tqdm(sentences, desc="Processing sentences"):
+        spans = transformer.prep_ner_spans(sentence)
+
+        presentable_rows.append(presentable_nlp(spans, sentence))
+
+    end = time.time()
+    runtime = end - start
+
+    return html.Div([html.H3("NLP Analysis"), du.status_alert(f"{len(sentences)} sentences processed in {runtime:.3f} seconds on {utc_start}"), *presentable_rows])
