@@ -87,8 +87,9 @@ def get_related_documents(casrn: str):
     ids = [document.meta.id for document in documents]
 
     document_ids_results = list(
-        queries.ArticleIdentifierSearch().search()
-        .query("terms", article_id=ids).scan())
+        ArticleIdentifier().search()
+        .query("terms", article_id=ids)
+        .query("match", doctype="article_identifier").scan())
 
     documents_ids = {}
     for document_id in document_ids_results:
