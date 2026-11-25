@@ -3,11 +3,12 @@ from collections import defaultdict
 
 import dash
 import pandas as pd
-from dash import Input, Output, callback, dcc, html
+import plotly.express as px
+from dash import Input, Output, State, callback, dcc, html
 
 import frontend.components.general.custom_components as du
 from db import queries
-from db.enums import Doctype, SpanTypes
+from db.enums import Doctype, NERLabels, SpanTypes
 from frontend.app_settings import BASE_URL
 from frontend.components import data_table
 from frontend.pages.document_page import (
@@ -105,20 +106,39 @@ def layout(**kwargs):
 
     
 @callback(
-    Output('label-stats-div', 'children'), 
+    Output('doc-span-text-dropdown', 'options'), 
+    Output('doc-span-text-dropdown', 'value'), 
     Input("document-id", "data"), 
 )
 def update_label_counts(article_id):
+    if not article_id:
+        return dash.NoUpdate()
     print("article_id1", article_id)
     label_counts = queries.get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, article_id)
     print("document_stats", label_counts)
 
     
-    df = pd.DataFrame(label_counts, columns=["key", "doc_count"])
-    chart = label_count_bar_chart(df)
-    table = data_table(df, display_columns=["key", "doc_count"])
+    df = pd.DataFrame(label_counts, columns=["Label", "Count"])
+    options = [{"label": label, "value": label.upper()} for label in df["Label"]]
+    return options, options[0]["value"]
 
-    return [chart, table]
+
+@callback(
+    Output('doc-span-text-barchart', 'figure'),
+    State("document-id", "data"),
+    Input('doc-span-text-dropdown', 'value'), 
+)
+def update_span_stats_barchart(doc_id, span):
+    if not span:
+        return dash.no_update
+
+    ner_label = NERLabels[span]
+    df = pd.DataFrame(queries.get_normalized_text_counts(doc_id, SpanTypes.NAMED_ENTITY, ner_label), columns=["Label", "Count"])
+
+    bar_chart = px.bar(df, "Label", "Count")
+
+    return bar_chart
+
 
 @callback(
     Output("document-abstract", "children"), 
