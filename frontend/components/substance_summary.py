@@ -50,3 +50,8 @@ substance_summary = html.Div([
                             target_components={'loading-span-text': "data", 'span-text-barchart': "figure"}
                         ), 
                     ], className="mb-3")
+
+
+def get_bar_color(selected_index, chart_data):
+    colours = ["green" if i == selected_index else "blue" for i in range(len(chart_data))]
+    return colours

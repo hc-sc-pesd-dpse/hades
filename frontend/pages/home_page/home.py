@@ -21,6 +21,7 @@ from db.queries import (
 from frontend.app_settings import BASE_URL
 from frontend.components import data_table, query_form, substance_summary
 from frontend.components.data_table import get_column_mapping
+from frontend.components.substance_summary import get_bar_color
 from frontend.components.general.custom_components import (
     description_list,
     standard_list,
@@ -285,17 +286,19 @@ def request_and_store_related_articles(casrn: str):
 @callback(
     Output('document-table', 'rowData'),
     Output('document-table', 'columnState'),
+    State("document-table", "filterModel"),
     Input('related-articles', 'data'),
     prevent_initial_call=True
 )
 def update_document_table_data(data):
+    # Update document table data, sort model and clear filters
     if not data:
-        return [], SORT_MODEL
+        return [], SORT_MODEL, {}
 
     if len(data) == 0:
-        return [], SORT_MODEL
+        return [], SORT_MODEL, {}
 
-    return data, SORT_MODEL
+    return data, SORT_MODEL, {}
 
 
 @callback(
@@ -557,21 +560,37 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
 @callback(
     Output("document-table", "filterModel"),
     Output("year-barchart", "figure", allow_duplicate=True),
+    State("document-table", "filterModel"),
+    State("year-barchart", "figure"),
     Input("year-barchart", "clickData"),
-    Input("year-barchart", "figure"),
     prevent_initial_call=True
 )
-def click_and_filter_by_year_graph(clicked, figure):
+def click_and_filter_by_year_graph(filter, figure, clicked):
     if clicked and figure:
+
         clicked_year = clicked["points"][0].get("x")
-        clicked_index = clicked["points"][0].get("pointNumbers")[0]
+        year_filter = filter.get("year")
 
         chart_data = figure["data"][0]["x"]
 
-        colours = ["green" if i == clicked_index else "blue" for i in range(len(chart_data))]
+        if year_filter:
 
+            year_to_filter = year_filter.get("filter")
+
+            if year_to_filter and year_to_filter == clicked_year:
+
+                patched_figure = Patch()
+                patched_figure["data"][0]["marker"]["color"] = get_bar_color(-1, chart_data)
+
+                return {k: v for k,v in filter.items() if k != "year"}, patched_figure
+
+        
+        clicked_index = clicked["points"][0].get("pointNumber")
+
+        # Update the colour of the selected bar 
+  
         patched_figure = Patch()
-        patched_figure["data"][0]["marker"]["color"] = colours
+        patched_figure["data"][0]["marker"]["color"] = get_bar_color(clicked_index, chart_data)
 
         return {"year": {"filterType": "numeric", "type": "equals", "filter": clicked_year}}, patched_figure
 
