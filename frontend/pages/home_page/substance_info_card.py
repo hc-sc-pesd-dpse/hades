@@ -9,11 +9,11 @@ from frontend.components.general.custom_components import (
 
 substance_image_row = html.Div(
     [
-        dbc.CardImg( top=True,  className='px-2 pt-2', id='substance-image'), 
+        dbc.CardImg( top=True,  className='px-2 pt-2', id='substance-image'),
         dcc.Dropdown(
-            id="substance-image-menu", 
-            multi=False, 
-            clearable=False, 
+            id="substance-image-menu",
+            multi=False,
+            clearable=False,
             searchable=False
         )
     ])
@@ -25,14 +25,14 @@ d = {
 name_count = 1
 substance_info_accordion = dbc.Row([
     dbc.Accordion([
-        dbc.AccordionItem(id="inventory-accordion", 
-                        item_id="inventory-accordion", 
-                        title="GC Inventory"),
-        dbc.AccordionItem(id="names-accordion", 
-                          item_id="names-accordion", 
+        dbc.AccordionItem(id="inventory-accordion",
+                        item_id="inventory-accordion",
+                        title="GC Inventories"),
+        dbc.AccordionItem(id="names-accordion",
+                          item_id="names-accordion",
                           title="Names"),
-        dbc.AccordionItem(id="structure-accordion", 
-                          item_id="structure-accordion", 
+        dbc.AccordionItem(id="structure-accordion",
+                          item_id="structure-accordion",
                           title="Structure")
     ], id="substance-info-accordion")
 ])
