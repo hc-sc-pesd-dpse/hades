@@ -32,7 +32,7 @@ grobid_client = GrobidClient(grobid_server="http://localhost:8070")
 def input_div() -> html.Div:
     return html.Div([
         html.H3("Custom Input"),
-        html.Span("Provide text or upload an article in PDF format"), 
+        html.Span("Provide text or upload an article as a PDF file"),
         html.Div(dcc.Tabs(id="input-type-tabs", value="text-tab", children=[
                     dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
                     dcc.Tab(label="Upload PDF", value="upload-tab", children=upload_input_div())
@@ -43,7 +43,7 @@ def input_div() -> html.Div:
                 }),
         dbc.Button("Submit", color="primary", className="me-1 w-100", id="submit-button", style={
             "height": "60px"
-        }), 
+        }),
         html.Div(id="tab-content", style={
             "margin-top": "10px"
         })
@@ -52,53 +52,53 @@ def input_div() -> html.Div:
 
 def text_input_div() -> html.Div:
     return html.Div([
-        dcc.Textarea(id="custom-text-textarea", 
+        dcc.Textarea(id="custom-text-textarea",
                     placeholder="Type your text here", style={
                     "height": "350px",
                     "width": "100%",
                     "padding": "12px",
                     "resize": "none",
-                },), 
+                },),
     ])
 
 def upload_input_div() -> html.Div:
     return html.Div([
         dcc.Upload(
-            id="upload-file", 
+            id="upload-file",
             children=html.Div([
-                html.Span("Drag and Drop or "), html.A( "Select File", href="")
-            ]), 
+                html.Span("Drag and Drop or "), html.A( "Select File", href="#")
+            ]),
             style={
-                "height": "100%", 
+                "height": "100%",
                 'lineHeight': '60px',
                 'borderWidth': '1px',
                 'borderStyle': 'dashed',
                 'borderRadius': '5px',
                 'textAlign': 'center',
                 'margin': '10px'
-            }, 
+            },
             multiple=False
-        ), 
+        ),
         html.Div(id="uploaded-details-div")
     ])
 
 def output_div() -> html.Div:
     return dcc.Loading(
-        html.Div(id="nlp-output-div", className="py-5"), 
+        html.Div(id="nlp-output-div", className="py-5"),
         type="circle")
 
-def layout(): 
+def layout():
     return html.Div([
             input_div(),
             output_div()
         ])
-    
+
 
 
 @callback(
     Output("uploaded-details-div", "children"),
-    Input("upload-file", "contents"), 
-    State("upload-file", "filename"), 
+    Input("upload-file", "contents"),
+    State("upload-file", "filename"),
     State("upload-file", "last_modified")
 )
 def update_uploaded_details(file_content, file_name, modified_date):
@@ -110,45 +110,45 @@ def update_uploaded_details(file_content, file_name, modified_date):
 
             return html.Div([
                         html.H3("Uploaded File"),
-                        html.H5(file_name), 
-                        html.P(f"Last updated: {datetime.fromtimestamp(modified_date)}"), 
+                        html.H5(file_name),
+                        html.P(f"Last updated: {datetime.fromtimestamp(modified_date)}"),
                     ], style={"margin": "10px"})
-            
-        else: 
+
+        else:
             return html.P(f"Unsupported file type: {file_type}")
     else:
         return None
 
 
 @callback(
-    Output("nlp-output-div", "children"), 
-    Input("submit-button", "n_clicks"), 
+    Output("nlp-output-div", "children"),
+    Input("submit-button", "n_clicks"),
     State("input-type-tabs", "value"),
     State("custom-text-textarea", "value"),
-    State("upload-file", "contents"), 
+    State("upload-file", "contents"),
 )
-def handle_sumbit_query(n_clicks, input_type, text, file_content): 
+def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
 
-    if not n_clicks or not text and file_content is None: 
+    if not n_clicks or not text and file_content is None:
         print("No entry")
         return html.P("No text entered or file uploaded")
 
-    # Clean string 
-    try: 
+    # Clean string
+    try:
         if input_type == "text-tab":
             text = remove_html_tags(text)
             text = clean_string(text)
 
             return get_labelled_sentences_layout(text, is_str=True)
-        else: 
+        else:
             # Decode content to base64
             _, content_string = file_content.split(",")
             decoded_bytes = base64.b64decode(content_string)
 
             # Save decoded bytes into BytesIO
             content = io.BytesIO(decoded_bytes)
-            
+
             name, status, tei = grobid_client.process_documents('processFulltextDocument', [content])[0]
             print("status", status)
             extracted = GrobidExtractor().extract(tei)
@@ -161,11 +161,11 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
     except Exception as e:
         return [html.H3("Error"), du.status_alert(f"Unexpected Error: {e.__str__()}", False), html.P(extracted.__str__())]
 
-    
+
 
 def get_labelled_sentences_layout(text, is_str = False):
 
-    
+
     start = time.time()
     utc_start = datetime.now(timezone.utc)
     utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
@@ -178,7 +178,7 @@ def get_labelled_sentences_layout(text, is_str = False):
         sentences = data.get("sentences")
 
     presentable_rows = []
-                    
+
     for sentence in tqdm(sentences, desc="Processing sentences"):
         spans = transformer.prep_ner_spans(sentence)
 
