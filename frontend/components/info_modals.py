@@ -4,8 +4,6 @@ import dash_bootstrap_components as dbc
 from dash import dcc, html
 
 
-
-
 class StaticModal(dbc.Modal):
 
     @staticmethod
@@ -19,11 +17,11 @@ class StaticModal(dbc.Modal):
     def __init__(self, header, markdown, **kwargs):
         super().__init__(
             children = [
-                dbc.ModalHeader(header), 
+                dbc.ModalHeader(dbc.ModalTitle(header)),
                 dbc.ModalBody(self.load_markdown(markdown))
             ],
-            size="lg", 
-            is_open=False, 
+            size="xl",
+            is_open=False,
             **kwargs
         )
 
@@ -33,11 +31,11 @@ help_modal = StaticModal("Help", "help.md", id="help-modal")
 about_modal = StaticModal("About", "about.md", id="about-modal")
 
 
-stats_modal = dbc.Modal( 
+stats_modal = dbc.Modal(
     [
-        dbc.ModalHeader("Stats"), 
+        dbc.ModalHeader("Stats"),
         dbc.ModalBody("Stats")
-    ], 
+    ],
     id="stats-modal", is_open=False)
 
 
