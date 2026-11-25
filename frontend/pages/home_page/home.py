@@ -32,7 +32,7 @@ from frontend.utils import image
 from pipeline.implementation import ExcelOutput
 
 SORT_MODEL = [
-    {"colId": "title", "sort": "asc", 'sortIndex': 1}, 
+    {"colId": "title", "sort": "asc", 'sortIndex': 1},
     {"colId": "year", "sort": "desc", 'sortIndex': 0}
 ]
 
@@ -42,9 +42,9 @@ TABLE_COLUMNS = [
         "headerName": "Title",
         "type": "text",
         "cellRenderer": "markdown",
-        "flex": 4, 
-        "wrapText": True, 
-        "autoHeight": True, 
+        "flex": 4,
+        "wrapText": True,
+        "autoHeight": True,
     },
     {
         "field": "year",
@@ -52,7 +52,7 @@ TABLE_COLUMNS = [
         "type": "numeric",
         'filter': 'agNumberColumnFilter',
         'filterParams': {
-            'buttons': ["apply", "clear"], 
+            'buttons': ["apply", "clear"],
             'filterOptions': ['equals', 'greaterThanOrEqual', 'lessThanOrEqual', 'inRange', 'blank']
         },
         "flex": 1
@@ -68,8 +68,8 @@ TABLE_COLUMNS = [
         "headerName": "Identifiers",
         "type": "text",
         "cellRenderer": "markdown",
-        "flex": 1, 
-        'filter': False, 
+        "flex": 1,
+        'filter': False,
         'sortable': False
     },
 ]
@@ -80,7 +80,7 @@ def get_related_documents(casrn: str):
         query = Article().search().query("match", casrn=casrn).query("match", doctype="article")
         documents = list(query.scan())
 
-    except Exception as e: 
+    except Exception as e:
         print(e)
         return
 
@@ -96,7 +96,7 @@ def get_related_documents(casrn: str):
         document = documents_ids.get(document_id.article_id, [])
         document.append(document_id)
 
-        documents_ids[document_id.article_id] = document 
+        documents_ids[document_id.article_id] = document
 
     display_documents = []
     full_detail_documents = {}
@@ -106,12 +106,12 @@ def get_related_documents(casrn: str):
 
         display_documents.append(
             {
-                "id": document.meta.id, 
-                "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})", 
-                "journal": document.journal, 
-                "year": document.year, 
-                "identifiers": get_external_links(ids), 
-            
+                "id": document.meta.id,
+                "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})",
+                "journal": document.journal,
+                "year": document.year,
+                "identifiers": get_external_links(ids),
+
             }
         )
 
@@ -128,16 +128,16 @@ def get_related_documents_year_count(casrn: str):
         print(e)
 
     return year_counts
-    
 
 
-# App components 
+
+# App components
 dash.register_page(
-    __name__, 
+    __name__,
     path="/"
 )
 
-            
+
 def get_external_links(identifiers: list[ArticleIdentifier]):
     buttons = []
     for id in identifiers:
@@ -153,9 +153,9 @@ def get_external_links(identifiers: list[ArticleIdentifier]):
 
 
 def article_table():
-    
+
     data = pd.DataFrame([])
-    
+
     table_div = dcc.Loading(
         children=[
             dcc.Store(id="loading-table-data"),
@@ -171,11 +171,11 @@ def article_table():
                 ], justify="between", className="mb-2"),
                 data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
             ])
-        ], 
-        type="graph", 
+        ],
+        type="graph",
         target_components={"loading-table-data": "data", 'document-table': 'rowData'})
     return html.Div(table_div)
-    
+
 
 
 def layout():
@@ -183,17 +183,18 @@ def layout():
         dcc.Store('related-articles'),
         dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
+        dcc.Store('articles-spans-entities'),
         dbc.Row([
-            dbc.Col(query_form, className="col-4"), 
+            dbc.Col(query_form, className="col-4"),
             dbc.Col(substance_info_card, className="col-8")
         ], className="g-10"),
         substance_summary,
-        article_table(), 
+        article_table(),
     ])
 
 
 @callback(
-    Output('cached-casrn-list', 'children'), 
+    Output('cached-casrn-list', 'children'),
     Input('casrn-input', 'value')
 )
 def update_casrn_cached_list(casrn):
@@ -211,8 +212,8 @@ def update_casrn_cached_list(casrn):
         return possible_casrns
     else:
         return []
-    
-    
+
+
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),
@@ -224,8 +225,8 @@ def update_casrn_cached_list(casrn):
 def update_substance_image_options(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
-        
-        # Get image options 
+
+        # Get image options
         options = image.get_image_options(casrn)
         if options:
             image_path = image.get_image_path(casrn, options[0])
@@ -238,17 +239,15 @@ def update_substance_image_options(casrn: str):
 
 
 @callback(
-    Output('related-articles', 'data'), 
-    Output('full-detail-articles', 'data'), 
-    Output('article-year-counts', 'data'), 
-    Output('status-alert-div', 'children'), 
+    Output('related-articles', 'data'),
+    Output('full-detail-articles', 'data'),
+    Output('article-year-counts', 'data'),
+    Output('status-alert-div', 'children'),
     Output('loading-table-data', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
-    Output('loading-species', 'data'),
-    Output('loading-adverse_effect', 'data'),
-    Output('loading-endpoint', 'data'),
-    Input('casrn-input', 'value'), 
+    Output('loading-span-text', 'data'),
+    Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
 def request_and_store_related_articles(casrn: str):
@@ -264,45 +263,45 @@ def request_and_store_related_articles(casrn: str):
             display_articles, full_detail_articles = get_related_documents(casrn)
             year_counts = get_related_documents_year_count(casrn)
         except Exception as e:
-            return (None, None, None, 
+            return (None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
-            True, True, True, True, True, True)
+            True, True, True, True)
 
         end = time.time()
         runtime = end - start
         status_text = f"{len(display_articles)} articles found in {runtime:.3f} seconds on {utc_start}"
 
         print(len(display_articles))
-        return (display_articles, 
-                full_detail_articles, 
-                year_counts, 
+        return (display_articles,
+                full_detail_articles,
+                year_counts,
                 status_alert(status_text, True),
-                True, True, True, True, True, True)
-    
+                True, True, True, True)
+
     return (None, None, None, None,
-            True, True, True, True, True, True)
+            True, True, True, True)
 
 
 @callback(
-    Output('document-table', 'rowData'), 
+    Output('document-table', 'rowData'),
     Output('document-table', 'columnState'),
-    Input('related-articles', 'data'), 
+    Input('related-articles', 'data'),
     prevent_initial_call=True
 )
 def update_document_table_data(data):
-    if not data: 
+    if not data:
         return [], SORT_MODEL
-    
+
     if len(data) == 0:
         return [], SORT_MODEL
-    
+
     return data, SORT_MODEL
 
 
-@callback(    
+@callback(
     Output('year-histogram', 'figure'),
     Output('loading-year', 'data', allow_duplicate=True),
-    Input('related-articles', 'data'), 
+    Input('related-articles', 'data'),
     Input('article-year-counts', 'data'),
     prevent_initial_call=True
 )
@@ -314,61 +313,88 @@ def update_related_article_table(data, year_counts):
         return None, False
 
     data = pd.DataFrame(data)
-    doc_ids = data["id"].tolist()
-    species_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.SPECIES)
-    adverse_effect_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ADVERSE_EFFECT)
-    endpoint_count = get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, NERLabels.ENDPOINT)
 
     # Year histogram
     df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
     year_histogram = px.histogram(df, "Year", "Count")
 
-    # Species bar chart
-    df = pd.DataFrame(species_count, columns=['Species', 'Count'])
-    species_barchart = px.bar(df, "Species", "Count")
-
-    # Adverse effect bar chart
-    df = pd.DataFrame(adverse_effect_count, columns=['Adverse effect', 'Count'])
-    adverse_effect_barchart = px.bar(df, "Adverse effect", "Count")
-
-    # Species bar chart
-    df = pd.DataFrame(endpoint_count, columns=['Endpoint', 'Count'])
-    endpoint_barchart = px.bar(df, "Endpoint", "Count")
-
-
-    
     return year_histogram, True
 
 
 @callback(
-    Output('ner-histogram', 'figure'),
+    Output('articles-spans-entities', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
-    Input('related-articles', 'data'), 
+    Input('related-articles', 'data'),
     prevent_initial_call=True
 )
-def update_ner_histogram(data):
+def load_spans_entities(data):
     if not data:
-        return None, False
-
-    if len(data) == 0: # No data
-        return None, False
+        return None, False 
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
-    df = pd.DataFrame(get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids), columns=['Label', "Count"])
+    df = get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids)
+         
+    return df, True
+
+
+@callback(
+    Output('ner-histogram', 'figure'),
+    Input('articles-spans-entities', 'data'),
+    prevent_initial_call=True
+)
+def update_ner_histogram(spans_entities):
+    if not spans_entities:
+        return None
+
+    spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
+    ner_histogram = px.histogram(spans_entities, "Label", "Count")
+
+    return ner_histogram
+
+
+@callback(
+    Output("span-text-dropdown", "options"), 
+    Output("span-text-dropdown", "value"), 
+    Input("articles-spans-entities", "data"),
+    prevent_initial_call=True
+)
+def get_span_text_dropdown_options(spans_entities):
+    if not spans_entities:
+        return []
+
+    spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
+    options = [{"label": label, "value": label.upper()} for label in spans_entities["Label"]]
+    return options, options[0]["value"]
     
-    ner_histogram = px.histogram(df, "Label", "Count")
 
-    return ner_histogram, True
+@callback(
+    Output("span-text-barchart", "figure"), 
+    Input('related-articles', 'data'),
+    Input("span-text-dropdown", "value"), 
+    prevent_initial_call=True
+)
+def update_span_text_barchart(articles, ner_span):
+    if not ner_span:
+        return dash.NoUpdate()
 
+    articles = pd.DataFrame(articles)
+    doc_ids = articles["id"].tolist()
 
+    ner_label = NERLabels[ner_span]
+    df = pd.DataFrame(get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, ner_label), columns=["Label", "Count"])
+
+    bar_chart = px.bar(df, "Label", "Count")
+
+    return bar_chart
+    
 
 @callback(
     Output("document-table-message-span", 'children'),
     Input("document-table", "rowData"),
-    Input("document-table", "filterModel"), 
+    Input("document-table", "filterModel"),
     Input("document-table", "paginationInfo"),
-    Input("document-table", "virtualRowData"), 
+    Input("document-table", "virtualRowData"),
     State("document-table", "paginationInfo"),
     prevent_initial_call=True
 )
@@ -399,7 +425,7 @@ def get_substance_names(casrn: str) -> list[str]:
     res = requests.get(url)
     if res.status_code == 200:
         data = res.json()
-        return data["results"] 
+        return data["results"]
     else:
         raise HTTPError(response=res)
 
@@ -410,7 +436,7 @@ def get_substance_structures(casrn: str) -> list[str]:
     res = requests.get(url)
     if res.status_code == 200:
         data = res.json()
-        return data["results"] 
+        return data["results"]
     else:
         raise HTTPError(response=res)
 
@@ -421,7 +447,7 @@ def get_substance_inventories(casrn: str) -> list[str]:
     res = requests.get(url)
     if res.status_code == 200:
         data = res.json()
-        return data["results"] 
+        return data["results"]
     else:
         raise HTTPError(response=res)
 
@@ -429,10 +455,10 @@ def get_substance_inventories(casrn: str) -> list[str]:
 @callback(
     Output('inventory-accordion', 'children'),
     Output('inventory-accordion', 'title'),
-    Output('names-accordion', 'children'), 
-    Output('names-accordion', 'title'), 
-    Output('structure-accordion', 'children'), 
-    Output('structure-accordion', 'title'), 
+    Output('names-accordion', 'children'),
+    Output('names-accordion', 'title'),
+    Output('structure-accordion', 'children'),
+    Output('structure-accordion', 'title'),
     Output('substance-info-accordion', 'active_item'),
     Input('casrn-input', 'value')
 )
@@ -455,19 +481,19 @@ def update_substance_info(casrn: str):
 
             open_accordion = "names-accordion"
 
-            return (standard_list(inventories), 
-                    f"GC Inventory ({len(inventories)})", 
-                    standard_list(names), 
-                    f"Names ({len(names)})", 
-                    standard_list(structures), 
+            return (standard_list(inventories),
+                    f"GC Inventories ({len(inventories)})",
+                    standard_list(names),
+                    f"Names ({len(names)})",
+                    standard_list(structures),
                     f"Structure ({len(structures)})",
                     open_accordion)
     return (
-        html.Span("Select a substance to start"), 
-        "GC Inventory",
-        html.Span("Select a substance to start"), 
-        "Names", 
-        html.Span("Select a substance to start"), 
+        html.Span("Select a substance to start"),
+        "GC Inventories",
+        html.Span("Select a substance to start"),
+        "Names",
+        html.Span("Select a substance to start"),
         "Structure",
         'names-accordion')
 
@@ -481,22 +507,22 @@ def update_substance_info(casrn: str):
 def update_substance_image(casrn: str, option: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
-        
+
         return image.get_image_path(casrn, option)
-        
+
 
 
 @callback(
     Output("download-xlsx", "data"),
     State('full-detail-articles', 'data'),
-    State('casrn-input', 'value'), 
+    State('casrn-input', 'value'),
     Input("export-button", "n_clicks"),
     prevent_initial_call=True
 )
 def download_xlsx(articles, casrn, n_clicks):
 
     if articles:
-        
+
         output = ExcelOutput()
 
         xlsx_bytes = output.load(articles)
@@ -510,7 +536,7 @@ def download_xlsx(articles, casrn, n_clicks):
     Output("download-filtered-xlsx", "data"),
     State("document-table", "virtualRowData"),
     State("full-detail-articles", "data"),
-    State('casrn-input', 'value'), 
+    State('casrn-input', 'value'),
     Input("export-filtered-button", "n_clicks"),
     prevent_initial_call=True
 )
@@ -529,17 +555,17 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
 
 
 @callback(
-    Output("document-table", "filterModel"), 
+    Output("document-table", "filterModel"),
     Output("year-histogram", "figure", allow_duplicate=True),
-    Input("year-histogram", "clickData"), 
-    Input("year-histogram", "figure"), 
+    Input("year-histogram", "clickData"),
+    Input("year-histogram", "figure"),
     prevent_initial_call=True
 )
 def click_and_filter_by_year_graph(clicked, figure):
     if clicked and figure:
         clicked_year = clicked["points"][0].get("x")
         clicked_index = clicked["points"][0].get("pointNumbers")[0]
-        
+
         chart_data = figure["data"][0]["x"]
 
         colours = ["green" if i == clicked_index else "blue" for i in range(len(chart_data))]

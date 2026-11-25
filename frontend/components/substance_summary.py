@@ -23,6 +23,7 @@ ner_histogram = dcc.Graph(figure=px.histogram(), id='ner-histogram')
 year_histogram = dcc.Graph(figure=px.histogram(), id='year-histogram')
 
 substance_summary = html.Div([
+                        dcc.Store('loading-span-text'),
                         heading("Results"),
                         html.Div(id="status-alert-div", className="mb-2"),
                         dbc.Row([
@@ -31,7 +32,7 @@ substance_summary = html.Div([
                                 dcc.Loading([ner_histogram, dcc.Store('loading-ner')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle', 
-                                            target_components={"loading-ner": "data"})
+                                            target_components={"loading-ner": "data", "ner-histogram": "figure"})
                             ], md=6),
                             dbc.Col([
                                 html.H4("Publication Year"), 
@@ -41,13 +42,11 @@ substance_summary = html.Div([
                                             target_components={"loading-year": "data"})
                             ], md=6)
                         ]), 
-                        dcc.Tabs([
-                            dcc.Tab(dcc.Loading(
-                                    [dcc.Graph(figure=px.bar(), id=f'{label.value.lower()}-barchart'), dcc.Store(f'loading-{label.value.lower()}')], 
-                                    target_components={f'loading-{label.value.lower()}': "data", f'{label.value.lower()}-barchart': "figure"}
-                                    ), 
-                                    label=label.value.replace("_", " ").title(), 
-                                )
-                            for label in PRESENT_LABELS 
-                        ])
+                        dcc.Dropdown(id="span-text-dropdown"),
+                        
+                        dcc.Loading([
+                                dcc.Graph(figure=px.bar(), id='span-text-barchart'), 
+                            ], 
+                            target_components={'loading-span-text': "data", 'span-text-barchart': "figure"}
+                        ), 
                     ], className="mb-3")
