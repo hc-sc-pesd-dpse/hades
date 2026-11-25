@@ -51,7 +51,3 @@ substance_summary = html.Div([
                         ), 
                     ], className="mb-3")
 
-
-def get_bar_color(selected_index, chart_data):
-    colours = ["green" if i == selected_index else "blue" for i in range(len(chart_data))]
-    return colours
