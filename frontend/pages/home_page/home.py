@@ -316,7 +316,7 @@ def update_related_article_table(data, year_counts):
 
     # Year histogram
     df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
-    year_histogram = px.histogram(df, "Year", "Count")
+    year_histogram = px.bar(df, "Year", "Count",  labels={"Count": "Number of Articles"})
 
     return year_histogram, True
 
@@ -348,7 +348,7 @@ def update_ner_histogram(spans_entities):
         return None
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
-    ner_histogram = px.histogram(spans_entities, "Label", "Count")
+    ner_histogram = px.bar(spans_entities, "Label", "Count",  labels={"Count": "Total Occurrences"})
 
     return ner_histogram
 
@@ -384,7 +384,7 @@ def update_span_text_barchart(articles, ner_span):
     ner_label = NERLabels[ner_span]
     df = pd.DataFrame(get_normalized_text_counts(doc_ids, SpanTypes.NAMED_ENTITY, ner_label), columns=["Label", "Count"])
 
-    bar_chart = px.bar(df, "Label", "Count")
+    bar_chart = px.bar(df, "Label", "Count", labels={"Label": "Entity Text", "Count": "Total Occurrences"})
 
     return bar_chart
     
