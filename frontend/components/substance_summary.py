@@ -19,8 +19,8 @@ stats_alert = rowcol(dbc.Alert(dbc.Row([
     ], width=5, className='d-grid gap-2 d-md-flex justify-content-md-end'),
 ])))
 
-ner_histogram = dcc.Graph(figure=px.histogram(), id='ner-histogram')
-year_histogram = dcc.Graph(figure=px.histogram(), id='year-histogram')
+ner_barchart = dcc.Graph(figure=px.bar(), id='ner-barchart')
+year_barchart = dcc.Graph(figure=px.bar(), id='year-barchart')
 
 substance_summary = html.Div([
                         dcc.Store('loading-span-text'),
@@ -29,14 +29,14 @@ substance_summary = html.Div([
                         dbc.Row([
                             dbc.Col([
                                 html.H4("NER Labels"), 
-                                dcc.Loading([ner_histogram, dcc.Store('loading-ner')], 
+                                dcc.Loading([ner_barchart, dcc.Store('loading-ner')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle', 
-                                            target_components={"loading-ner": "data", "ner-histogram": "figure"})
+                                            target_components={"loading-ner": "data", "ner-barchart": "figure"})
                             ], md=6),
                             dbc.Col([
                                 html.H4("Publication Year"), 
-                                dcc.Loading([year_histogram, dcc.Store('loading-year')], 
+                                dcc.Loading([year_barchart, dcc.Store('loading-year')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle',
                                             target_components={"loading-year": "data"})

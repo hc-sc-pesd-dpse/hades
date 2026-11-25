@@ -299,7 +299,7 @@ def update_document_table_data(data):
 
 
 @callback(
-    Output('year-histogram', 'figure'),
+    Output('year-barchart', 'figure'),
     Output('loading-year', 'data', allow_duplicate=True),
     Input('related-articles', 'data'),
     Input('article-year-counts', 'data'),
@@ -316,9 +316,9 @@ def update_related_article_table(data, year_counts):
 
     # Year histogram
     df = pd.DataFrame(year_counts.items(), columns=['Year', 'Count'])
-    year_histogram = px.bar(df, "Year", "Count",  labels={"Count": "Number of Articles"})
+    year_barchart = px.bar(df, "Year", "Count",  labels={"Count": "Number of Articles"})
 
-    return year_histogram, True
+    return year_barchart, True
 
 
 @callback(
@@ -339,7 +339,7 @@ def load_spans_entities(data):
 
 
 @callback(
-    Output('ner-histogram', 'figure'),
+    Output('ner-barchart', 'figure'),
     Input('articles-spans-entities', 'data'),
     prevent_initial_call=True
 )
@@ -348,9 +348,9 @@ def update_ner_histogram(spans_entities):
         return None
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
-    ner_histogram = px.bar(spans_entities, "Label", "Count",  labels={"Count": "Total Occurrences"})
+    ner_barchart = px.bar(spans_entities, "Label", "Count",  labels={"Count": "Total Occurrences"})
 
-    return ner_histogram
+    return ner_barchart
 
 
 @callback(
@@ -556,9 +556,9 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
 
 @callback(
     Output("document-table", "filterModel"),
-    Output("year-histogram", "figure", allow_duplicate=True),
-    Input("year-histogram", "clickData"),
-    Input("year-histogram", "figure"),
+    Output("year-barchart", "figure", allow_duplicate=True),
+    Input("year-barchart", "clickData"),
+    Input("year-barchart", "figure"),
     prevent_initial_call=True
 )
 def click_and_filter_by_year_graph(clicked, figure):
