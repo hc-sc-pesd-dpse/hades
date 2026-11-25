@@ -140,7 +140,7 @@ def get_normalized_text_counts(article_id: str | list[str], span_type: SpanTypes
         .query('match', doctype=Doctype.SPAN)
         .query('match', type_=span_type)
         .query('match', label=ner_labels)
-        .query('terms', article_id=article_id)
+        .query('terms' if isinstance(article_id, list) else 'term', article_id=article_id)
     )
 
     s.aggs.bucket('normalized_text', text_agg)
