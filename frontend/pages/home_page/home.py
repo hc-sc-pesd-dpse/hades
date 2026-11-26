@@ -577,11 +577,11 @@ def download_filtered_json(filtered_articles, full_detail_articles, casrn, n_cli
 
     if filtered_articles:
         article_ids = pd.DataFrame(filtered_articles)["id"]
-        export_articles = [full_detail_articles[a_id] for a_id in article_ids]
+        export_articles = {a_id: full_detail_articles[a_id] for a_id in article_ids}
 
         json_articles = json.dumps(export_articles, indent=2).encode("utf-8")
 
-        return dcc.send_bytes(lambda file: file.write(json_articles), f"{casrn}_filtered_articles.xlsx")
+        return dcc.send_bytes(lambda file: file.write(json_articles), f"{casrn}_filtered_articles.json")
 
     print("article is empty")
 
