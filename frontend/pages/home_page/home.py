@@ -565,6 +565,24 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
     Output("year-barchart", "figure", allow_duplicate=True),
     State("document-table", "filterModel"),
     State("year-barchart", "figure"),
+    Input("clear-year-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def clear_year_graph_filter(filter_model, figure, n_clicks):
+
+    filter_model["year"] = {}
+    chart_data = figure["data"][0]["x"]
+    patched_figure = Patch()
+    patched_figure["data"][0]["marker"]["color"]= ["blue" for _ in range(len(chart_data))]
+
+    return filter_model, patched_figure
+    
+
+@callback(
+    Output("document-table", "filterModel", allow_duplicate=True),
+    Output("year-barchart", "figure", allow_duplicate=True),
+    State("document-table", "filterModel"),
+    State("year-barchart", "figure"),
     Input("year-barchart", "clickData"),
     prevent_initial_call=True
 )

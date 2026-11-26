@@ -35,7 +35,10 @@ substance_summary = html.Div([
                                             target_components={"loading-ner": "data", "ner-barchart": "figure"})
                             ], md=6),
                             dbc.Col([
-                                html.H4("Publication Year"), 
+                                html.Div([
+                                    html.H4("Publication Year"),
+                                    dbc.Button("Clear Filter", id="clear-year-button", color="secondary")
+                                ], className="d-flex justify-content-between align-items-center w-100"),
                                 dcc.Loading([year_barchart, dcc.Store('loading-year')], 
                                             style={"minHeight": "200px"}, 
                                             type='circle',
