@@ -336,9 +336,9 @@ def load_spans_entities(data):
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
-    df = get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids)
+    spans_entities = get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids)
          
-    return df, True
+    return spans_entities, True
 
 
 @callback(
@@ -351,6 +351,7 @@ def update_ner_histogram(spans_entities):
         return None
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
+    spans_entities["Label"] = spans_entities["Label"].apply(lambda x: x.replace("_", " ").title())
     ner_barchart = px.bar(spans_entities, "Label", "Count",  labels={"Count": "Total Occurrences"})
 
     return ner_barchart
@@ -367,7 +368,7 @@ def get_span_text_dropdown_options(spans_entities):
         return []
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
-    options = [{"label": label, "value": label.upper()} for label in spans_entities["Label"]]
+    options = [{"label": label.replace("_", " ").title(), "value": label.upper()} for label in spans_entities["Label"]]
 
     options = sorted(options, key=lambda x: x["label"])
     return options, options[0]["value"]
