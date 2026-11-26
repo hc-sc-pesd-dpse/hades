@@ -22,7 +22,7 @@ inventories = ["dummy"]
 d = {
     'GC Inventories': inventories
 }
-name_count = 1
+
 substance_info_accordion = dbc.Row([
     dbc.Accordion([
         dbc.AccordionItem(id="inventory-accordion",

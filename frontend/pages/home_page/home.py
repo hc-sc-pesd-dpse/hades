@@ -1,3 +1,4 @@
+import json
 import time
 from datetime import datetime, timezone
 from urllib.error import HTTPError
@@ -163,11 +164,15 @@ def article_table():
             html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
                 dcc.Download(id="download-xlsx"),
                 dcc.Download(id="download-filtered-xlsx"),
+                dcc.Download(id="download-json"),
+                dcc.Download(id="download-filtered-json"),
                 dbc.Row([
                     dbc.Col(html.Span(id="document-table-message-span"), width="auto"),
                     dbc.Col(html.Div([
-                        dbc.Button("Export xlsx", id="export-button", color="primary"),
-                        dbc.Button("Export filtered xlsx", id="export-filtered-button", color="primary"),
+                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("xlsx")], id="export-button", color="primary"),
+                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("Filtered xlsx")], id="export-filtered-button", color="primary"),
+                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("JSON")], id="export-json-button", color="primary"),
+                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("Filtered JSON")], id="export-filtered-json-button", color="primary"),
                     ], className="d-flex gap-2"), width="auto"),
                 ], justify="between", className="mb-2"),
                 data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
@@ -538,6 +543,45 @@ def download_xlsx(articles, casrn, n_clicks):
         xlsx_bytes = output.load(articles)
 
         return dcc.send_bytes(lambda file: file.write(xlsx_bytes), f"{casrn}_articles.xlsx")
+
+    print("article is empty")
+
+
+@callback(
+    Output("download-json", "data"),
+    State('full-detail-articles', 'data'),
+    State('casrn-input', 'value'),
+    Input("export-json-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def download_json(articles, casrn, n_clicks):
+
+    if articles:
+
+        json_article = json.dumps(articles, indent=2).encode("utf-8")
+
+        return dcc.send_bytes(lambda file: file.write(json_article), f"{casrn}_articles.json")
+
+    print("article is empty")
+
+
+@callback(
+    Output("download-filtered-json", "data"),
+    State("document-table", "virtualRowData"),
+    State("full-detail-articles", "data"),
+    State('casrn-input', 'value'),
+    Input("export-filtered-json-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def download_filtered_json(filtered_articles, full_detail_articles, casrn, n_clicks):
+
+    if filtered_articles:
+        article_ids = pd.DataFrame(filtered_articles)["id"]
+        export_articles = [full_detail_articles[a_id] for a_id in article_ids]
+
+        json_articles = json.dumps(export_articles, indent=2).encode("utf-8")
+
+        return dcc.send_bytes(lambda file: file.write(json_articles), f"{casrn}_filtered_articles.xlsx")
 
     print("article is empty")
 
