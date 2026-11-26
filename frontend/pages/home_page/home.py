@@ -666,7 +666,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
                 for item in year_to_filter
             ]
 
-            if str(clicked_year) in filtering_years: # Deselect the bar 
+            if clicked_year in filtering_years: # Deselect the bar 
 
                 existing_highlighted_index[clicked_index] = "blue"
 
