@@ -120,6 +120,8 @@ def update_label_counts(article_id):
     
     df = pd.DataFrame(label_counts, columns=["Label", "Count"])
     options = [{"label": label, "value": label.upper()} for label in df["Label"]]
+    options = sorted(options, key=lambda x: x["label"])
+    
     return options, options[0]["value"]
 
 

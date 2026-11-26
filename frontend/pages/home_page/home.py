@@ -368,6 +368,8 @@ def get_span_text_dropdown_options(spans_entities):
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
     options = [{"label": label, "value": label.upper()} for label in spans_entities["Label"]]
+
+    options = sorted(options, key=lambda x: x["label"])
     return options, options[0]["value"]
     
 
