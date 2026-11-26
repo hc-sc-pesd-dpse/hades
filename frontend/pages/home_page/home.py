@@ -111,7 +111,7 @@ def get_related_documents(casrn: str):
                 "id": document.meta.id,
                 "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})",
                 "journal": document.journal,
-                "year": document.year,
+                "year": int(document.year),
                 "identifiers": get_external_links(ids),
 
             }
@@ -637,7 +637,7 @@ def clear_year_graph_filter(filter_model, figure, n_clicks):
 def click_and_filter_by_year_graph(filter_model, figure, clicked):
     if clicked and figure:
 
-        clicked_year = clicked["points"][0].get("x")
+        clicked_year = int(clicked["points"][0].get("x"))
         clicked_index = clicked["points"][0].get("pointNumber")
 
         existing_year_filter = filter_model.get("year")
@@ -675,9 +675,9 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
 
                 year_filter["conditions"] = [d for d in existing_year_filter["conditions"] if d["filter"] != clicked_year ]
                 if len(year_filter["conditions"]) == 0:
-                    year_filter = {}
-                
-                filter_model["year"] = year_filter
+                    filter_model.pop("year", None)
+                else:
+                    filter_model["year"] = year_filter
                 return filter_model, patched_figure
             else:
                 year_filter["conditions"] = year_to_filter
@@ -690,7 +690,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
 
         year_filter["conditions"].append({
             "filter": clicked_year, 
-            "filterType": "numeric", 
+            "filterType": "number", 
             "type": "equals"
         })
 
@@ -699,3 +699,4 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
         return filter_model, patched_figure
 
     return dash.no_update
+
