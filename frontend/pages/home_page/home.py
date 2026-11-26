@@ -247,7 +247,7 @@ def update_substance_image_options(casrn: str):
     Output('loading-table-data', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
-    Output('loading-span-text', 'data'),
+    Output('loading-span-text', 'data', allow_duplicate=True),
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
@@ -327,18 +327,19 @@ def update_related_article_table(data, year_counts):
 @callback(
     Output('articles-spans-entities', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
+    Output('loading-span-text', 'data', allow_duplicate=True),
     Input('related-articles', 'data'),
     prevent_initial_call=True
 )
 def load_spans_entities(data):
     if not data:
-        return None, False 
+        return None, False, False
 
     data = pd.DataFrame(data)
     doc_ids = data["id"].tolist()
     spans_entities = get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids)
          
-    return spans_entities, True
+    return spans_entities, True, True
 
 
 @callback(
@@ -381,6 +382,9 @@ def get_span_text_dropdown_options(spans_entities):
     prevent_initial_call=True
 )
 def update_span_text_barchart(articles, ner_span):
+    if not articles:
+        return None
+    
     if not ner_span:
         return dash.NoUpdate()
 

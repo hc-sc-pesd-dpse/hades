@@ -23,7 +23,7 @@ ner_barchart = dcc.Graph(figure=px.bar(), id='ner-barchart')
 year_barchart = dcc.Graph(figure=px.bar(), id='year-barchart')
 
 substance_summary = html.Div([
-                        dcc.Store('loading-span-text'),
+                        
                         heading("Results"),
                         html.Div(id="status-alert-div", className="mb-2"),
                         dbc.Row([
@@ -48,8 +48,11 @@ substance_summary = html.Div([
                         dcc.Dropdown(id="span-text-dropdown"),
                         
                         dcc.Loading([
+                                dcc.Store('loading-span-text'),
                                 dcc.Graph(figure=px.bar(), id='span-text-barchart'), 
                             ], 
+                            style={"minHeight": "200px"}, 
+                            type='graph',
                             target_components={'loading-span-text': "data", 'span-text-barchart': "figure"}
                         ), 
                     ], className="mb-3")
