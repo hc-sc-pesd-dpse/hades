@@ -106,16 +106,26 @@ def get_related_documents(casrn: str):
     for document in documents:
         ids = documents_ids.get(document.meta.id, [])
 
-        display_documents.append(
-            {
-                "id": document.meta.id,
-                "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})",
-                "journal": document.journal,
-                "year": int(document.year),
-                "identifiers": get_external_links(ids),
+        try:
+            display_documents.append(
+                {
+                    "id": document.meta.id,
+                    "title": f"[{document.title.title()}]({BASE_URL}document/{document.meta.id})",
+                    "journal": document.journal,
+                    "year": int(document.year) if document.year else 0,
+                    "identifiers": get_external_links(ids),
 
-            }
-        )
+                }
+            )
+        except TypeError as te:
+            print(te)
+            print(document.year)
+            print("Failed at get_related_documents")
+            raise TypeError()
+        except Exception as e:
+            print(e)
+            print("Failed 1")
+            raise Exception
 
         full_detail_documents[document.meta.id] = document.to_dict()
 
@@ -371,7 +381,7 @@ def update_ner_histogram(spans_entities):
 )
 def get_span_text_dropdown_options(spans_entities):
     if not spans_entities:
-        return []
+        return dash.NoUpdate()
 
     spans_entities = pd.DataFrame(spans_entities, columns=['Label', "Count"])
     options = [{"label": label.replace("_", " ").title(), "value": label.upper()} for label in spans_entities["Label"]]
@@ -621,7 +631,7 @@ def clear_year_graph_filter(filter_model, figure, n_clicks):
     filter_model["year"] = {}
     chart_data = figure["data"][0]["x"]
     patched_figure = Patch()
-    patched_figure["data"][0]["marker"]["color"]= ["blue" for _ in range(len(chart_data))]
+    patched_figure["data"][0]["marker"]["color"]= ["#636EFA" for _ in range(len(chart_data))]
 
     return filter_model, patched_figure
     
@@ -652,7 +662,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
         chart_data = figure["data"][0]["x"]
 
         if isinstance(existing_highlighted_index, str):
-            existing_highlighted_index = ["blue" for _ in range(len(chart_data))]
+            existing_highlighted_index = ["#636EFA" for _ in range(len(chart_data))]
 
         if existing_year_filter:
 
@@ -668,7 +678,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
 
             if clicked_year in filtering_years: # Deselect the bar 
 
-                existing_highlighted_index[clicked_index] = "blue"
+                existing_highlighted_index[clicked_index] = "#636EFA"
 
                 patched_figure = Patch()
                 patched_figure["data"][0]["marker"]["color"] = existing_highlighted_index
