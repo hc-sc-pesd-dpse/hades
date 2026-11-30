@@ -97,7 +97,7 @@ def layout(**kwargs):
             dcc.Store(id="label-counts"),
             dcc.Store(id="ner-value-counts"),
             dcc.Store(id="svo-value-counts"),
-            #du.heading(document.title), 
+            du.heading(document.title), 
             metadata_card(document, document_ids),
             stats_display()
         ])
