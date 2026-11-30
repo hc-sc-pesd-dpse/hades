@@ -514,11 +514,11 @@ def update_substance_info(casrn: str):
                     f"Structure ({len(structures)})",
                     open_accordion)
     return (
-        html.Span("Select a substance to start"),
+        html.Span(""),
         "GC Inventories",
-        html.Span("Select a substance to start"),
+        html.Span(""),
         "Names",
-        html.Span("Select a substance to start"),
+        html.Span(""),
         "Structure",
         'names-accordion')
 
