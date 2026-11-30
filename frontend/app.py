@@ -6,7 +6,7 @@ from frontend.components import footer, navbar, info_modals
 
 app = Dash(name=__name__,
            title="HADES: Health Canada Automated Data Extraction System",
-           external_stylesheets=[dbc.themes.FLATLY, dbc.icons.FONT_AWESOME],
+           external_stylesheets=[dbc.themes.FLATLY, dbc.icons.FONT_AWESOME, dbc.icons.BOOTSTRAP],
            #prevent_initial_callbacks=True,
            #suppress_callback_exceptions=True,
            use_pages=True,

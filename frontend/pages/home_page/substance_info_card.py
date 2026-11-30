@@ -33,7 +33,10 @@ substance_info_accordion = dbc.Row([
                           title="Names"),
         dbc.AccordionItem(id="structure-accordion",
                           item_id="structure-accordion",
-                          title="Structure")
+                          title="Structure"),
+        dbc.AccordionItem(id="cmp-status-accordion",
+                          item_id="cmp-status-accordion",
+                          title="CMP Status")
     ], id="substance-info-accordion")
 ])
 

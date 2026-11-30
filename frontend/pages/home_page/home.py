@@ -482,6 +482,21 @@ def get_substance_inventories(casrn: str) -> list[str]:
         raise HTTPError(response=res)
 
 
+def get_substance_CMP_status(casrn: str) -> dict | None:
+    url = f"{config.CMP_INVENTORY_URL}match/casrn?query={casrn}&doctype=cmp-status"
+
+    res = requests.get(url)
+    if res.status_code == 200:
+        data = res.json()
+        results = data["results"]
+
+        if results:
+            return results[0]
+        return None
+    else:
+        raise HTTPError(response=res)
+
+
 @callback(
     Output('inventory-accordion', 'children'),
     Output('inventory-accordion', 'title'),
@@ -489,6 +504,8 @@ def get_substance_inventories(casrn: str) -> list[str]:
     Output('names-accordion', 'title'),
     Output('structure-accordion', 'children'),
     Output('structure-accordion', 'title'),
+    Output('cmp-status-accordion', 'children'),
+    Output('cmp-status-accordion', 'title'),
     Output('substance-info-accordion', 'active_item'),
     Input('casrn-input', 'value')
 )
@@ -509,6 +526,21 @@ def update_substance_info(casrn: str):
             names = get_substance_names(casrn)
             structures = get_substance_structures(casrn)
 
+            # Handle CMP status accordion 
+            cmp_status = get_substance_CMP_status(casrn)
+            if cmp_status:
+                content = [html.A(cmp_status["assessment_document"], target="_blank", href=cmp_status["assessment_document_url"]), 
+                 [html.B("Prioritization Mechanism: "), html.Span(cmp_status.get("prioritization_mechanism"))],
+                 [html.B("Proposed/Final Conclusion: "), html.Span(cmp_status.get("proposed_or_final_conclusion"))],
+                 [html.B("Status of Publication: "), html.Span(cmp_status.get("status_of_publication"))]
+                 ]
+                cmp_children = standard_list(content)
+                cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-success"),])
+                    
+            else:
+                cmp_children = html.Span("No records of CMP status available for this substance")
+                cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-danger")])
+
             open_accordion = "names-accordion"
 
             return (standard_list(inventories),
@@ -517,6 +549,8 @@ def update_substance_info(casrn: str):
                     f"Names ({len(names)})",
                     standard_list(structures),
                     f"Structure ({len(structures)})",
+                    cmp_children,
+                    cmp_title,
                     open_accordion)
     return (
         html.Span(""),
@@ -525,6 +559,8 @@ def update_substance_info(casrn: str):
         "Names",
         html.Span(""),
         "Structure",
+        html.Span(""),
+        "CMP Status",
         'names-accordion')
 
 
