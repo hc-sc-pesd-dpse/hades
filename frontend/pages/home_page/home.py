@@ -445,7 +445,7 @@ def update_table_message(raw_documents_list, filterModel, pagination_info, filte
 
 
 def get_substance_names(casrn: str) -> list[str]:
-    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/names/?sourcetype=internal"
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/names/"
 
     res = requests.get(url)
     if res.status_code == 200:
@@ -456,7 +456,7 @@ def get_substance_names(casrn: str) -> list[str]:
 
 
 def get_substance_structures(casrn: str) -> list[str]:
-    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/structures/?sourcetype=internal"
+    url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/structures/"
 
     res = requests.get(url)
     if res.status_code == 200:
