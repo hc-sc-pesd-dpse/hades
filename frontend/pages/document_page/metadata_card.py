@@ -23,6 +23,18 @@ def identifiers_row(document_ids) -> dbc.Row:
 
     return row_content
 
+def get_reference(document):
+
+    s = '{} {}. {} {} {}.'
+    first_author = document.first_author
+    return s.format(
+        f'{first_author} et al.' if first_author else '',
+        f'{document.journal},' if document.journal else '', 
+        f'{document.year},' if document.year else '', 
+        f'{document.volume},' if document.volume else '', 
+        f'{document.pages}' if document.pages else ''
+    )
+
 
 def layout(document, document_ids) -> html.Div:
 
@@ -35,7 +47,7 @@ def layout(document, document_ids) -> html.Div:
     ]
 
     return html.Div([
-        html.P(document.reference, className="text-muted"), 
+        html.P(get_reference(document), className="text-muted"), 
         dbc.Row(info_row_content), 
         html.Div(children=[
             du.heading("Title and Abstract"),
