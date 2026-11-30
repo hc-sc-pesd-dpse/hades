@@ -472,7 +472,12 @@ def get_substance_inventories(casrn: str) -> list[str]:
     res = requests.get(url)
     if res.status_code == 200:
         data = res.json()
-        return data["results"]
+        results = data["results"]
+
+        if "CMP Status" in results:
+            results.remove("CMP Status")
+
+        return results
     else:
         raise HTTPError(response=res)
 
