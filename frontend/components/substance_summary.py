@@ -59,11 +59,12 @@ substance_summary = html.Div([
 
                         dcc.Loading([
                                 dcc.Store('loading-cytoscape'),
+                                dcc.Store("expanded-spans"),
                                 html.Div(id="span-cytoscape", style={"minHeight": "200px"})
                                 
                             ], style={"minHeight": "200px"},
                             type="cube", 
                             target_components={'loading-cytoscape': 'data', "span-cytoscape": "children",}
                         ),
-                    ], className="mb-3")
+                    ], className="mb-3 gap-2")
 

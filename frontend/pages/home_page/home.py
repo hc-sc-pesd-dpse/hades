@@ -385,15 +385,14 @@ def get_span_pairs(doc_ids, text, limit: int=10):
 
 @callback(
     Output("span-cytoscape", "children"),
+    Output("expanded-spans", "data"),
     Input("related-articles", "data"),
-    Input("span-text-barchart", "clickData")
+    Input("span-text-barchart", "clickData"),
 )
 def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
-    if not articles:
-        return dash.NoUpdate()
 
-    if not clicked_bar:
-        return html.Span("Select a label on the above graph to show relations")
+    if not clicked_bar or not articles:
+        return html.Span("Select a label on the above graph to show relations"), []
 
     articles = pd.DataFrame(articles)
     doc_ids = articles["id"].tolist()
@@ -402,13 +401,15 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
 
     unique_spans, pair_counts = get_span_pairs(doc_ids, selected_span)
 
-    node_edges_data =  [{'data': {'id': "main", "label": selected_span,}}]
+    node_edges_data =  [{'data': {'id': selected_span, "label": selected_span,}}]
     node_edges_data += [{'data': {'id': span, 'label': span}} for span in unique_spans]
-    node_edges_data += [{'data': {'source': "main", 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
+    node_edges_data += [{'data': {'source': selected_span, 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
 
-    return cyto.Cytoscape(id="span-cytoscape-graph", 
+    return html.Div([
+        html.Span("Click on any node to expand the network chart. Reset the graph by clicking on one of the bar in the above chart."),
+        cyto.Cytoscape(id="span-cytoscape-graph", 
                           elements=node_edges_data, 
-                          layout={"name": "circle"}, 
+                          layout={"name": "cose", "nodeRepulsion": 40000, "idealEdgeLength": 200, "avoidOverlap": True, "nodeDimensionsIncludeLabels": True,}, 
                           style={'height': '800px'}, 
                           stylesheet=[
                               {
@@ -424,8 +425,47 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
                                 }
                             },
                         ])
+    ]), ["main"]
 
 
+@callback(
+    Output("span-cytoscape-graph", "elements"),
+    Output("expanded-spans", "data"),
+    State("span-cytoscape-graph", "elements"),
+    State("related-articles", "data"),
+    State("expanded-spans", "data"),
+    Input("span-cytoscape-graph", "tapNodeData"),
+)
+def expand_cytograph_after_clicking_on_a_node(exisitng_elements, articles, expanded_spans, tapped_node_data):
+    if not articles:
+        return dash.NoUpdate()
+
+    if not tapped_node_data:
+        return dash.NoUpdate()
+
+    if tapped_node_data["id"] in expanded_spans:
+        return dash.NoUpdate()
+
+    elements = exisitng_elements
+
+    element_labels = [
+        element["data"]["label"]
+        for element in exisitng_elements
+        if "label" in element["data"]
+    ]
+
+    articles = pd.DataFrame(articles)
+    doc_ids = articles["id"].tolist()
+
+    clicked_node_name = tapped_node_data["id"]
+    unique_spans, pair_counts = get_span_pairs(doc_ids, clicked_node_name)
+
+    node_edges_data = [{'data': {'id': span, 'label': span}} for span in unique_spans if span not in element_labels]
+    node_edges_data += [{'data': {'source': clicked_node_name, 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
+
+    elements += node_edges_data
+    expanded_spans.append(clicked_node_name)
+    return elements, expanded_spans
 
 
 @callback(
