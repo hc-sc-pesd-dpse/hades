@@ -440,7 +440,7 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
         cyto.Cytoscape(id="span-cytoscape-graph", 
                           elements=node_edges_data, 
                           layout={"name": "cose", "nodeRepulsion": 40000, "idealEdgeLength": 200, "avoidOverlap": True, "nodeDimensionsIncludeLabels": True,}, 
-                          style={'height': '800px'}, 
+                          style={"height": "100%", "width": "100%"}, 
                           stylesheet=[
                             {
                                 "selector": "edge", 
@@ -476,7 +476,12 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
                                 }
                             }
                         ])
-    ]), [selected_span]
+    ], style={
+        "height": "500px", 
+        "minHeight": "200px", 
+        "resize": "vertical", 
+        "overflow": "auto"
+    }), [selected_span]
 
 
 @callback(
