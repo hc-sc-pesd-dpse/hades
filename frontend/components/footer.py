@@ -10,6 +10,8 @@ footer = html.Footer([
         , width=6
     ), 
     dbc.Col([
-        html.Img(src="assets/hc_logo_en_fr.svg", height="30px", className="px-3")
+        html.A(
+            html.Img(src="assets/hc_logo_en_fr.svg", height="30px", className="px-3"), 
+            href="https://www.canada.ca/en/health-canada.html")
     ], width=6, className="d-flex justify-content-end")
 ], className="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top mt-auto")
