@@ -383,6 +383,34 @@ def get_span_pairs(doc_ids, text, limit: int=10):
     return span_set, most_common_related_spans
 
 
+def highlight_neighbours_nodes_and_edges(elements, source_id, highlight=True):
+    connected_nodes = []
+    for element in elements:
+        data = element.get("data", {})
+
+        if data.get("id") == source_id:
+            element["classes"] = "main" 
+        elif data.get("source") == source_id:
+            element["classes"] = "connected_edge" if highlight else "edge"
+            connected_nodes.append(data.get("target"))
+        elif data.get("target") == source_id:
+            element["classes"] = "connected_edge" if highlight else "edge"
+            connected_nodes.append(data.get("source"))
+        elif "id" in data:
+            element["classes"] = "node"
+        elif "source" in data and "target" in data:
+            element["classes"] = "edge"
+
+    if highlight:
+        for element in elements:
+            data = element.get("data", {})
+
+            if data.get("id") in connected_nodes:
+                element["classes"] = "neighbour"
+
+    return elements
+
+
 @callback(
     Output("span-cytoscape", "children"),
     Output("expanded-spans", "data"),
@@ -405,6 +433,8 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
     node_edges_data += [{'data': {'id': span, 'label': span}} for span in unique_spans]
     node_edges_data += [{'data': {'source': selected_span, 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
 
+    node_edges_data = highlight_neighbours_nodes_and_edges(node_edges_data, selected_span, highlight=False)
+
     return html.Div([
         html.Span("Click on any node to expand the network chart. Reset the graph by clicking on one of the bar in the above chart."),
         cyto.Cytoscape(id="span-cytoscape-graph", 
@@ -412,7 +442,7 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
                           layout={"name": "cose", "nodeRepulsion": 40000, "idealEdgeLength": 200, "avoidOverlap": True, "nodeDimensionsIncludeLabels": True,}, 
                           style={'height': '800px'}, 
                           stylesheet=[
-                              {
+                            {
                                 "selector": "edge", 
                                 "style": {
                                     "width": "data(width)"
@@ -424,8 +454,29 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
                                     "label": "data(label)"
                                 }
                             },
+                            {
+                                "selector": ".connected_edge",
+                                "style": {
+                                    "line-color": "#6e6de7",
+                                    "width": "data(width)"
+                                }
+                            },
+                            {
+                                "selector": ".neighbour",
+                                "style": {
+                                    "background-color": "#ff851b",
+                                    "label": "data(label)"
+                                }
+                            },
+                            {
+                                "selector": ".main", 
+                                "style": {
+                                    "background-color": "#6e6de7", 
+                                    "label": "data(label)"
+                                }
+                            }
                         ])
-    ]), ["main"]
+    ]), [selected_span]
 
 
 @callback(
@@ -444,7 +495,7 @@ def expand_cytograph_after_clicking_on_a_node(exisitng_elements, articles, expan
         return dash.NoUpdate()
 
     if tapped_node_data["id"] in expanded_spans:
-        return dash.NoUpdate()
+        return highlight_neighbours_nodes_and_edges(exisitng_elements, tapped_node_data["id"]), dash.NoUpdate()
 
     elements = exisitng_elements
 
@@ -464,6 +515,7 @@ def expand_cytograph_after_clicking_on_a_node(exisitng_elements, articles, expan
     node_edges_data += [{'data': {'source': clicked_node_name, 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
 
     elements += node_edges_data
+    elements = highlight_neighbours_nodes_and_edges(elements, clicked_node_name)
     expanded_spans.append(clicked_node_name)
     return elements, expanded_spans
 
