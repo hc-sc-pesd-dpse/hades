@@ -1,19 +1,24 @@
 import json
+import math
 import time
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from itertools import combinations
 from urllib.error import HTTPError
 
 import dash
 import dash_bootstrap_components as dbc
+import dash_cytoscape as cyto
 import pandas as pd
 import plotly.express as px
 import requests
 from dash import Input, Output, Patch, State, callback, dcc, html
+from tqdm import tqdm
 
 from common import config
 from db import queries
 from db.enums import Doctype, NERLabels, SpanTypes
-from db.models import Article, ArticleIdentifier, Substance
+from db.models import Article, ArticleIdentifier, Span, Substance
 from db.queries import (
     get_most_common,
     get_normalized_text_counts,
@@ -263,6 +268,7 @@ def update_substance_image_options(casrn: str):
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-span-text', 'data', allow_duplicate=True),
+    Output('loading-cytoscape', 'data', allow_duplicate=True),
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
@@ -281,7 +287,7 @@ def request_and_store_related_articles(casrn: str):
         except Exception as e:
             return (None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
-            True, True, True, True)
+            True, True, True, True, True)
 
         end = time.time()
         runtime = end - start
@@ -292,10 +298,10 @@ def request_and_store_related_articles(casrn: str):
                 full_detail_articles,
                 year_counts,
                 status_alert(status_text, True),
-                True, True, True, True)
+                True, True, True, True, True)
 
     return (None, None, None, None,
-            True, True, True, True)
+            True, True, True, True, True)
 
 
 @callback(
@@ -355,6 +361,71 @@ def load_spans_entities(data):
     spans_entities = get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, doc_ids)
          
     return spans_entities, True, True
+
+def get_span_pairs(doc_ids, text, limit: int=10):
+    span_query = Span().search().query("terms", article_id=doc_ids).query("match", doctype="span").query("match", normalized_text=text).exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
+    retrieve_spans = list(span_query.scan())
+
+    related_sentence_ids = set()
+    for span in tqdm(retrieve_spans, desc="adding text to span set"):
+        related_sentence_ids.add(span.sentence_id)
+
+    related_spans = Span().search().query("terms", sentence_id=related_sentence_ids).query("match", doctype="span").exclude("terms", label=["SUBJECT", "VERB", "OBJECT"]).exclude("term", normalized_text=text)
+    most_common_related_spans = get_most_common(related_spans, "normalized_text", 50)
+    span_set = set()
+    """
+    for span in list(related_spans.scan()):
+        span_set.add(span.normalized_text)
+    """
+    for span, _ in most_common_related_spans.items():
+        span_set.add(span)
+
+    return span_set, most_common_related_spans
+
+
+@callback(
+    Output("span-cytoscape", "children"),
+    Input("related-articles", "data"),
+    Input("span-text-barchart", "clickData")
+)
+def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
+    if not articles:
+        return dash.NoUpdate()
+
+    if not clicked_bar:
+        return html.Span("Select a label on the above graph to show relations")
+
+    articles = pd.DataFrame(articles)
+    doc_ids = articles["id"].tolist()
+
+    selected_span = str(clicked_bar["points"][0].get("x"))
+
+    unique_spans, pair_counts = get_span_pairs(doc_ids, selected_span)
+
+    node_edges_data =  [{'data': {'id': "main", "label": selected_span,}}]
+    node_edges_data += [{'data': {'id': span, 'label': span}} for span in unique_spans]
+    node_edges_data += [{'data': {'source': "main", 'target': span, "width": max(1, math.log10(count) * 3)}} for span, count in pair_counts.items()]
+
+    return cyto.Cytoscape(id="span-cytoscape-graph", 
+                          elements=node_edges_data, 
+                          layout={"name": "circle"}, 
+                          style={'height': '800px'}, 
+                          stylesheet=[
+                              {
+                                "selector": "edge", 
+                                "style": {
+                                    "width": "data(width)"
+                                }
+                            }, 
+                            {
+                                "selector": "node",
+                                "style": {
+                                    "label": "data(label)"
+                                }
+                            },
+                        ])
+
+
 
 
 @callback(

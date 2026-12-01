@@ -2,6 +2,7 @@ import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
 from dash import dcc, html
+import dash_cytoscape as cyto
 
 from db.enums import NERLabels
 from frontend.components.general.custom_components import heading, rowcol
@@ -55,5 +56,14 @@ substance_summary = html.Div([
                             type='graph',
                             target_components={'loading-span-text': "data", 'span-text-barchart': "figure"}
                         ), 
+
+                        dcc.Loading([
+                                dcc.Store('loading-cytoscape'),
+                                html.Div(id="span-cytoscape", style={"minHeight": "200px"})
+                                
+                            ], style={"minHeight": "200px"},
+                            type="cube", 
+                            target_components={'loading-cytoscape': 'data', "span-cytoscape": "children",}
+                        ),
                     ], className="mb-3")
 
