@@ -43,6 +43,11 @@ SORT_MODEL = [
 
 TABLE_COLUMNS = [
     {
+        "field": "id", 
+        "hide": True, 
+        "filter": True
+    },
+    {
         "field": "title",
         "headerName": "Title",
         "type": "text",
@@ -413,9 +418,10 @@ def highlight_neighbours_nodes_and_edges(elements, source_id, highlight=True):
 
 @callback(
     Output("span-cytoscape", "children"),
-    Output("expanded-spans", "data"),
+    Output("expanded-spans", "data", allow_duplicate=True),
     Input("related-articles", "data"),
     Input("span-text-barchart", "clickData"),
+    prevent_initial_call=True
 )
 def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
 
@@ -486,11 +492,12 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
 
 @callback(
     Output("span-cytoscape-graph", "elements"),
-    Output("expanded-spans", "data"),
+    Output("expanded-spans", "data", allow_duplicate=True),
     State("span-cytoscape-graph", "elements"),
     State("related-articles", "data"),
     State("expanded-spans", "data"),
     Input("span-cytoscape-graph", "tapNodeData"),
+    prevent_initial_call=True
 )
 def expand_cytograph_after_clicking_on_a_node(exisitng_elements, articles, expanded_spans, tapped_node_data):
     if not articles:
@@ -893,7 +900,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
                 patched_figure["data"][0]["marker"]["color"] = existing_highlighted_index
 
                 year_filter["conditions"] = [d for d in existing_year_filter["conditions"] if d["filter"] != clicked_year ]
-                if len(year_filter["conditions"]) == 0:
+                if len(year_filter["conditions"]) == 0: # TODO: add .get("year", []) as conditions now include id
                     filter_model.pop("year", None)
                 else:
                     filter_model["year"] = year_filter
@@ -919,3 +926,121 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
 
     return dash.no_update
 
+
+@callback(
+    Output("span-text-barchart", "figure", allow_duplicate=True),
+    Output("document-table", "filterModel", allow_duplicate=True),
+    Output("filtering-spans", "data"),
+    State("document-table", "filterModel"),
+    State("span-text-barchart", "figure"),
+    Input("clear-span-button", "n_clicks"),
+    prevent_initial_call=True
+)
+def clear_span_graph_filter(filter_model, figure, n_clicks):
+
+    chart_data = figure["data"][0]["x"]
+    patched_figure = Patch()
+    patched_figure["data"][0]["marker"]["color"]= ["#636EFA" for _ in range(len(chart_data))]
+
+    filter_model.pop("id", None)
+
+    return patched_figure, filter_model, []
+    
+
+@callback(
+    Output("document-table", "filterModel", allow_duplicate=True),
+    Output("span-text-barchart", "figure", allow_duplicate=True),
+    Output("filtering-spans", "data"),
+    State("document-table", "filterModel"),
+    State("span-text-barchart", "figure"),
+    State("filtering-spans", "data"), 
+    State("related-articles", "data"),
+    Input("span-text-barchart", "clickData"),
+    prevent_initial_call=True
+)
+def click_and_filter_by_span_graph(filter_model, figure, filtering_spans, articles, clicked): # TODO: add doc_id 
+    if clicked and figure and articles:
+
+        articles = pd.DataFrame(articles)
+        doc_ids = articles["id"].tolist()
+
+        clicked_span = clicked["points"][0].get("x")
+        clicked_index = clicked["points"][0].get("pointNumber")
+
+        existing_id_filter = filter_model.get("id")
+        existing_highlighted_index = figure["data"][0]["marker"]["color"]
+
+        id_filter = {
+            "filterType": "text", 
+            "operator": "OR", 
+            "conditions": []
+        }
+
+        chart_data = figure["data"][0]["x"]
+
+        if isinstance(existing_highlighted_index, str):
+            existing_highlighted_index = ["#636EFA" for _ in range(len(chart_data))]
+
+        if existing_id_filter:
+
+            if "conditions" in existing_id_filter:
+                id_to_filter = existing_id_filter["conditions"]
+            else:
+                id_to_filter = [existing_id_filter]
+
+
+            if clicked_span in filtering_spans: # Deselect the bar 
+                filtering_spans.remove(clicked_span)
+
+                # Get new set of article_ids
+                query = Span().search().query("terms", article_id=doc_ids).query("match", doctype="span").query("terms", normalized_text=filtering_spans).exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
+                filtered_doc_ids = {span.article_id for span in list(query.scan())}
+
+                existing_highlighted_index[clicked_index] = "#636EFA"
+
+                patched_figure = Patch()
+                patched_figure["data"][0]["marker"]["color"] = existing_highlighted_index
+
+                id_filter["conditions"] = [
+                    {
+                        "filter": doc_id, 
+                        "filterType": "number", 
+                        "type": "equals"
+                    }
+                    for doc_id in filtered_doc_ids
+                ]
+                if len(id_filter["conditions"]) == 0:
+                    filter_model.pop("id", None)
+                else:
+                    filter_model["id"] = id_filter
+                return filter_model, patched_figure, filtering_spans
+            else:
+                id_filter["conditions"] = id_to_filter
+
+
+        # Update the colour of the selected bar 
+        existing_highlighted_index[clicked_index] = "green"
+  
+        patched_figure = Patch()
+        patched_figure["data"][0]["marker"]["color"] = existing_highlighted_index
+
+        filtering_spans.append(clicked_span)
+        
+        # Get new set of article_ids
+        query = Span().search().query("terms", article_id=doc_ids).query("match", doctype="span").query("terms", normalized_text=filtering_spans).exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
+        filtered_doc_ids = {span.article_id for span in list(query.scan())}
+
+        id_filter["conditions"] = [
+            {
+                "filter": doc_id, 
+                "filterType": "number", 
+                "type": "equals"
+            }
+            for doc_id in filtered_doc_ids
+        ]
+
+        filter_model["id"] = id_filter
+
+        return filter_model, patched_figure, filtering_spans
+
+    return dash.no_update

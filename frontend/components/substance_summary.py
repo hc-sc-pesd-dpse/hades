@@ -45,11 +45,16 @@ substance_summary = html.Div([
                                             type='circle',
                                             target_components={"loading-year": "data"})
                             ], md=6)
-                        ]), 
-                        dcc.Dropdown(id="span-text-dropdown"),
+                        ]),
+
+                        dbc.Row([
+                            dbc.Col(dcc.Dropdown(id="span-text-dropdown"), width=10,),
+                            dbc.Col(dbc.Button("Clear Filter", id="clear-span-button", color="secondary"), width=2)
+                        ], justify="start"),
                         
                         dcc.Loading([
                                 dcc.Store('loading-span-text'),
+                                dcc.Store('filtering-spans', data=[]),
                                 dcc.Graph(figure=px.bar(), id='span-text-barchart'), 
                             ], 
                             style={"minHeight": "200px"}, 
