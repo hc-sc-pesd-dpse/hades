@@ -688,45 +688,36 @@ def update_substance_info(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
 
-        s = (Substance.search()
-            .query('match', doctype=Doctype.SUBSTANCE)
-            .query('match', casrn=casrn))
+        inventories = get_substance_inventories(casrn)
+        names = get_substance_names(casrn)
+        structures = get_substance_structures(casrn)
 
-        substance = s.execute()[0]
+        # Handle CMP status accordion 
+        cmp_status = get_substance_CMP_status(casrn)
+        if cmp_status:
+            content = [html.A(cmp_status["assessment_document"], target="_blank", href=cmp_status["assessment_document_url"]), 
+                [html.B("Prioritization Mechanism: "), html.Span(cmp_status.get("prioritization_mechanism"))],
+                [html.B("Proposed/Final Conclusion: "), html.Span(cmp_status.get("proposed_or_final_conclusion"))],
+                [html.B("Status of Publication: "), html.Span(cmp_status.get("status_of_publication"))]
+                ]
+            cmp_children = standard_list(content)
+            cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-success"),])
+                
+        else:
+            cmp_children = html.Span("No records of CMP status available for this substance")
+            cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-danger")])
 
-        if substance:
+        open_accordion = "names-accordion"
 
-
-            inventories = get_substance_inventories(casrn)
-            names = get_substance_names(casrn)
-            structures = get_substance_structures(casrn)
-
-            # Handle CMP status accordion 
-            cmp_status = get_substance_CMP_status(casrn)
-            if cmp_status:
-                content = [html.A(cmp_status["assessment_document"], target="_blank", href=cmp_status["assessment_document_url"]), 
-                 [html.B("Prioritization Mechanism: "), html.Span(cmp_status.get("prioritization_mechanism"))],
-                 [html.B("Proposed/Final Conclusion: "), html.Span(cmp_status.get("proposed_or_final_conclusion"))],
-                 [html.B("Status of Publication: "), html.Span(cmp_status.get("status_of_publication"))]
-                 ]
-                cmp_children = standard_list(content)
-                cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-success"),])
-                    
-            else:
-                cmp_children = html.Span("No records of CMP status available for this substance")
-                cmp_title = html.Span(["CMP Status ", html.I(className="bi bi-circle-fill me-2 text-danger")])
-
-            open_accordion = "names-accordion"
-
-            return (standard_list(inventories),
-                    f"GC Inventories ({len(inventories)})",
-                    standard_list(names),
-                    f"Names ({len(names)})",
-                    standard_list(structures),
-                    f"Structure ({len(structures)})",
-                    cmp_children,
-                    cmp_title,
-                    open_accordion)
+        return (standard_list(inventories),
+                f"GC Inventories ({len(inventories)})",
+                standard_list(names),
+                f"Names ({len(names)})",
+                standard_list(structures),
+                f"Structure ({len(structures)})",
+                cmp_children,
+                cmp_title,
+                open_accordion)
     return (
         html.Span(""),
         "GC Inventories",
