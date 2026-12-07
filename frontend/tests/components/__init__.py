@@ -1,0 +1,1 @@
+from frontend.tests.components.accordion import Accordion
