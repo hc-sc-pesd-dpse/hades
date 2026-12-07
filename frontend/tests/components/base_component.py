@@ -1,5 +1,4 @@
 from selenium.webdriver.remote.webelement import WebElement
-from selenium.webdriver.common import webdriver
 
 
 class BaseComponent:

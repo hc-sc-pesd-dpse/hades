@@ -11,16 +11,7 @@ class TestHomePage:
         return HomePage(driver)
 
 
-    def test_home_page_online(self, driver):
-        assert driver.current_url != ""
-
-
-    def test_get_nav_bar(self, home_page):
-        assert home_page.navbar() != None
-
-
-    def test_substance_info_with_valid_casrn(self, driver, home_page):
-        print("Tried")
+    def verify_valid_casrn(self, home_page, driver): 
         expected_inventories = ["National Pollutant Release Inventory (NPRI)",
                                 "Domestic Substances List (DSL)",
                                 "Domestic Substances List Categorization Results",
@@ -54,8 +45,7 @@ class TestHomePage:
         assert cmp_list == expected_cmp_status
 
 
-    def test_substance_info_with_invalid_casrn(self, home_page):
-
+    def verify_invalid_casrn(self, home_page):
         home_page.enter_casrn("50-0-0")
         inventory_list = home_page.inventory_accordion().get_list_items_text()
         name_list =      home_page.names_accordion().get_list_items_text()
@@ -68,7 +58,28 @@ class TestHomePage:
         assert structure_list == []
         assert cmp_list == []
 
-    
+
+    def test_home_page_online(self, driver):
+        assert driver.current_url != ""
+
+
+    def test_get_nav_bar(self, home_page):
+        assert home_page.navbar() != None
+
+
+    def test_substance_info_with_valid_casrn(self, driver, home_page):
+        self.verify_valid_casrn(home_page, driver)
+        
+
+    def test_substance_info_with_invalid_casrn(self, home_page):
+        self.verify_invalid_casrn(home_page)
+        
+
+    def test_substance_info_switch_info_between_2_valid_casrn(self, driver, home_page):
+        self.verify_valid_casrn(home_page, driver)
+        self.verify_invalid_casrn(home_page)
+
+
 
 
 if __name__ == "__main__":

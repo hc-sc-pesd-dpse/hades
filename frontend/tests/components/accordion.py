@@ -1,6 +1,6 @@
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webelement import WebElement
-from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -70,7 +70,6 @@ class Accordion(BaseComponent):
 
         body = self.get_body()
 
-        print(body.get_attribute("innerHTML"))
         self.expand_accordion()
         return body.find_elements(By.TAG_NAME, "li")
 
