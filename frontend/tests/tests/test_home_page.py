@@ -1,4 +1,5 @@
 import pytest
+import time
 
 from frontend.tests.pages.home_page import HomePage
 
@@ -96,6 +97,13 @@ class TestHomePage:
         assert home_page.navbar() != None
 
 
+    def test_all_accordions_exist(self, home_page):
+        assert home_page.inventory_accordion() is not None
+        assert home_page.names_accordion() is not None
+        assert home_page.structure_accordion() is not None
+        assert home_page.cmp_accordion() is not None
+
+
     def test_substance_info_with_valid_casrn(self, driver, home_page):
         self.verify_valid_casrn(home_page, driver)
         
@@ -124,6 +132,31 @@ class TestHomePage:
         self.verify_valid_casrn(home_page, driver)
 
 
+    @pytest.mark.parametrize("casrn", [
+        "     ",
+        "\t",
+        "\n"
+    ])
+    def test_whitespace_casrn(self, home_page, casrn):
+        home_page.enter_casrn(casrn)
+
+        assert home_page.inventory_accordion().get_list_items_text() == []
+        assert home_page.names_accordion().get_list_items_text() == []
+        assert home_page.structure_accordion().get_list_items_text() == []
+        assert home_page.cmp_accordion().get_list_items_text() == []
+
+
+    def test_names_accordion_expand_collapse(self, home_page):
+        accordion = home_page.names_accordion() # Preset names accordion opens when loaded
+        assert accordion.is_expanded()
+
+        accordion.expand_accordion()
+        assert accordion.is_expanded()
+
+        accordion.collapse_accordion()
+        assert not accordion.is_expanded()
+
+
     def test_substance_info_cmp_not_exists_status(self, driver, home_page):
 
         home_page.enter_casrn("9007-49-2")
@@ -142,7 +175,7 @@ class TestHomePage:
         image = home_page.substance_image()
         driver.implicitly_wait(1)
 
-        options = home_page.substance_image_menu()
+        options = home_page.substance_image_menu_items()
 
         assert image.is_displayed
         assert options == expected_options
@@ -154,7 +187,7 @@ class TestHomePage:
         home_page.enter_casrn("50-0-0")
         #driver.implicitly_wait(1)
 
-        options = home_page.substance_image_menu()
+        options = home_page.substance_image_menu_items()
 
         assert options == expected_options
 
@@ -165,7 +198,7 @@ class TestHomePage:
         home_page.enter_casrn("")
         #driver.implicitly_wait(1)
 
-        options = home_page.substance_image_menu()
+        options = home_page.substance_image_menu_items()
 
         assert options == expected_options
 
@@ -176,7 +209,7 @@ class TestHomePage:
         home_page.enter_casrn("123-45-5")
         driver.implicitly_wait(1)
 
-        options = home_page.substance_image_menu()
+        options = home_page.substance_image_menu_items()
 
         assert options == expected_options
 
@@ -187,9 +220,83 @@ class TestHomePage:
         home_page.enter_casrn("85169-15-9")
         driver.implicitly_wait(1)
 
-        options = home_page.substance_image_menu()
+        options = home_page.substance_image_menu_items()
 
         assert options == expected_options
+
+
+    def verify_substance_image(self, driver, home_page, casrn, src="GC"):
+
+        if src == "GC": # Preset GC 
+            src = "DSL" # API's DSL inventory = GC
+
+        image = home_page.substance_image()
+        
+        # Verify the image source
+        image_src = image.get_attribute("src")
+        expected_src = f"http://localhost:8384/inventory/{src}/casrn/{casrn}/image"
+
+        assert image_src == expected_src 
+
+        # Verify the image successfully loaded 
+        loaded = driver.execute_script("return arguments[0].naturalWidth > 0;", image)
+        assert loaded == True   
+
+
+    def test_substance_image_with_valid_casrn_at_start(self, driver, home_page):
+        casrn = "50-00-0"
+
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+          
+        self.verify_substance_image(driver, home_page, casrn, "GC")
+
+
+    def test_substance_image_with_valid_casrn_and_switch_image(self, driver, home_page):
+        casrn = "50-00-0"
+
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+        self.verify_substance_image(driver, home_page, casrn, "GC")
+
+        home_page.select_substance_image_source("CompTox")
+        time.sleep(0.5)
+        self.verify_substance_image(driver, home_page, casrn, "CompTox")
+
+        home_page.select_substance_image_source("PubChem")
+        time.sleep(0.5)
+        self.verify_substance_image(driver, home_page, casrn, "PubChem")
+
+        home_page.select_substance_image_source("GC")
+        time.sleep(0.5)
+        self.verify_substance_image(driver, home_page, casrn, "GC")
+
+
+    def test_substance_image_with_valid_casrn_at_start_2(self, driver, home_page):
+        casrn = "123-45-5"
+
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+        self.verify_substance_image(driver, home_page, casrn, "CompTox")
+
+
+    def test_substance_image_after_switching_substances(self, driver, home_page):
+        casrn = "50-00-0"
+        
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+        self.verify_substance_image(driver, home_page, casrn, "GC")
+
+        casrn = "123-45-5"
+        
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+        self.verify_substance_image(driver, home_page, casrn, "CompTox")
 
 
 

@@ -5,6 +5,7 @@ from selenium.webdriver.support import expected_conditions as EC
 
 import frontend.tests.components as cp
 from frontend.tests.pages.base_page import BasePage
+from frontend.tests.utils import Exceptions as ex
 
 
 class HomePage(BasePage):
@@ -72,11 +73,14 @@ class HomePage(BasePage):
                 ), self.driver)
 
 
-    def substance_image_menu(self) -> list[str]:
-        # open image menu 
-        image_menu = self.page_load_wait.until(
+    def substance_image_menu(self) -> WebElement:
+        return self.page_load_wait.until(
             EC.presence_of_element_located((By.ID, "substance-info-div"))
         )
+
+    def substance_image_menu_items(self) -> list[str]:
+        # open image menu 
+        image_menu = self.substance_image_menu()
 
         menu_button = image_menu.find_element(By.ID, "substance-image-menu")        
         menu_button.click()
@@ -84,6 +88,24 @@ class HomePage(BasePage):
         menu_list = image_menu.find_elements(By.CLASS_NAME, "dash-options-list-option-text")
 
         return [option.text.strip() for option in menu_list if option.text.strip()]
+
+
+    def select_substance_image_source(self, src):
+        image_menu = self.substance_image_menu() 
+        image_menu_items = self.substance_image_menu_items()
+
+        index = image_menu_items.index(src) # raise error if the option does not exist
+        selected_item = image_menu.find_element(By.CSS_SELECTOR, f"[data-option-index='{index}']")
+
+        selected_item.click()
+
+        dropdown_value = image_menu.find_element(By.CLASS_NAME, "dash-dropdown-value-item")
+
+        if dropdown_value.get_attribute("textContent").strip() != src:
+            raise ex.DidNotPerformError(
+                "select substance image menu option", 
+                selected_item, 
+                selected_item.get_attribute("aria-selected"))
 
     
     def substance_image(self) -> WebElement:
