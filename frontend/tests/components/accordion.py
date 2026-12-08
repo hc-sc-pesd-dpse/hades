@@ -74,11 +74,19 @@ class Accordion(BaseComponent):
         return body.find_elements(By.TAG_NAME, "li")
 
 
-    def get_list_items_text(self):
+    def get_list_items_text(self) -> list[str]:
         """Get the texts of the list in the accordion's body. This function only applicable if a html list exists in the accordion's body"""
 
         items = self.get_list_items()
             
         return [li.get_attribute("textContent").strip() for li in items if li.get_attribute("textContent").strip()]
 
-    
+
+    def get_inner_span_text(self) -> str:
+        """Get span in the accordion's body. This function only applicable if a html list exists in the accordion's body """
+
+        body = self.get_body()
+        self.expand_accordion()
+
+        span = body.find_element(By.TAG_NAME, "span")
+        return span.get_attribute("textContent").strip()

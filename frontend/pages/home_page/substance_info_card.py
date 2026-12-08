@@ -16,7 +16,7 @@ substance_image_row = html.Div(
             clearable=False,
             searchable=False
         )
-    ])
+    ], id="substance-info-div")
 
 inventories = ["dummy"]
 d = {
