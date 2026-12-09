@@ -2,6 +2,7 @@ import pytest
 import time
 
 from frontend.tests.pages.home_page import HomePage
+import frontend.tests.utils.ES_queries as db
 
 
 class TestHomePage:
@@ -299,6 +300,60 @@ class TestHomePage:
         self.verify_substance_image(driver, home_page, casrn, "CompTox")
 
 
+    @pytest.mark.parametrize("casrn", [
+        "50-00-0",
+        "123-45-5",
+        "9007-49-2"
+    ])
+    def test_substance_year_barchart_load(self, home_page, casrn):
+
+        home_page.enter_casrn(casrn)
+
+        year_barchart = home_page.year_barchart()
+        years = year_barchart.get_x_axis_data()
+        counts = year_barchart.get_y_axis_data()
+
+        year_counts = db.get_related_documents_year_count(casrn)
+        expected_years = list(year_counts.keys())
+        expected_counts = list(year_counts.values())
+
+
+        assert years == expected_years
+        assert counts == expected_counts
+
+
+    def test_year_barchart_updates_when_substance_changes(self, home_page):
+        home_page.enter_casrn("50-00-0")
+
+        year_barchart = home_page.year_barchart()
+        years_a = year_barchart.get_x_axis_data()
+
+
+        home_page.enter_casrn("123-45-5")
+
+        years_b = year_barchart.get_x_axis_data()
+        assert years_b == list(
+            db.get_related_documents_year_count("123-45-5").keys()
+        )
+
+
+    @pytest.mark.parametrize("casrn", [
+            "50-00-0",
+            "9007-49-2"
+        ])
+    def test_substance_ner_barchart_load(self, home_page, casrn):
+        home_page.enter_casrn(casrn)
+
+        ner_barchart = home_page.ner_barchart()
+        ner_labels = ner_barchart.get_x_axis_data()
+        counts = ner_barchart.get_y_axis_data()
+
+        ner_counts = db.get_related_documents_ner_count(casrn)
+        expected_labels = list(ner_counts.keys())
+        expected_counts = list(ner_counts.values())
+
+        assert ner_labels == expected_labels
+        assert counts == expected_counts
 
 
 if __name__ == "__main__":

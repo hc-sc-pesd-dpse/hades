@@ -71,7 +71,7 @@ class SpanSearch(FacetedSearch):
         s = super().search()
         return s.filter('term', doctype=Doctype.SPAN)
 
-def get_most_common(search, field:str, size:int=100, order=None) -> list:
+def get_most_common(search, field:str, size:int=100, order=None) -> dict:
     '''Get most common values for given search query and field.'''
     a = A('terms',
           field=field,

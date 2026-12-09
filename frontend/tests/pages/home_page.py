@@ -114,3 +114,20 @@ class HomePage(BasePage):
         )
 
         return image
+
+
+    def ner_barchart(self) -> cp.Barchart:
+        barchart = cp.Barchart(self.substance_info_wait.until(
+            EC.visibility_of_element_located((By.ID, "ner-barchart"))
+        ), self.driver)
+
+        return barchart
+
+
+    def year_barchart(self) -> cp.Barchart:
+        barchart = cp.Barchart(self.substance_info_wait.until(
+            EC.visibility_of_element_located((By.ID, "year-barchart"))
+        ), self.driver)
+        return barchart 
+
+    
