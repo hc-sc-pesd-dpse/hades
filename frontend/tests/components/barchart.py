@@ -23,3 +23,14 @@ class Barchart(BaseComponent):
             .querySelector('.js-plotly-plot')
             .data[0]['y']['_inputArray']
             """, self.element.get_attribute("id"))
+
+
+    def get_data(self):
+        """Get inherited data of the barchart in dash"""
+
+        return self.driver.execute_script("""
+            return document.getElementById(arguments[0])
+            .querySelector('.js-plotly-plot')
+            .data
+            """, self.element.get_attribute("id")
+        )

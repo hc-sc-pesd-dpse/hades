@@ -302,12 +302,12 @@ class TestHomePage:
 
     @pytest.mark.parametrize("casrn", [
         "50-00-0",
-        "123-45-5",
         "9007-49-2"
     ])
     def test_substance_year_barchart_load(self, home_page, casrn):
 
         home_page.enter_casrn(casrn)
+        time.sleep(1)
 
         year_barchart = home_page.year_barchart()
         years = year_barchart.get_x_axis_data()
@@ -329,11 +329,13 @@ class TestHomePage:
         years_a = year_barchart.get_x_axis_data()
 
 
-        home_page.enter_casrn("123-45-5")
+        home_page.enter_casrn("9007-49-2")
+        time.sleep(2) # Wait for update
 
+        year_barchart = home_page.year_barchart()
         years_b = year_barchart.get_x_axis_data()
         assert years_b == list(
-            db.get_related_documents_year_count("123-45-5").keys()
+            db.get_related_documents_year_count("9007-49-2").keys()
         )
 
 
@@ -343,6 +345,7 @@ class TestHomePage:
         ])
     def test_substance_ner_barchart_load(self, home_page, casrn):
         home_page.enter_casrn(casrn)
+        time.sleep(1)
 
         ner_barchart = home_page.ner_barchart()
         ner_labels = ner_barchart.get_x_axis_data()
@@ -354,6 +357,25 @@ class TestHomePage:
 
         assert ner_labels == expected_labels
         assert counts == expected_counts
+
+
+    @pytest.mark.parametrize("casrn", [
+        "123-45-5"
+    ])
+    def test_barcharts_no_article_substance(self, home_page, casrn):
+        home_page.enter_casrn(casrn)
+        time.sleep(1)
+
+        year_barchart = home_page.year_barchart()
+        ner_barchart = home_page.ner_barchart()
+        year_data = year_barchart.get_data()
+        ner_data = ner_barchart.get_data()
+
+        assert year_data == []
+        assert ner_data == []
+
+
+  
 
 
 if __name__ == "__main__":
