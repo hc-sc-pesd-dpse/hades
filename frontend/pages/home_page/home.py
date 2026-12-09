@@ -1,7 +1,6 @@
 import json
 import math
 import time
-from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
 from urllib.error import HTTPError
@@ -25,69 +24,35 @@ from db.queries import (
     get_spans_and_entity_counts,
 )
 from frontend.app_settings import BASE_URL
-from frontend.components import data_table, query_form, substance_summary
-from frontend.components.data_table import get_column_mapping
+from frontend.components import query_form, substance_summary
 from frontend.components.general.custom_components import (
     standard_list,
     status_alert,
 )
-from frontend.pages.home_page import substance_info_card
+from frontend.pages.home_page import SORT_MODEL, article_table, substance_info_card
 from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
 from pipeline.implementation import ExcelOutput
 
-SORT_MODEL = [
-    {"colId": "title", "sort": "asc", 'sortIndex': 1},
-    {"colId": "year", "sort": "desc", 'sortIndex': 0}
-]
-
-TABLE_COLUMNS = [
-    {
-        "field": "id", 
-        "hide": True, 
-        "filter": True
-    },
-    {
-        "field": "title",
-        "headerName": "Title",
-        "type": "text",
-        "cellRenderer": "markdown",
-        "flex": 4,
-        "wrapText": True,
-        "autoHeight": True,
-    },
-    {
-        "field": "year",
-        "headerName": "Year",
-        "type": "numeric",
-        'filter': 'agNumberColumnFilter',
-        'filterParams': {
-            'buttons': ["apply", "clear"],
-            'filterOptions': ['equals', 'greaterThanOrEqual', 'lessThanOrEqual', 'inRange', 'blank'],
-            'maxNumConditions': 50
-        
-        },
-        "flex": 1
-    },
-    {
-        "field": "journal",
-        "headerName": "Journal",
-        "type": "text",
-        "flex": 2
-    },
-    {
-        "field": "identifiers",
-        "headerName": "Identifiers",
-        "type": "text",
-        "cellRenderer": "markdown",
-        "flex": 1,
-        'filter': False,
-        'sortable': False
-    },
-]
-
 
 def get_related_documents(casrn: str):
+    """
+    Retrieve articles associated with a CAS RN and prepare them for display.
+
+    Queries Elasticsearch for articles matching the specified CAS RN, loads
+    associated article identifiers, and returns both a table-friendly dataset
+    and a detailed dictionary of article records for export operations.
+
+    Args:
+        casrn (str): CAS Registry Number of the substance.
+
+    Returns:
+        tuple[list[dict], dict]:
+            - List of article records formatted for display in the AG Grid.
+            - Dictionary mapping article IDs to complete article data.
+    """
+
+
     try:
         query = Article().search().query("match", casrn=casrn).query("match", doctype="article")
         documents = list(query.scan())
@@ -142,6 +107,16 @@ def get_related_documents(casrn: str):
     return display_documents, full_detail_documents
 
 def get_related_documents_year_count(casrn: str):
+    """
+    Retrieve article publication counts grouped by year.
+
+    Args:
+        casrn (str): CAS Registry Number of the substance.
+
+    Returns:
+        dict: Mapping of publication year to article count.
+    """
+    
     year_counts = {}
     try:
         query = queries.ArticleSearch().search().query("match", casrn=casrn)
@@ -161,6 +136,20 @@ dash.register_page(
 
 
 def get_external_links(identifiers: list[ArticleIdentifier]):
+    """
+    Convert article identifiers into markdown links.
+
+    Supports DOI and PMID identifiers.
+
+    Args:
+        identifiers (list[ArticleIdentifier]): Identifiers associated with
+            an article.
+
+    Returns:
+        str: Markdown-formatted links separated by newlines.
+    """
+
+
     buttons = []
     for id in identifiers:
         if id.identifier_type == "doi":
@@ -174,33 +163,6 @@ def get_external_links(identifiers: list[ArticleIdentifier]):
     return "\n".join(buttons)
 
 
-def article_table():
-
-    data = pd.DataFrame([])
-
-    table_div = dcc.Loading(
-        children=[
-            dcc.Store(id="loading-table-data"),
-            html.Div(id="document-table-div", style={"minHeight": "200px"}, children=[
-                dcc.Download(id="download-xlsx"),
-                dcc.Download(id="download-filtered-xlsx"),
-                dcc.Download(id="download-json"),
-                dcc.Download(id="download-filtered-json"),
-                dbc.Row([
-                    dbc.Col(html.Span(id="document-table-message-span"), width="auto"),
-                    dbc.Col(html.Div([
-                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("xlsx")], id="export-button", color="primary"),
-                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("Filtered xlsx")], id="export-filtered-button", color="primary"),
-                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("JSON")], id="export-json-button", color="primary"),
-                        dbc.Button([html.I(className="fa-solid fa-download me-1"), html.Span("Filtered JSON")], id="export-filtered-json-button", color="primary"),
-                    ], className="d-flex gap-2"), width="auto"),
-                ], justify="between", className="mb-2"),
-                data_table(data, column_mapping=TABLE_COLUMNS, id="document-table", sort_model=SORT_MODEL)
-            ])
-        ],
-        type="graph",
-        target_components={"loading-table-data": "data", 'document-table': 'rowData'})
-    return html.Div(table_div)
 
 
 
@@ -224,6 +186,18 @@ def layout():
     Input('casrn-input', 'value')
 )
 def update_casrn_cached_list(casrn):
+    """
+    Populate CAS RN autocomplete suggestions.
+
+    Retrieves the first 20 matching CAS RNs whose values begin with the
+    user-entered text.
+
+    Args:
+        casrn (str): User-entered CAS RN fragment.
+
+    Returns:
+        list[html.Option]: Autocomplete options.
+    """
 
     clean_casrn = casrn_preprocessing.clean_casrn(casrn)
     if clean_casrn:
@@ -278,6 +252,20 @@ def update_substance_image_options(casrn: str):
     prevent_initial_call=True
 )
 def request_and_store_related_articles(casrn: str):
+    """
+    Load and cache article data for a substance.
+
+    Retrieves article records, publication year statistics, and status
+    information for the provided CAS RN and stores them in client-side
+    Dash stores for subsequent callbacks.
+
+    Args:
+        casrn (str): CAS Registry Number entered by the user.
+
+    Returns:
+        tuple: Cached article data, status alert, and loading state updates.
+    """
+     
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
         print(casrn)
@@ -358,6 +346,21 @@ def update_related_article_table(data, year_counts):
     prevent_initial_call=True
 )
 def load_spans_entities(data):
+    """
+    Load named-entity statistics for the current article set.
+
+    Extracts entity label frequencies across all retrieved articles.
+
+    Args:
+        data (list[dict]): Display article data.
+
+    Returns:
+        tuple:
+            - Entity count data.
+            - Loading state for NER visualizations.
+            - Loading state for span visualizations.
+    """
+
     if not data:
         return None, False, False
 
@@ -368,6 +371,25 @@ def load_spans_entities(data):
     return spans_entities, True, True
 
 def get_span_pairs(doc_ids, text, limit: int=10):
+    """
+    Find entities that co-occur with a specified entity.
+
+    Retrieves sentences containing the target normalized entity text,
+    identifies additional entities occurring in those same sentences,
+    and returns their frequency counts.
+
+    Args:
+        doc_ids (list[str]): Article identifiers to search.
+        text (str): Normalized span text serving as the seed entity.
+        limit (int, optional): Maximum number of related entities to
+            retrieve. Defaults to 10.
+
+    Returns:
+        tuple[set[str], dict]:
+            - Unique related entity texts.
+            - Mapping of entity text to occurrence count.
+    """
+
     span_query = Span().search().query("terms", article_id=doc_ids).query("match", doctype="span").query("match", normalized_text=text).exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
     retrieve_spans = list(span_query.scan())
 
@@ -378,10 +400,6 @@ def get_span_pairs(doc_ids, text, limit: int=10):
     related_spans = Span().search().query("terms", sentence_id=related_sentence_ids).query("match", doctype="span").exclude("terms", label=["SUBJECT", "VERB", "OBJECT"]).exclude("term", normalized_text=text)
     most_common_related_spans = get_most_common(related_spans, "normalized_text", 50)
     span_set = set()
-    """
-    for span in list(related_spans.scan()):
-        span_set.add(span.normalized_text)
-    """
     for span, _ in most_common_related_spans.items():
         span_set.add(span)
 
@@ -389,6 +407,22 @@ def get_span_pairs(doc_ids, text, limit: int=10):
 
 
 def highlight_neighbours_nodes_and_edges(elements, source_id, highlight=True):
+    """
+    Apply Cytoscape styling classes to a node and its neighbours.
+
+    Marks the selected node, connected nodes, and connecting edges to
+    visually emphasize relationships within the graph.
+
+    Args:
+        elements (list[dict]): Cytoscape element definitions.
+        source_id (str): Identifier of the selected node.
+        highlight (bool, optional): Whether neighbour nodes should be
+            highlighted. Defaults to True.
+
+    Returns:
+        list[dict]: Updated Cytoscape elements.
+    """
+
     connected_nodes = []
     for element in elements:
         data = element.get("data", {})
@@ -424,6 +458,21 @@ def highlight_neighbours_nodes_and_edges(elements, source_id, highlight=True):
     prevent_initial_call=True
 )
 def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
+    """
+    Create a co-occurrence network from a selected entity.
+
+    Generates a Cytoscape graph showing entities that occur in the
+    same sentences as the entity selected in the span frequency chart.
+
+    Args:
+        articles (list[dict]): Current article dataset.
+        clicked_bar (dict): Plotly click event data.
+
+    Returns:
+        tuple:
+            - Cytoscape graph component.
+            - List of expanded graph nodes.
+    """
 
     if not clicked_bar or not articles:
         return html.Span("Select a label on the above graph to show relations"), []
@@ -500,6 +549,19 @@ def update_span_cytoscape_by_span_barchart(articles, clicked_bar):
     prevent_initial_call=True
 )
 def expand_cytograph_after_clicking_on_a_node(exisitng_elements, articles, expanded_spans, tapped_node_data):
+    """
+    Expand the Cytoscape graph from a selected node.
+
+    Loads additional entity relationships for the clicked node and
+    appends them to the existing graph. If the node was previously
+    expanded, only highlighting is updated.
+
+    Returns:
+        tuple:
+            - Updated Cytoscape elements.
+            - Updated list of expanded nodes.
+    """
+
     if not articles:
         return dash.NoUpdate()
 
@@ -599,6 +661,15 @@ def update_span_text_barchart(articles, ner_span):
     prevent_initial_call=True
 )
 def update_table_message(raw_documents_list, filterModel, pagination_info, filtered_data, pagination):
+    """
+    Generate the article table status message.
+
+    Displays the current pagination range, total article count,
+    and filtering information.
+
+    Returns:
+        str: User-facing table summary message.
+    """
 
     count = len(raw_documents_list)
 
@@ -620,6 +691,8 @@ def update_table_message(raw_documents_list, filterModel, pagination_info, filte
 
 
 def get_substance_names(casrn: str) -> list[str]:
+    """Retrieve substance names from the CMP Inventory API"""
+
     url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/names/"
 
     res = requests.get(url)
@@ -631,6 +704,7 @@ def get_substance_names(casrn: str) -> list[str]:
 
 
 def get_substance_structures(casrn: str) -> list[str]:
+    """Retrieve known molecular structures for a substance"""
     url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/structures/"
 
     res = requests.get(url)
@@ -642,6 +716,7 @@ def get_substance_structures(casrn: str) -> list[str]:
 
 
 def get_substance_inventories(casrn: str) -> list[str]:
+    """Retrieve a list of internal inventories that contain the substance"""
     url = f"{config.CMP_INVENTORY_URL}substance/{casrn}/inventories/?sourcetype=internal"
 
     res = requests.get(url)
@@ -658,6 +733,7 @@ def get_substance_inventories(casrn: str) -> list[str]:
 
 
 def get_substance_CMP_status(casrn: str) -> dict | None:
+    """Retrieve the CMP status of the substance"""
     url = f"{config.CMP_INVENTORY_URL}match/casrn?query={casrn}&doctype=cmp-status"
 
     res = requests.get(url)
@@ -752,6 +828,7 @@ def update_substance_image(casrn: str, option: str):
     prevent_initial_call=True
 )
 def download_xlsx(articles, casrn, n_clicks):
+    """Export all retrieved articles to an Excel workbook."""
 
     if articles:
 
@@ -772,6 +849,7 @@ def download_xlsx(articles, casrn, n_clicks):
     prevent_initial_call=True
 )
 def download_json(articles, casrn, n_clicks):
+    """Export all retrieved articles to a JSON file."""
 
     if articles:
 
@@ -791,6 +869,7 @@ def download_json(articles, casrn, n_clicks):
     prevent_initial_call=True
 )
 def download_filtered_json(filtered_articles, full_detail_articles, casrn, n_clicks):
+    """Export all retrieved articles to a JSON file.""" 
 
     if filtered_articles:
         article_ids = pd.DataFrame(filtered_articles)["id"]
@@ -812,6 +891,7 @@ def download_filtered_json(filtered_articles, full_detail_articles, casrn, n_cli
     prevent_initial_call=True
 )
 def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_clicks):
+    """Export currently filtered articles to an Excel workbook."""
 
     if filtered_articles:
         article_ids = pd.DataFrame(filtered_articles)["id"]
@@ -834,6 +914,7 @@ def download_filtered_xlsx(filtered_articles, full_detail_articles, casrn, n_cli
     prevent_initial_call=True
 )
 def clear_year_graph_filter(filter_model, figure, n_clicks):
+    """Clear year-based filters and reset bar chart highlighting."""
 
     filter_model["year"] = {}
     chart_data = figure["data"][0]["x"]
@@ -852,6 +933,8 @@ def clear_year_graph_filter(filter_model, figure, n_clicks):
     prevent_initial_call=True
 )
 def click_and_filter_by_year_graph(filter_model, figure, clicked):
+    """Add or remove year filters based on user interaction with the article year histogram."""
+
     if clicked and figure:
 
         clicked_year = int(clicked["points"][0].get("x"))
@@ -928,6 +1011,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
     prevent_initial_call=True
 )
 def clear_span_graph_filter(filter_model, figure, n_clicks):
+    """Clear entity-based article filters and reset chart highlighting."""
 
     chart_data = figure["data"][0]["x"]
     patched_figure = Patch()
@@ -950,6 +1034,8 @@ def clear_span_graph_filter(filter_model, figure, n_clicks):
     prevent_initial_call=True
 )
 def click_and_filter_by_span_graph(filter_model, figure, filtering_spans, articles, clicked): # TODO: add doc_id 
+    """Filter articles by selected entity values from the span frequency chart and synchronize chart highlighting with table filters."""
+    
     if clicked and figure and articles:
 
         articles = pd.DataFrame(articles)
