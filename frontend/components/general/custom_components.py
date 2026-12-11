@@ -89,7 +89,7 @@ def description_list(d:dict):
             items.extend([html.Dt(k), html.Dd(v)])
     return html.Dl(items)
 
-def table(data:dict | list[dict], striped:bool=False):
+def table(data:dict | list[dict], bordered:bool=False, striped:bool=False):
     '''TO DO: add better handling of values, not just converting them to str.'''
     if data:
         if isinstance(data, list):
@@ -100,7 +100,7 @@ def table(data:dict | list[dict], striped:bool=False):
         elif isinstance(data, dict):
             rows = [html.Tr([html.Th(k), html.Td(str(v))]) for k, v in data.items()]
             table_body = html.Tbody(rows)
-            return dbc.Table([table_body], className='table-sm')
+            return dbc.Table([table_body], className='table-sm', bordered=bordered, striped=striped)
 
 def inline_list(data:list[str]):
     items = [html.Li(x, className='list-inline-item') for x in data]
@@ -220,11 +220,11 @@ def status_alert(text, is_success: bool=True):
     return dbc.Alert(html.Div([
                 html.Div(
                     html.I(className=f"fa-solid fa-fw {icon}")
-                , className='p-2'), 
+                , className='p-2'),
                 html.Div(text)
             ], className="d-flex flex-row align-items-center"
-        ), 
-        dismissable=False, 
-        className="mb-4", 
+        ),
+        dismissable=False,
+        className="mb-4",
         color=color
     )

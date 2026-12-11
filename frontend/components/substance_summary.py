@@ -50,7 +50,7 @@ substance_summary = html.Div([
                         dbc.Row([
                             dbc.Col(dcc.Dropdown(id="span-text-dropdown"), width=10,),
                             dbc.Col(dbc.Button("Clear Filter", id="clear-span-button", color="secondary"), width=2)
-                        ], justify="start"),
+                        ], justify="start", id="span-text-dropdown-div"),
                         
                         dcc.Loading([
                                 dcc.Store('loading-span-text'),
