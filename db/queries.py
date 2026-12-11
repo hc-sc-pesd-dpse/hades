@@ -92,6 +92,22 @@ def get_cardinality(cls, field:str) -> int:
     r = s.execute()
     return r.aggs.count.value
 
+
+def get_unique_items(cls, field: str) -> list[str]:
+    '''Get the unique values of a column from the results of a query'''
+    a = A(
+          "terms",
+          field=field,
+          order={"_key": "asc"}, 
+          size=50
+          )
+    s = cls.query('exists', field=field)
+    s.aggs.bucket("unique_labels", a)
+
+    r = s.execute()
+    return [x.key for x in r.aggs.unique_labels.buckets]
+
+
 def get_entity_counts_slow(labels:NERLabels|SVOLabels, article_id:list[str], field:str='normalized_text', size:int=10) -> tuple[dict, float]:
     '''
     Get entity counts for given labels, field, and article ids.
