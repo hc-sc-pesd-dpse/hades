@@ -8,3 +8,4 @@ class BasePage:
         self.driver = driver 
         self.page_load_wait = WebDriverWait(self.driver, 10)
         self.substance_info_wait = WebDriverWait(self.driver, 90)
+        self.ner_label_info_wait = WebDriverWait(self.driver, 120)

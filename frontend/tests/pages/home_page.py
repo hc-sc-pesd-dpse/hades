@@ -73,35 +73,21 @@ class HomePage(BasePage):
                 ), self.driver)
 
 
-    def substance_image_menu(self) -> WebElement:
-        return self.page_load_wait.until(
+    def substance_image_menu(self) -> cp.Dropdown:
+        info_div = self.page_load_wait.until(
             EC.presence_of_element_located((By.ID, "substance-info-div"))
         )
+        
+        return cp.Dropdown(info_div.find_element(By.CLASS_NAME, "dash-dropdown-wrapper"), self.driver)
 
-    def substance_image_menu_items(self) -> list[str]:
-        # open image menu 
-        image_menu = self.substance_image_menu()
-
-        menu_button = image_menu.find_element(By.ID, "substance-image-menu")        
-        menu_button.click()
-
-        menu_list = image_menu.find_elements(By.CLASS_NAME, "dash-options-list-option-text")
-
-        return [option.text.strip() for option in menu_list if option.text.strip()]
 
 
     def select_substance_image_source(self, src):
-        image_menu = self.substance_image_menu() 
-        image_menu_items = self.substance_image_menu_items()
+        image_menu = self.substance_image_menu()
 
-        index = image_menu_items.index(src) # raise error if the option does not exist
-        selected_item = image_menu.find_element(By.CSS_SELECTOR, f"[data-option-index='{index}']")
+        selected_item = image_menu.select_option(src)
 
-        selected_item.click()
-
-        dropdown_value = image_menu.find_element(By.CLASS_NAME, "dash-dropdown-value-item")
-
-        if dropdown_value.get_attribute("textContent").strip() != src:
+        if image_menu.get_selected_element_text() != src:
             raise ex.DidNotPerformError(
                 "select substance image menu option", 
                 selected_item, 
@@ -130,4 +116,18 @@ class HomePage(BasePage):
         ), self.driver)
         return barchart 
 
-    
+
+    def label_barchart(self) -> cp.Barchart:
+        barchart = cp.Barchart(self.ner_label_info_wait.until(
+            EC.visibility_of_element_located((By.ID, "span-text-barchart"))
+        ), self.driver)
+
+        return barchart
+
+
+    def span_text_dropdown(self) -> cp.Dropdown:
+        info_div = self.page_load_wait.until(
+            EC.presence_of_element_located((By.ID, "span-text-dropdown-div"))
+        )
+        
+        return cp.Dropdown(info_div.find_element(By.CLASS_NAME, "dash-dropdown-wrapper"), self.driver)

@@ -32,7 +32,7 @@ class TestHomePage:
         
 
         home_page.enter_casrn("50-00-0")
-        driver.implicitly_wait(1)
+        time.sleep(1)
 
         inventory_list = home_page.inventory_accordion().get_list_items_text()
         name_list =      home_page.names_accordion().get_list_items_text()
@@ -77,7 +77,7 @@ class TestHomePage:
 
     def verify_empty_casrn(self, home_page, driver):
         home_page.enter_casrn(" ")
-        driver.implicitly_wait(1)
+        time.sleep(1)
         inventory_list = home_page.inventory_accordion().get_list_items_text()
         name_list =      home_page.names_accordion().get_list_items_text()
         structure_list = home_page.structure_accordion().get_list_items_text()
@@ -174,9 +174,10 @@ class TestHomePage:
 
         home_page.enter_casrn("50-00-0")
         image = home_page.substance_image()
-        driver.implicitly_wait(1)
+        time.sleep(1)
 
-        options = home_page.substance_image_menu_items()
+        menu = home_page.substance_image_menu()
+        options = menu.get_menu_items()
 
         assert image.is_displayed
         assert options == expected_options
@@ -186,9 +187,10 @@ class TestHomePage:
         expected_options = [] # Clear options
 
         home_page.enter_casrn("50-0-0")
-        #driver.implicitly_wait(1)
+        time.sleep(1)
 
-        options = home_page.substance_image_menu_items()
+        menu = home_page.substance_image_menu()
+        options = menu.get_menu_items()
 
         assert options == expected_options
 
@@ -197,9 +199,10 @@ class TestHomePage:
         expected_options = [] # Clear options
 
         home_page.enter_casrn("")
-        #driver.implicitly_wait(1)
+        #time.sleep(1)
 
-        options = home_page.substance_image_menu_items()
+        menu = home_page.substance_image_menu()
+        options = menu.get_menu_items()
 
         assert options == expected_options
 
@@ -208,9 +211,10 @@ class TestHomePage:
         expected_options = ["CompTox"]
 
         home_page.enter_casrn("123-45-5")
-        driver.implicitly_wait(1)
+        time.sleep(1)
 
-        options = home_page.substance_image_menu_items()
+        menu = home_page.substance_image_menu()
+        options = menu.get_menu_items()
 
         assert options == expected_options
 
@@ -219,9 +223,10 @@ class TestHomePage:
         expected_options = ["GC", "PubChem"] 
 
         home_page.enter_casrn("85169-15-9")
-        driver.implicitly_wait(1)
+        time.sleep(1)
 
-        options = home_page.substance_image_menu_items()
+        menu = home_page.substance_image_menu()
+        options = menu.get_menu_items()
 
         assert options == expected_options
 
@@ -375,7 +380,21 @@ class TestHomePage:
         assert ner_data == []
 
 
-  
+    @pytest.mark.parametrize("casrn", [
+        "50-00-0",
+        "9007-49-2"
+    ])
+    def test_span_text_dropdown_with_valid_casrn(self, home_page, casrn):
+        home_page.enter_casrn(casrn)
+        time.sleep(4)
+
+        dropdown = home_page.span_text_dropdown()
+        items = dropdown.get_menu_items()
+
+        expected_types = db.get_presentable_unique_span_types_of_related_articles(casrn)
+
+        assert items == expected_types
+
 
 
 if __name__ == "__main__":
