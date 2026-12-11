@@ -5,6 +5,20 @@ import frontend.components.general.custom_components as du
 
 
 def identifiers_row(document_ids) -> dbc.Row:
+    """
+    Generate metadata link components for article identifiers.
+
+    Creates a collection of Bootstrap columns containing links to
+    external resources such as DOI and PubMed records.
+
+    Args:
+        document_ids (list[ArticleIdentifier]): Identifiers associated
+            with the article.
+
+    Returns:
+        list[dbc.Col]: Bootstrap columns containing identifier labels
+        and links.
+    """
 
     row_content = []
     for id in document_ids:
@@ -24,6 +38,19 @@ def identifiers_row(document_ids) -> dbc.Row:
     return row_content
 
 def get_reference(document):
+    """
+    Build a compact reference string for an article.
+
+    Creates a citation-like string using the article's author,
+    journal, publication year, volume, and page information when
+    available.
+
+    Args:
+        document (Article): Article record.
+
+    Returns:
+        str: Formatted reference string.
+    """
 
     s = '{} {}. {} {} {}.'
     first_author = document.first_author

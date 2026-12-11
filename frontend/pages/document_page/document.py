@@ -21,6 +21,16 @@ from frontend.pages.document_page import (
 dash.register_page(__name__, path_template="/document/<article_id>")
 
 def get_no_document_layout(article_id):
+    """
+    Generate a 404-style layout when the requested document cannot be found.
+
+    Args:
+        article_id (str): The article identifier supplied in the URL.
+
+    Returns:
+        html.Div: A Dash component displaying an error message and a link
+            back to the home page.
+    """
     
     return html.Div([
         html.H1("404 Not Found"), 
@@ -28,7 +38,25 @@ def get_no_document_layout(article_id):
         dcc.Link("Back to home", href=BASE_URL)
     ])
 
+
 def merge_intervals(intervals):
+    """
+    Merge overlapping character intervals.
+
+    Intervals are sorted by start position and any overlapping ranges
+    are combined into a single interval.
+
+    Args:
+        intervals (list[tuple[int, int]]): List of (start, end)
+            character index tuples.
+
+    Returns:
+        list[tuple[int, int]]: Sorted list of merged intervals.
+
+    Example:
+        >>> merge_intervals([(0, 5), (3, 8), (10, 12)])
+        [(0, 8), (10, 12)]
+    """
     intervals = sorted(intervals)
 
     merged = [intervals[0]]
@@ -42,6 +70,7 @@ def merge_intervals(intervals):
             merged.append((start, end))
 
     return merged
+
 
 def get_presentable_abstract(sentences):
     
@@ -111,11 +140,15 @@ def layout(**kwargs):
     Input("document-id", "data"), 
 )
 def update_label_counts(article_id):
+    """
+    Populate the entity-label dropdown for the current document.
+
+    Returns the available NER labels and selects the first label by
+    default.
+    """
     if not article_id:
         return dash.NoUpdate()
-    print("article_id1", article_id)
     label_counts = queries.get_spans_and_entity_counts(SpanTypes.NAMED_ENTITY, article_id)
-    print("document_stats", label_counts)
 
     
     df = pd.DataFrame(label_counts, columns=["Label", "Count"])
@@ -131,6 +164,17 @@ def update_label_counts(article_id):
     Input('doc-span-text-dropdown', 'value'), 
 )
 def update_span_stats_barchart(doc_id, span):
+    """
+    Update the entity frequency bar chart for the selected NER label.
+
+    Args:
+        doc_id (str): Document identifier.
+        span (str): Selected NER label.
+
+    Returns:
+        plotly.graph_objects.Figure: Bar chart showing normalized text
+        frequency counts.
+    """
     if not span:
         return dash.no_update
 
@@ -147,7 +191,12 @@ def update_span_stats_barchart(doc_id, span):
     Input("document-id", "data")
 )
 def update_document_abstract(document_id):
-    print("Getting abstract:", document_id)
+    """
+    Generate the document abstract display with entity annotations.
+
+    Retrieves document sentences and associated spans, groups spans by
+    sentence, and renders the highlighted abstract section.
+    """
     sentences = list(queries.SentenceSearch().search()
                      .query("match", article_id=document_id).scan()
                 )   

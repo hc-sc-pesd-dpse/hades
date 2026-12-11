@@ -102,6 +102,21 @@ def layout():
     State("upload-file", "last_modified")
 )
 def update_uploaded_details(file_content, file_name, modified_date):
+    """
+    Display metadata for an uploaded file.
+
+    Validates the uploaded file type and shows basic information
+    about supported PDF uploads.
+
+    Args:
+        file_content (str | None): Uploaded file contents.
+        file_name (str | None): Uploaded file name.
+        modified_date (int | None): File modification timestamp.
+
+    Returns:
+        Component | None: Upload details or an error message.
+    """
+
     if file_content:
 
         file_type = Path(file_name).suffix
@@ -128,6 +143,22 @@ def update_uploaded_details(file_content, file_name, modified_date):
     State("upload-file", "contents"),
 )
 def handle_sumbit_query(n_clicks, input_type, text, file_content):
+    """
+    Process user-submitted text or PDF content for NLP analysis.
+
+    Text input is cleaned and analyzed directly, while uploaded PDFs
+    are processed through GROBID to extract content before running
+    the NLP pipeline.
+
+    Args:
+        n_clicks (int): Submit button click count.
+        input_type (str): Selected input mode.
+        text (str | None): User-provided text.
+        file_content (str | None): Base64-encoded uploaded file.
+
+    Returns:
+        Component: NLP results, validation messages, or error output.
+    """
 
 
     if not n_clicks or not text and file_content is None:
@@ -164,6 +195,22 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
 
 def get_labelled_sentences_layout(text, is_str = False):
+    """
+    Generate a presentable NLP analysis view.
+
+    Processes text through the NER pipeline, extracts named entity
+    spans for each sentence, and renders annotated sentences using
+    the presentable NLP component.
+
+    Args:
+        text (str): Input text or extracted document content.
+        is_str (bool, optional): Indicates whether the input is raw
+            text rather than a preprocessed extraction result.
+            Defaults to False.
+
+    Returns:
+        html.Div: NLP analysis summary and annotated sentence list.
+    """
 
 
     start = time.time()

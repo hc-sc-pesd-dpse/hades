@@ -17,6 +17,7 @@ def layout() -> html.Div:
     ])
 
 def label_count_bar_chart(df) -> px.bar:
+    """Create a bar chart showing document counts by label"""
 
     return dcc.Graph(
         figure=px.bar(df, x="key", y="doc_count")

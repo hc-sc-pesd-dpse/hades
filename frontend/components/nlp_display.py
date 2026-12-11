@@ -30,6 +30,25 @@ SPANS_COLOURS = {
 }
 
 def get_presentable_nlp(spans: list[Span], sentence: Sentence):
+    """
+    Render a sentence with highlighted NLP entities.
+
+    Converts the provided entity spans into the format expected by
+    spaCy's displaCy visualizer and renders the sentence with
+    color-coded entity highlighting. If rendering fails, a fallback
+    display containing the original text and error details is shown.
+
+    Args:
+        spans (list[Span]): Entity spans associated with the sentence.
+            Each span must contain character offsets and a label.
+        sentence (Sentence): Sentence being rendered.
+
+    Returns:
+        html.Div: A Dash component containing either:
+            - A displaCy-rendered entity visualization.
+            - A fallback error display if rendering fails.
+            - The original sentence text if no spans are present.
+    """
 
     text = sentence.text
 
