@@ -24,12 +24,17 @@ from db.queries import (
     get_spans_and_entity_counts,
 )
 from frontend.app_settings import BASE_URL
-from frontend.components import query_form, substance_summary
+from frontend.components import substance_summary
 from frontend.components.general.custom_components import (
     standard_list,
     status_alert,
 )
-from frontend.pages.home_page import SORT_MODEL, article_table, substance_info_card
+from frontend.pages.home_page import (
+    SORT_MODEL,
+    article_table,
+    casrn_query_input,
+    substance_info_card,
+)
 from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
 from pipeline.implementation import ExcelOutput
@@ -172,13 +177,40 @@ def layout():
         dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
         dcc.Store('articles-spans-entities'),
-        dbc.Row([
-            dbc.Col(query_form, className="col-4"),
-            dbc.Col(substance_info_card, className="col-8")
-        ], className="g-10"),
+        html.Div([
+            dbc.Row([
+                dbc.Col(casrn_query_input(), className="col-4"),
+                dbc.Col(substance_info_card, className="col-8")
+            ], className="g-10"),
+        ]),
+        
         substance_summary,
         article_table(),
     ])
+
+
+@callback(
+    Output('casrn-validation-status', 'children'), 
+    Input('casrn-input', 'value')
+)
+def update_casrn_validation_status(casrn):
+    cleaned = casrn_preprocessing.clean_casrn(casrn)
+
+    if not cleaned: 
+        return None
+
+    if casrn_preprocessing.validate_casrn(cleaned):
+        return dbc.Alert(
+            [html.I(className='fa-solid fa-fw fa-check'), 'CAS RN is valid'], 
+            color='success',
+            className='mb-0 py-2'
+        )
+    else: 
+        return dbc.Alert(
+            [html.I(className='fa-solid fa-fw fa-exclamation'), 'CAS RN is invalid'], 
+            color='danger',
+            className='mb-0 py-2'
+        )
 
 
 @callback(
