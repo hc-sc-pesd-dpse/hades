@@ -24,7 +24,6 @@ from db.queries import (
     get_spans_and_entity_counts,
 )
 from frontend.app_settings import BASE_URL
-from frontend.components import substance_summary
 from frontend.components.general.custom_components import (
     standard_list,
     status_alert,
@@ -34,6 +33,7 @@ from frontend.pages.home_page import (
     article_table,
     casrn_query_input,
     substance_info_card,
+    substance_summary,
 )
 from frontend.utils import casrn as casrn_preprocessing
 from frontend.utils import image
@@ -184,7 +184,7 @@ def layout():
             ], className="g-10"),
         ]),
         
-        substance_summary,
+        substance_summary(),
         article_table(),
     ])
 
