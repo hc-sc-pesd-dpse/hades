@@ -36,16 +36,14 @@ class Accordion(BaseComponent):
 
 
     def toggle_accordion(self):
+        super().scroll_to_element()
         
         button = self.element.find_element(By.CSS_SELECTOR, "button")
 
         button = WebDriverWait(self.driver, 10).until(
             EC.element_to_be_clickable(button)
         )
-        self.driver.execute_script(
-            "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
-            button,
-        )
+        
         try:
             button.click()
         except ElementClickInterceptedException:
