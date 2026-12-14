@@ -1,0 +1,56 @@
+import dash_bootstrap_components as dbc
+from dash import Input, Output, callback, dcc, html
+
+from frontend.components.general import custom_components as du
+
+from .substance_info_card import substance_info_card
+from .casrn_query import casrn_query
+
+BAR_HEIGHT = "400px"
+
+def casrn_search():
+    return dbc.Row([
+                dbc.Col(casrn_query(), className="col-4"),
+                dbc.Col(substance_info_card, className="col-8")
+            ], className="g-10")
+
+
+def full_text_search():
+    return html.Div([
+        dbc.Row([
+            dbc.Col(
+                dbc.Input(id="search-text-input", type="text", placeholder="Enter the terms here", className="mb-2")
+                , width=10), 
+            dbc.Col(dbc.Button("Search", id="search-button", className="w-100"), width=2)
+        ], className="g-2"),
+        dbc.Row([
+            dbc.Col(du.multiselect_new("CASRN", "casrn-filter", options=[]), width=6), 
+            dbc.Col(du.multiselect_new("Publisher", "publisher-filter", options=[]), width=6)
+        ], className="g-3 mt-2")
+        
+    ], className="m-3")
+
+
+def search_bar() -> html.Div:
+    return html.Div([
+                dcc.Tabs([
+                    dcc.Tab(label="CASRN", value="casrn"),
+                    dcc.Tab(label="Full Text Search", value="text")
+                ], id="search-method-tab", value="casrn"),
+                html.Div(id="search-bar-content-div", className="py-2")
+            ], id="search-bar-div", style={"minHeight": BAR_HEIGHT})
+
+
+@callback(
+    Output("search-bar-content-div", "children"),
+    Input("search-method-tab", "value")
+)
+def update_search_method_tab(tab):
+    if tab == "casrn":
+        return html.Div(casrn_search())
+    elif tab == "text":
+        return full_text_search()
+
+
+
+# TODO: add a alert to ask user to type when there's no text in input
