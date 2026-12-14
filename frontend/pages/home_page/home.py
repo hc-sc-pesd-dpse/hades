@@ -22,6 +22,7 @@ from db.queries import (
     get_most_common,
     get_normalized_text_counts,
     get_spans_and_entity_counts,
+    get_unique_items,
 )
 from frontend.app_settings import BASE_URL
 from frontend.components.general.custom_components import (
@@ -143,6 +144,28 @@ def get_related_documents_year_count(search_str: str, is_casrn=True):
         print(e)
 
     return year_counts
+
+
+def get_related_documents_corresponding_casrn(search_str: str):
+    """
+    Retrieve a list of related casrn that mentioned in the articles related to a full text search request
+
+    Args:
+        search_str (str): full text search string
+
+    Returns:
+        list: a list of unique casrn mentioned in the articles related to the full text search text
+    """
+
+    try:
+        query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"]).query("match", doctype=Doctype.ARTICLE)
+
+        casrns = get_unique_items(query, "casrn")
+        
+    except Exception as e:
+        print(e)
+
+    return casrns
 
 
 
@@ -332,6 +355,19 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
                 year_counts,
                 status_alert(status_text, True),
                 True, True, True, True, True)
+
+
+@callback(
+    Output('casrn-filter', 'options'), 
+    State('search-text-input', 'value'),
+    Input('search-button', 'n_clicks'),
+)
+def update_full_text_search_casrn_filter_options(text, n_clicks):
+
+    if text:
+        return get_related_documents_corresponding_casrn(text)
+    else:
+        return []
 
 
 
