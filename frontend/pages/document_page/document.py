@@ -159,9 +159,10 @@ def update_label_counts(article_id):
 
 
 @callback(
-    Output('doc-span-text-barchart', 'figure'),
+    Output('doc-span-text-barchart', 'figure', allow_duplicate=True),
     State("document-id", "data"),
     Input('doc-span-text-dropdown', 'value'), 
+    prevent_initial_call=True
 )
 def update_span_stats_barchart(doc_id, span):
     """

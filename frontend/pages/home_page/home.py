@@ -17,7 +17,7 @@ from tqdm import tqdm
 from common import config
 from db import queries
 from db.enums import Doctype, NERLabels, SpanTypes
-from db.models import Article, ArticleIdentifier, Span, Substance
+from db.models import Article, ArticleIdentifier, Sentence, Span, Substance
 from db.queries import (
     get_most_common,
     get_normalized_text_counts,
@@ -31,8 +31,7 @@ from frontend.components.general.custom_components import (
 from frontend.pages.home_page import (
     SORT_MODEL,
     article_table,
-    casrn_query_input,
-    substance_info_card,
+    search_bar,
     substance_summary,
 )
 from frontend.utils import casrn as casrn_preprocessing
@@ -40,7 +39,7 @@ from frontend.utils import image
 from pipeline.implementation import ExcelOutput
 
 
-def get_related_documents(casrn: str):
+def get_related_documents(search_str: str, is_casrn=True):
     """
     Retrieve articles associated with a CAS RN and prepare them for display.
 
@@ -49,7 +48,8 @@ def get_related_documents(casrn: str):
     and a detailed dictionary of article records for export operations.
 
     Args:
-        casrn (str): CAS Registry Number of the substance.
+        search_str (str): string to be search (casrn/full text search)
+        is_casrn (bool): indicator of the search_str is a casrn
 
     Returns:
         tuple[list[dict], dict]:
@@ -59,8 +59,13 @@ def get_related_documents(casrn: str):
 
 
     try:
-        query = Article().search().query("match", casrn=casrn).query("match", doctype="article")
+        if is_casrn:
+            query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
+        else:
+            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"]).query("term", doctype=Doctype.ARTICLE)
+            
         documents = list(query.scan())
+
 
     except Exception as e:
         print(e)
@@ -111,12 +116,14 @@ def get_related_documents(casrn: str):
 
     return display_documents, full_detail_documents
 
-def get_related_documents_year_count(casrn: str):
+
+def get_related_documents_year_count(search_str: str, is_casrn=True):
     """
     Retrieve article publication counts grouped by year.
 
     Args:
-        casrn (str): CAS Registry Number of the substance.
+        search_str (str): string to be search (casrn/full text search)
+        is_casrn (bool): indicator of the search_str is a casrn
 
     Returns:
         dict: Mapping of publication year to article count.
@@ -124,8 +131,14 @@ def get_related_documents_year_count(casrn: str):
     
     year_counts = {}
     try:
-        query = queries.ArticleSearch().search().query("match", casrn=casrn)
+        if is_casrn:
+            # query = queries.ArticleSearch().search().query("match", casrn=search_str)
+            query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
+        else:
+            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"]).query("match", doctype=Doctype.ARTICLE)
+        
         year_counts = get_most_common(query, "year", order={"_key": "asc"})
+        
     except Exception as e:
         print(e)
 
@@ -177,73 +190,10 @@ def layout():
         dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
         dcc.Store('articles-spans-entities'),
-        html.Div([
-            dbc.Row([
-                dbc.Col(casrn_query_input(), className="col-4"),
-                dbc.Col(substance_info_card, className="col-8")
-            ], className="g-10"),
-        ]),
-        
+        search_bar(),
         substance_summary(),
         article_table(),
     ])
-
-
-@callback(
-    Output('casrn-validation-status', 'children'), 
-    Input('casrn-input', 'value')
-)
-def update_casrn_validation_status(casrn):
-    cleaned = casrn_preprocessing.clean_casrn(casrn)
-
-    if not cleaned: 
-        return None
-
-    if casrn_preprocessing.validate_casrn(cleaned):
-        return dbc.Alert(
-            [html.I(className='fa-solid fa-fw fa-check'), 'CAS RN is valid'], 
-            color='success',
-            className='mb-0 py-2'
-        )
-    else: 
-        return dbc.Alert(
-            [html.I(className='fa-solid fa-fw fa-exclamation'), 'CAS RN is invalid'], 
-            color='danger',
-            className='mb-0 py-2'
-        )
-
-
-@callback(
-    Output('cached-casrn-list', 'children'),
-    Input('casrn-input', 'value')
-)
-def update_casrn_cached_list(casrn):
-    """
-    Populate CAS RN autocomplete suggestions.
-
-    Retrieves the first 20 matching CAS RNs whose values begin with the
-    user-entered text.
-
-    Args:
-        casrn (str): User-entered CAS RN fragment.
-
-    Returns:
-        list[html.Option]: Autocomplete options.
-    """
-
-    clean_casrn = casrn_preprocessing.clean_casrn(casrn)
-    if clean_casrn:
-        search = (Substance().search()
-                        .query("prefix", casrn=clean_casrn)
-                        .query("match", doctype=Doctype.SUBSTANCE)
-                        [:20]
-                        )
-
-        possible_casrns = [html.Option(value=data.casrn) for data in search]
-
-        return possible_casrns
-    else:
-        return []
 
 
 
@@ -283,7 +233,7 @@ def update_substance_image_options(casrn: str):
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
-def request_and_store_related_articles(casrn: str):
+def request_and_store_related_articles_by_casrn(casrn: str):
     """
     Load and cache article data for a substance.
 
@@ -330,9 +280,65 @@ def request_and_store_related_articles(casrn: str):
 
 
 @callback(
+    Output('related-articles', 'data'),
+    Output('full-detail-articles', 'data'),
+    Output('article-year-counts', 'data'),
+    Output('status-alert-div', 'children'),
+    Output('loading-table-data', 'data'),
+    Output('loading-ner', 'data', allow_duplicate=True),
+    Output('loading-year', 'data', allow_duplicate=True),
+    Output('loading-span-text', 'data', allow_duplicate=True),
+    Output('loading-cytoscape', 'data', allow_duplicate=True),
+    State('search-text-input', 'value'),
+    Input('search-button', 'n_clicks'),
+    prevent_initial_call=True
+)
+def request_and_store_related_articles_by_text_search(text: str, n_clicks):
+    """
+    Load and cache article data for a substance.
+
+    Retrieves article records, publication year statistics, and status
+    information for the text and stores them in client-side
+    Dash stores for subsequent callbacks.
+
+    Args:
+        text (str): text entered by the user.
+
+    Returns:
+        tuple: Cached article data, status alert, and loading state updates.
+    """
+     
+    if text:
+
+        start = time.time()
+        utc_start = datetime.now(timezone.utc)
+        utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
+
+        try:
+            display_articles, full_detail_articles = get_related_documents(text, is_casrn=False)
+            year_counts = get_related_documents_year_count(text, is_casrn=False)
+        except Exception as e:
+            return (None, None, None,
+                    status_alert("Failed to fetch articles: " + str(e), False),
+            True, True, True, True, True)
+
+        end = time.time()
+        runtime = end - start
+        status_text = f"{len(display_articles)} articles found in {runtime:.3f} seconds on {utc_start}"
+
+        print(len(display_articles))
+        return (display_articles,
+                full_detail_articles,
+                year_counts,
+                status_alert(status_text, True),
+                True, True, True, True, True)
+
+
+
+@callback(
     Output('document-table', 'rowData'),
     Output('document-table', 'columnState'),
-    Output("document-table", "filterModel"),
+    Output("document-table", "filterModel", allow_duplicate=True),
     Input('related-articles', 'data'),
     prevent_initial_call=True
 )
@@ -660,7 +666,7 @@ def get_span_text_dropdown_options(spans_entities):
     
 
 @callback(
-    Output("span-text-barchart", "figure"), 
+    Output("span-text-barchart", "figure", allow_duplicate=True), 
     Input('related-articles', 'data'),
     Input("span-text-dropdown", "value"), 
     prevent_initial_call=True
