@@ -9,33 +9,39 @@ from frontend.components.general.custom_components import (
 
 substance_image_row = html.Div(
     [
-        dbc.CardImg( top=True,  className='px-2 pt-2', id='substance-image'), 
+        dbc.CardImg( top=True,  className='px-2 pt-2', id='substance-image'),
         dcc.Dropdown(
-            id="substance-image-menu", 
-            multi=False, 
-            clearable=False, 
+            id="substance-image-menu",
+            multi=False,
+            clearable=False,
             searchable=False
         )
-    ])
+    ], id="substance-info-div")
 
 inventories = ["dummy"]
 d = {
     'GC Inventories': inventories
 }
-name_count = 1
+
 substance_info_accordion = dbc.Row([
     dbc.Accordion([
-        dbc.AccordionItem(id="names-accordion", 
-                          item_id="names-accordion", 
+        dbc.AccordionItem(id="inventory-accordion",
+                        item_id="inventory-accordion",
+                        title="GC Inventories"),
+        dbc.AccordionItem(id="names-accordion",
+                          item_id="names-accordion",
                           title="Names"),
-        dbc.AccordionItem(id="general-info-accordion", 
-                          item_id="general-info-accordion", 
-                          title="General Info")
+        dbc.AccordionItem(id="structure-accordion",
+                          item_id="structure-accordion",
+                          title="Structure"),
+        dbc.AccordionItem(id="cmp-status-accordion",
+                          item_id="cmp-status-accordion",
+                          title="CMP Status")
     ], id="substance-info-accordion")
 ])
 
-substance_info_card = dbc.Row([
-    dbc.Col(heading("Substance Info")),
+substance_info_card = html.Div([
+    heading("Substance Info"),
     dbc.Card(
     [
         dbc.CardBody([
@@ -44,5 +50,5 @@ substance_info_card = dbc.Row([
                 dbc.Col(substance_info_accordion, width=9)
             ])
         ])
-    ], className="mb-3")
-])
+    ])
+], className="m-3")

@@ -1,16 +1,16 @@
 import dash_bootstrap_components as dbc
-from dash import Dash, html, page_container
+from dash import Dash, html, page_container, callback, Input, Output
 
 from frontend.app_settings import BASE_URL
-from frontend.components import navbar, footer
+from frontend.components import footer, navbar, info_modals
 
 app = Dash(name=__name__,
            title="HADES: Health Canada Automated Data Extraction System",
-           external_stylesheets=[dbc.themes.FLATLY, dbc.icons.FONT_AWESOME],
+           external_stylesheets=[dbc.themes.FLATLY, dbc.icons.FONT_AWESOME, dbc.icons.BOOTSTRAP],
            #prevent_initial_callbacks=True,
            #suppress_callback_exceptions=True,
            use_pages=True,
-           url_base_pathname=BASE_URL, 
+           url_base_pathname=BASE_URL,
            assets_folder="../assets",
            meta_tags=[{'name': 'robots', 'content': 'noindex'}] # Disallow indexing by crawlers
            )
@@ -19,14 +19,50 @@ def serve_layout() -> html.Div:
     '''The layout of the application'''
     return html.Div(
         [
-            navbar, 
-            dbc.Container(
-                page_container, 
-                className="my-2"
-            ), 
+            navbar,
+            dbc.Container([
+                info_modals.help_modal,
+                info_modals.about_modal,
+                info_modals.stats_modal,
+                info_modals.feedback_modal,
+                page_container,
+            ], className="py-2 px-3"),
             footer
         ]
     )
+
+
+@callback(
+    Output('help-modal', 'is_open'),
+    Input('help-link', 'n_clicks'),
+)
+def show_help_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('about-modal', 'is_open'),
+    Input('about-link', 'n_clicks')
+)
+def show_about_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('stats-modal', 'is_open'),
+    Input('stats-link', 'n_clicks')
+)
+def show_stats_modal(n_clicks):
+    if n_clicks: return True
+
+
+@callback(
+    Output('feedback-modal', 'is_open'),
+    Input('feedback-link', 'n_clicks')
+)
+def show_feedback_modal(n_clicks):
+    if n_clicks: return True
+
 
 app.layout = serve_layout
 

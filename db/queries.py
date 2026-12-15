@@ -33,7 +33,7 @@ class ArticleIdentifierSearch(FacetedSearch):
 
     facets = {
         'article_id': TermsFacet(field='article_id'),
-        'doctype': TermsFacet(field='doctype'), 
+        'doctype': TermsFacet(field='doctype'),
         'identifier': TermsFacet(field='identifier')
     }
 
@@ -41,7 +41,7 @@ class ArticleIdentifierSearch(FacetedSearch):
         s = super().search()
         return s.filter('term', doctype=Doctype.ARTICLE_IDENTIFIER)
 
-    
+
 class SentenceSearch(FacetedSearch):
 
     index = config.ES_INDEX_NAME
@@ -64,32 +64,18 @@ class SpanSearch(FacetedSearch):
     fields = ['normalized_text', 'article_id', 'sentence_id', 'label', '_type']
 
     facets = {
-        'normalized_text': TermsFacet(field='normalized_text'), 
+        'normalized_text': TermsFacet(field='normalized_text'),
     }
 
     def search(self):
         s = super().search()
         return s.filter('term', doctype=Doctype.SPAN)
 
-
-def get_span_label_counts(article_id:list[str], size:int=25) -> dict:
-    '''Get NER and SVO span label counts.'''
-    a = A('terms', field='label', size=size)
-    s = (
-        Span.search()
-        .query('match', doctype=Doctype.SPAN)
-        .query('terms', article_id=article_id)
-    )
-    s.aggs.bucket('label_terms', a)
-    r = s.execute()
-    print(r.took)
-    return [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
-
-def get_most_common(search, field:str, size:int=100, order=None) -> list:
+def get_most_common(search, field:str, size:int=100, order=None) -> dict:
     '''Get most common values for given search query and field.'''
-    a = A('terms', 
-          field=field, 
-          size=size, 
+    a = A('terms',
+          field=field,
+          size=size,
           order=order if order else {"_count": "desc"}
         )
     s = search.query('exists', field=field)
@@ -97,7 +83,7 @@ def get_most_common(search, field:str, size:int=100, order=None) -> list:
     r = s.execute()
     return {x.key: x.doc_count for x in r.aggs.top_terms.buckets}
 
-    
+
 def get_cardinality(cls, field:str) -> int:
     '''Get count of distinct values for given cls and field.'''
     a = A('cardinality', field=field)
@@ -143,7 +129,7 @@ def get_entity_counts_slow(labels:NERLabels|SVOLabels, article_id:list[str], fie
         d[x.value] = [(y['key'], y['doc_count']) for y in r.aggs['label_terms'].buckets]
     return d, elapsed_ms
 
-def get_spans_and_entity_counts(type_:SpanTypes, article_id:str, field:str='normalized_text', size:int=20) -> Response:
+def get_spans_and_entity_counts(type_:SpanTypes, article_id:str | list[str], field:str='normalized_text', size:int=20) -> list:
     '''
     Get entity counts for given type_, field, and one or more article_id in a list.
     Using a nested aggregation is > 10x faster than get_entity_counts_slow()
@@ -154,7 +140,7 @@ def get_spans_and_entity_counts(type_:SpanTypes, article_id:str, field:str='norm
         Span.search()
         .query('match', doctype=Doctype.SPAN)
         .query('match', type_=type_)
-        .query('term', article_id=article_id)
+        .query('terms' if isinstance(article_id, list) else 'term', article_id=article_id)
     )
     s.aggs.bucket('label', label_agg).bucket(field, sub_field_agg)
     r = s.execute()

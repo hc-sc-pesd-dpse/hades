@@ -1,4 +1,4 @@
-from elasticsearch_dsl import analyzer, char_filter
+from elasticsearch.dsl import analyzer, char_filter
 
 # Custom analyzer with better replacement and no stopword removal.
 # Surrounding brackets and trailing punctuation are removed since we are

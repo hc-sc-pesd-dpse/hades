@@ -8,12 +8,16 @@ def layout() -> html.Div:
     return html.Div([
         du.heading("Stats"),
         html.Div(children=[
-            dcc.Loading(children=html.Div(id="label-stats-div"), type="default")
+            dcc.Dropdown(id="doc-span-text-dropdown"),
+            dcc.Loading(children=
+                dcc.Graph(id="doc-span-text-barchart")
+            , type="default")
         ])
        
     ])
 
 def label_count_bar_chart(df) -> px.bar:
+    """Create a bar chart showing document counts by label"""
 
     return dcc.Graph(
         figure=px.bar(df, x="key", y="doc_count")

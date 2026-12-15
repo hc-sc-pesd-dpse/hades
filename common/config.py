@@ -51,3 +51,6 @@ COMPUTE_PARAMETERS = d['compute']
 COMPUTE_MODE = d['compute']['mode']
 if COMPUTE_MODE == 'parallel':
     N_PROCESSES = d['compute']['n_processes']
+
+# Configure CMP Substance Inventory API 
+CMP_INVENTORY_URL = d["api"]["cmp_inventory"]["base_url"]

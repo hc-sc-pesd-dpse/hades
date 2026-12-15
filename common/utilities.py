@@ -13,6 +13,8 @@ import uuid
 from functools import wraps
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 
 def get_utcnow() -> datetime:
     '''Get current timezone-aware UTC datetime.'''
@@ -49,6 +51,15 @@ def read_jsonl(filepath:Path):
 
 def get_uuid() -> str:
     return str(uuid.uuid4())
+
+def remove_html_tags(s: str) -> str:
+    """
+    Return a cleaned string from a string containing html tags
+    """
+    soup = BeautifulSoup(s, "html.parser")
+    s = soup.get_text()
+
+    return s
 
 def clean_string(s:str, keep_linebreaks:bool=True) -> str:
     '''
