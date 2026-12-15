@@ -13,6 +13,7 @@ from grobid_client.grobid_client import GrobidClient
 from tqdm import tqdm
 
 import frontend.components.general.custom_components as du
+from common import config
 from common.utilities import clean_string, remove_html_tags
 from db.models import Article
 from frontend.components import presentable_nlp
@@ -27,7 +28,7 @@ dash.register_page(__name__, path="/custom")
 
 transformer = MultiTransformer()
 ner_transformer = GenericNERTransformer()
-grobid_client = GrobidClient(grobid_server="http://localhost:8070")
+grobid_client = GrobidClient(grobid_server=config.GROBID_URL)
 
 def input_div() -> html.Div:
     return html.Div([

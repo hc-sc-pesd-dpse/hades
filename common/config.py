@@ -17,6 +17,7 @@ DATA_PATH = Path(d['paths']['data'])
 INPUT_PATH = Path(d['paths']['input'])
 SUBSTANCE_PATH = Path(d['paths']['substances'])
 TMP_PATH = Path(d['paths']['tmp'])
+CUSTOM_NER_MODEL_PATH = Path(d['paths']['custom_ner_model'])
 
 # Configure logging.
 mixins.configure_logging_json(
@@ -52,5 +53,8 @@ COMPUTE_MODE = d['compute']['mode']
 if COMPUTE_MODE == 'parallel':
     N_PROCESSES = d['compute']['n_processes']
 
-# Configure CMP Substance Inventory API 
+# Configure CMP Substance Inventory API
 CMP_INVENTORY_URL = d["api"]["cmp_inventory"]["base_url"]
+
+# Configure Grobid API
+GROBID_URL = d["api"]["grobid"]["base_url"]

@@ -29,7 +29,7 @@ Create python virtual environment and install requirements
 ```bash
 python -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements_es9.txt
 ```
 
 Define configuration in `config.toml` (see `example_config.toml`)

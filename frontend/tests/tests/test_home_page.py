@@ -1,8 +1,10 @@
-import pytest
 import time
 
-from frontend.tests.pages.home_page import HomePage
+import pytest
+
 import frontend.tests.utils.ES_queries as db
+from common import config
+from frontend.tests.pages.home_page import HomePage
 
 
 class TestHomePage:
@@ -240,7 +242,7 @@ class TestHomePage:
         
         # Verify the image source
         image_src = image.get_attribute("src")
-        expected_src = f"http://localhost:8384/inventory/{src}/casrn/{casrn}/image"
+        expected_src = f"{config.CMP_INVENTORY_URL}inventory/{src}/casrn/{casrn}/image"
 
         assert image_src == expected_src 
 

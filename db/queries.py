@@ -98,7 +98,7 @@ def get_unique_items(cls, field: str) -> list[str]:
     a = A(
           "terms",
           field=field,
-          order={"_key": "asc"}, 
+          order={"_key": "asc"},
           size=50
           )
     s = cls.query('exists', field=field)
@@ -164,7 +164,7 @@ def get_normalized_text_counts(article_id: str | list[str], span_type: SpanTypes
 
     return [(y["key"], y["doc_count"]) for y in r.aggs["normalized_text"].buckets]
 
-def get_record_counts():
+def get_record_counts() -> dict:
     '''Get overall record counts by doctype.'''
     s = (Article.search()
         .query('terms', doctype=[Doctype.ARTICLE, Doctype.SENTENCE, Doctype.SPAN])
@@ -173,7 +173,7 @@ def get_record_counts():
     d = get_most_common(search=s, field='doctype')
     return dict(sorted(d.items()))
 
-def get_label_counts():
+def get_label_counts() -> dict:
     '''Get overall label counts for NER spans.'''
     s = Article.search().filter('term', doctype=Doctype.SPAN).filter('term', type_=SpanTypes.NAMED_ENTITY)
     d = get_most_common(search=s, field='label')
