@@ -1,6 +1,5 @@
-from elasticsearch_dsl import A, FacetedSearch, TermsFacet
-from elasticsearch_dsl.response import Response
-from rich import print
+from elasticsearch.dsl import A, FacetedSearch, Q, TermsFacet
+from elasticsearch.dsl.response import Response
 
 from common import config
 from db.enums import Doctype, NERLabels, SpanTypes, SVOLabels
@@ -107,6 +106,22 @@ def get_cardinality(cls, field:str) -> int:
     r = s.execute()
     return r.aggs.count.value
 
+
+def get_unique_items(cls, field: str) -> list[str]:
+    '''Get the unique values of a keyword column from the results of a query'''
+    a = A(
+          "terms",
+          field=field,
+          order={"_key": "asc"}, 
+          size=50
+          )
+    s = cls.query('exists', field=field)
+    s.aggs.bucket("unique_labels", a)
+
+    r = s.execute()
+    return [x.key for x in r.aggs.unique_labels.buckets]
+
+
 def get_entity_counts_slow(labels:NERLabels|SVOLabels, article_id:list[str], field:str='normalized_text', size:int=10) -> tuple[dict, float]:
     '''
     Get entity counts for given labels, field, and article ids.
@@ -142,4 +157,38 @@ def get_spans_and_entity_counts(type_:SpanTypes, article_id:str, field:str='norm
         .query('term', article_id=article_id)
     )
     s.aggs.bucket('label', label_agg).bucket(field, sub_field_agg)
-    return s.execute()
+    r = s.execute()
+    return [(y['key'], y['doc_count']) for y in r.aggs['label'].buckets]
+
+def get_normalized_text_counts(article_id: str | list[str], span_type: SpanTypes, ner_labels: NERLabels | list[NERLabels]) -> list:
+    '''Get normalized_text counts for the given type_, ner_label types.'''
+
+    text_agg = A('terms', field="normalized_text")
+
+    s = (
+        Span.search()
+        .query('match', doctype=Doctype.SPAN)
+        .query('match', type_=span_type)
+        .query('match', label=ner_labels)
+        .query('terms' if isinstance(article_id, list) else 'term', article_id=article_id)
+    )
+
+    s.aggs.bucket('normalized_text', text_agg)
+    r = s.execute()
+
+    return [(y["key"], y["doc_count"]) for y in r.aggs["normalized_text"].buckets]
+
+def get_record_counts():
+    '''Get overall record counts by doctype.'''
+    s = (Article.search()
+        .query('terms', doctype=[Doctype.ARTICLE, Doctype.SENTENCE, Doctype.SPAN])
+        .query(~Q('term', type_=SpanTypes.SVO_TRIPLE))
+    )
+    d = get_most_common(search=s, field='doctype')
+    return dict(sorted(d.items()))
+
+def get_label_counts():
+    '''Get overall label counts for NER spans.'''
+    s = Article.search().filter('term', doctype=Doctype.SPAN).filter('term', type_=SpanTypes.NAMED_ENTITY)
+    d = get_most_common(search=s, field='label')
+    return dict(sorted(d.items()))
