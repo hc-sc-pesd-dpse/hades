@@ -63,7 +63,7 @@ def get_related_documents(search_str: str, is_casrn=True):
         if is_casrn:
             query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
         else:
-            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"]).query("term", doctype=Doctype.ARTICLE)
+            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"], default_operator="AND").query("term", doctype=Doctype.ARTICLE)
             
         documents = list(query.scan())
 
@@ -133,10 +133,9 @@ def get_related_documents_year_count(search_str: str, is_casrn=True):
     year_counts = {}
     try:
         if is_casrn:
-            # query = queries.ArticleSearch().search().query("match", casrn=search_str)
             query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
         else:
-            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"]).query("match", doctype=Doctype.ARTICLE)
+            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
         
         year_counts = get_most_common(query, "year", order={"_key": "asc"})
         
@@ -297,7 +296,7 @@ def request_and_store_related_articles_by_casrn(casrn: str):
 )
 def request_and_store_related_articles_by_text_search(text: str, n_clicks):
     """
-    Load and cache article data for a substance.
+    Load and cache related article data.
 
     Retrieves article records, publication year statistics, and status
     information for the text and stores them in client-side
