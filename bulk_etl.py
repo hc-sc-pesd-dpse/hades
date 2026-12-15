@@ -19,6 +19,7 @@ from common import config
 from common.utilities import flatten, get_utcnow, get_uuid, read_jsonl, timer
 from db.enums import Doctype
 from db.models import Article, ArticleIdentifier, Sentence, Span, Substance
+from nlp import nlp
 from services.lookup import pmid_casrn_mapping
 
 ID_TYPES = ('pmid', 'pmcid', 'doi')
@@ -56,7 +57,7 @@ def load_fixture(func:Callable, **kwargs):
 
 def prep_ner_spans(sentence:Sentence) -> Iterable[Span]:
     '''Use spacy NER model to prepare spans.'''
-    doc = config.NER_MODEL(sentence.text)
+    doc = nlp.NER_MODEL(sentence.text)
     return [
         Span(
             origin = 'SPACY',
