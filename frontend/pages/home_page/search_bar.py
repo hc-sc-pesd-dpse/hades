@@ -1,12 +1,33 @@
 import dash_bootstrap_components as dbc
 from dash import Input, Output, callback, dcc, html
 
+from db.enums import Doctype
+from db.models import Substance
 from frontend.components.general import custom_components as du
 
-from .substance_info_card import substance_info_card
 from .casrn_query import casrn_query
+from .substance_info_card import substance_info_card
 
 BAR_HEIGHT = "400px"
+
+
+def get_all_casrn():
+    """
+    Retrieve a list of substances in the database
+
+    Returns:
+        list: a list of unique casrn 
+    """
+
+    try:
+        query = Substance().search().query("match", doctype=Doctype.SUBSTANCE)
+        casrns = [substance.casrn for substance in query.scan()]
+        
+    except Exception as e:
+        print(e)
+
+    return casrns
+
 
 def casrn_search():
     return dbc.Row([
@@ -52,5 +73,10 @@ def update_search_method_tab(tab):
         return full_text_search()
 
 
+@callback(
+    Output("casrn-filter", "options")
+)
+def update_casrn_filter_options():
+    return get_all_casrn()
 
 # TODO: add a alert to ask user to type when there's no text in input
