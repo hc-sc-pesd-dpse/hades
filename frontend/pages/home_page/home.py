@@ -12,6 +12,7 @@ import pandas as pd
 import plotly.express as px
 import requests
 from dash import Input, Output, Patch, State, callback, dcc, html
+from elasticsearch.dsl import Search
 from tqdm import tqdm
 
 from common import config
@@ -40,7 +41,7 @@ from frontend.utils import image
 from pipeline.implementation import ExcelOutput
 
 
-def get_related_documents(search_str: str, is_casrn=True):
+def get_related_documents(query: Search[Article]):
     """
     Retrieve articles associated with a CAS RN and prepare them for display.
 
@@ -60,14 +61,7 @@ def get_related_documents(search_str: str, is_casrn=True):
 
 
     try:
-        if is_casrn:
-            query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
-        else:
-            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"], default_operator="AND").query("term", doctype=Doctype.ARTICLE)
-            
         documents = list(query.scan())
-
-
     except Exception as e:
         print(e)
         return
@@ -116,33 +110,6 @@ def get_related_documents(search_str: str, is_casrn=True):
         full_detail_documents[document.meta.id] = document.to_dict()
 
     return display_documents, full_detail_documents
-
-
-def get_related_documents_year_count(search_str: str, is_casrn=True):
-    """
-    Retrieve article publication counts grouped by year.
-
-    Args:
-        search_str (str): string to be search (casrn/full text search)
-        is_casrn (bool): indicator of the search_str is a casrn
-
-    Returns:
-        dict: Mapping of publication year to article count.
-    """
-    
-    year_counts = {}
-    try:
-        if is_casrn:
-            query = Article().search().query("match", casrn=search_str).query("match", doctype=Doctype.ARTICLE)
-        else:
-            query = Article().search().query("query_string", query=search_str, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
-        
-        year_counts = get_most_common(query, "year", order={"_key": "asc"})
-        
-    except Exception as e:
-        print(e)
-
-    return year_counts
 
 
 
@@ -257,9 +224,11 @@ def request_and_store_related_articles_by_casrn(casrn: str):
         utc_start = datetime.now(timezone.utc)
         utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
+        query = Article().search().query("match", casrn=casrn).query("match", doctype=Doctype.ARTICLE)
+
         try:
-            display_articles, full_detail_articles = get_related_documents(casrn)
-            year_counts = get_related_documents_year_count(casrn)
+            display_articles, full_detail_articles = get_related_documents(query)
+            year_counts = get_most_common(query, "year", order={"_key": "asc"})
         except Exception as e:
             return (None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
@@ -315,9 +284,10 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
         utc_start = datetime.now(timezone.utc)
         utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
+        query = Article().search().query("query_string", query=text, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
         try:
-            display_articles, full_detail_articles = get_related_documents(text, is_casrn=False)
-            year_counts = get_related_documents_year_count(text, is_casrn=False)
+            display_articles, full_detail_articles = get_related_documents(query)
+            year_counts = get_most_common(query, "year", order={"_key": "asc"})
         except Exception as e:
             return (None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
@@ -1161,3 +1131,4 @@ def click_and_filter_by_span_graph(filter_model, figure, filtering_spans, articl
         return filter_model, patched_figure, filtering_spans
 
     return dash.no_update
+
