@@ -21,3 +21,7 @@ run.sh (server start up commands)
 - UI components, containing the UI layout only
 
 
+# To be implemented/fixed 
+- CASRN filtering's select all checkbox 
+- Related CASRN graph
+- Substance info

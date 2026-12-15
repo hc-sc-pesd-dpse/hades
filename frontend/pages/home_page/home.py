@@ -158,6 +158,7 @@ def layout():
         dcc.Store('related-articles-casrns'),
         dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
+        dcc.Store('article-casrn-counts'),
         dcc.Store('articles-spans-entities'),
         search_bar(),
         substance_summary(),
@@ -254,6 +255,7 @@ def request_and_store_related_articles_by_casrn(casrn: str):
     Output('related-articles', 'data'),
     Output('full-detail-articles', 'data'),
     Output('article-year-counts', 'data'),
+    Output('article-casrn-counts', 'data'),
     Output('related-articles-casrns', 'data'),
     Output('status-alert-div', 'children'),
     Output('loading-table-data', 'data'),
@@ -297,8 +299,9 @@ def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n
             display_articles, full_detail_articles = get_related_documents(query)
             year_counts = get_most_common(query, "year", order={"_key": "asc"})
             related_casrns = get_unique_items(query, "casrn", limit=200)
+            top_casrns = get_most_common(query, "casrn")
         except Exception as e:
-            return (None, None, None, None,
+            return (None, None, None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
             True, True, True, True, True)
 
@@ -310,6 +313,7 @@ def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n
         return (display_articles,
                 full_detail_articles,
                 year_counts,
+                top_casrns,
                 related_casrns,
                 status_alert(status_text, True),
                 True, True, True, True, True)
@@ -778,8 +782,34 @@ def get_substance_CMP_status(casrn: str) -> dict | None:
     Output('cmp-status-accordion', 'children'),
     Output('cmp-status-accordion', 'title'),
     Output('substance-info-accordion', 'active_item'),
-    Input('casrn-input', 'value')
+    Input('casrn-input', 'value'),
 )
+def update_substance_info_by_casrn_input(casrn: str):
+    return update_substance_info(casrn)
+
+
+@callback(
+    Output('inventory-accordion', 'children'),
+    Output('inventory-accordion', 'title'),
+    Output('names-accordion', 'children'),
+    Output('names-accordion', 'title'),
+    Output('structure-accordion', 'children'),
+    Output('structure-accordion', 'title'),
+    Output('cmp-status-accordion', 'children'),
+    Output('cmp-status-accordion', 'title'),
+    Output('substance-info-accordion', 'active_item'),
+    Input("top-casrn-barchart", "clickData"),
+)
+def update_substance_info_by_click_text_search_casrn_bar(clicked_bar: str):
+    if clicked_bar: 
+        casrn = clicked_bar["points"][0].get("x")
+
+        return update_substance_info(casrn)
+
+    else:
+        return update_substance_info("")
+
+
 def update_substance_info(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
@@ -1150,3 +1180,18 @@ def click_and_filter_by_span_graph(filter_model, figure, filtering_spans, articl
 def update_casrn_filter_options(casrns):
     return casrns
 
+
+@callback(
+    Output("top-casrn-barchart", "figure"), 
+    Input("article-casrn-counts", "data")
+)
+def update_top_casrn_barchart(casrn_counts):
+
+    if not casrn_counts:
+        return None
+    
+    df = pd.DataFrame(casrn_counts.items(), columns=["CASRN", "Count"])
+    barchart = px.bar(df, "CASRN", "Count", labels={"Count": "Number of Articles"})
+    barchart.update_xaxes(type="category")
+
+    return barchart
