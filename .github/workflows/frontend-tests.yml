@@ -1,8 +1,8 @@
-name: Frontend Unit Tests with Selenium 
-run-name: ${{ github.actor }} is testing out frontend components 
+name: Dash App Build
+run-name: Dash frontend build 
 on: [push]
 jobs: 
-  Home-Page-Tests:
+  Build-Environment:
     runs-on: ubuntu-latest
 
     steps:
@@ -21,6 +21,11 @@ jobs:
           python -m pip install --upgrade pip 
           pip install -r requirements.txt
 
+  Start-Server:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
       - name: Start server 
         run: |
           echo "starting server ..."
