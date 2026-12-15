@@ -93,13 +93,13 @@ def get_cardinality(cls, field:str) -> int:
     return r.aggs.count.value
 
 
-def get_unique_items(cls, field: str) -> list[str]:
+def get_unique_items(cls, field: str, limit=50) -> list[str]:
     '''Get the unique values of a keyword column from the results of a query'''
     a = A(
           "terms",
           field=field,
           order={"_key": "asc"},
-          size=50
+          size=limit
           )
     s = cls.query('exists', field=field)
     s.aggs.bucket("unique_labels", a)

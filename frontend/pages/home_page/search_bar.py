@@ -1,4 +1,5 @@
 import dash_bootstrap_components as dbc
+import plotly.express as px
 from dash import Input, Output, callback, dcc, html
 
 from db.enums import Doctype
@@ -21,7 +22,7 @@ def get_all_casrn():
 
     try:
         query = Substance().search().query("match", doctype=Doctype.SUBSTANCE)
-        casrns = [substance.casrn for substance in query.scan()]
+        casrns = [substance.casrn for substance in query.scan()].sort()
         
     except Exception as e:
         print(e)
@@ -44,10 +45,16 @@ def full_text_search():
                 , width=10), 
             dbc.Col(dbc.Button("Search", color="primary", id="search-button", className="w-100"), width=2)
         ], className="g-2"),
-        dbc.Row([
-            dbc.Col(du.multiselect_new("CASRN", "casrn-filter", options=[]), width=6), 
-            dbc.Col(du.multiselect_new("Publisher", "publisher-filter", options=[]), width=6)
-        ], className="g-3 mt-2")
+        dcc.Loading([
+            dbc.Row([
+                dbc.Col(html.Div([
+                    du.multiselect_new("CASRN", "casrn-filter", options=[]),
+                    dbc.Col(dcc.Graph(figure=px.bar(), id="top-casrn-barchart")),
+                ]), width=4), 
+                dbc.Col(substance_info_card, width=8) 
+            ], className="g-3 mt-2")
+        ])
+        
         
     ], className="m-3")
 
@@ -71,13 +78,6 @@ def update_search_method_tab(tab):
         return html.Div(casrn_search())
     elif tab == "text":
         return full_text_search()
-
-
-@callback(
-    Output("casrn-filter", "options")
-)
-def update_casrn_filter_options():
-    return get_all_casrn()
 
 
 @callback(

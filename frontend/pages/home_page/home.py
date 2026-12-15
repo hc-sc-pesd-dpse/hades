@@ -155,6 +155,7 @@ def get_external_links(identifiers: list[ArticleIdentifier]):
 def layout():
     return html.Div([
         dcc.Store('related-articles'),
+        dcc.Store('related-articles-casrns'),
         dcc.Store('full-detail-articles'),
         dcc.Store('article-year-counts'),
         dcc.Store('articles-spans-entities'),
@@ -253,6 +254,7 @@ def request_and_store_related_articles_by_casrn(casrn: str):
     Output('related-articles', 'data'),
     Output('full-detail-articles', 'data'),
     Output('article-year-counts', 'data'),
+    Output('related-articles-casrns', 'data'),
     Output('status-alert-div', 'children'),
     Output('loading-table-data', 'data'),
     Output('loading-ner', 'data', allow_duplicate=True),
@@ -260,10 +262,11 @@ def request_and_store_related_articles_by_casrn(casrn: str):
     Output('loading-span-text', 'data', allow_duplicate=True),
     Output('loading-cytoscape', 'data', allow_duplicate=True),
     State('search-text-input', 'value'),
+    Input('casrn-filter', 'value'),
     Input('search-button', 'n_clicks'),
     prevent_initial_call=True
 )
-def request_and_store_related_articles_by_text_search(text: str, n_clicks):
+def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n_clicks):
     """
     Load and cache related article data.
 
@@ -285,11 +288,17 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
         utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
         query = Article().search().query("query_string", query=text, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
+
+        if casrn_filter: # Exists casrn to filter
+            query = query.query("terms", casrn=casrn_filter)
+
+
         try:
             display_articles, full_detail_articles = get_related_documents(query)
             year_counts = get_most_common(query, "year", order={"_key": "asc"})
+            related_casrns = get_unique_items(query, "casrn", limit=200)
         except Exception as e:
-            return (None, None, None,
+            return (None, None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
             True, True, True, True, True)
 
@@ -301,6 +310,7 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
         return (display_articles,
                 full_detail_articles,
                 year_counts,
+                related_casrns,
                 status_alert(status_text, True),
                 True, True, True, True, True)
 
@@ -1131,4 +1141,12 @@ def click_and_filter_by_span_graph(filter_model, figure, filtering_spans, articl
         return filter_model, patched_figure, filtering_spans
 
     return dash.no_update
+
+
+@callback(
+    Output("casrn-filter", "options"), 
+    Input("related-articles-casrns", "data")
+)
+def update_casrn_filter_options(casrns):
+    return casrns
 
