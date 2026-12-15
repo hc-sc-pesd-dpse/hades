@@ -1,0 +1,48 @@
+[paths]
+data = "<path_to_etl_data>"
+input = "<path_to_etl_input>"
+substances = "<path_to_substance_records>"
+tmp = "<path_to_temp_dir>"
+custom_ner_model = "<path_to_custom_ner_model>"
+
+[logging]
+level = "INFO"
+output = "file"
+filepath = "<path_to_log_file>"
+correlation_id = "hades_etl_pipeline"
+mixin = "JsonlLoggingMixin"
+
+[pipeline]
+extractor = "JsonlExtractor"
+transformer = "MultiTransformer"
+loader = "DBLoader"
+
+[pipeline.extractor_parameters]
+
+[pipeline.transformer_parameters]
+threshold = 0.85
+
+[pipeline.loader_parameters]
+
+[nlp]
+sentencizer_model = "standard_nlp"
+ner_model = "custom_nlp"
+
+[services.db]
+host = "<elasticsearch_hostname>"
+port = "<elasticsearch_port>"
+dbname = "<elasticsearch_index_name>"
+username = "<elasticsearch_username>"
+password = "<elasticsearch_password>"
+
+[services.lookup]
+filepath = "<path_to_pmid-casrn_mapping_for_etl>"
+
+[compute]
+mode = "serial"
+
+[api.cmp_inventory]
+base_url = "<substance_inventory_api_url>"
+
+[api.grobid]
+base_url = "<grobid_api_url>"

@@ -14,6 +14,7 @@ from common import config
 from common.utilities import flatten, get_uuid, timer
 from db.models import Article, ArticleIdentifier, Sentence, Span, Substance
 from mixins import mixins
+from nlp import nlp
 from services.lookup import pmid_casrn_mapping
 
 from .framework import Data, Extractor, Loader, Transformer
@@ -206,7 +207,7 @@ class NERTransformer(Transformer, LoggingMixin):
 
     def prep_spans(self, sentence:Sentence) -> list[Span]:
         '''Use spacy NER model to prepare spans.'''
-        doc = config.NER_MODEL(sentence.text)
+        doc = nlp.NER_MODEL(sentence.text)
         return [
             Span(
                 origin = 'SPACY',
@@ -376,7 +377,7 @@ class MultiTransformer(NERTransformer):
 
     def prep_ner_spans(self, sentence:Sentence) -> list[Span]:
         '''Use spacy NER model to prepare spans.'''
-        doc = config.NER_MODEL(sentence.text)
+        doc = nlp.NER_MODEL(sentence.text)
         return [
             Span(
                 origin = 'SPACY',

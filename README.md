@@ -74,7 +74,7 @@ Define configuration in `config.toml` (see `example_config.toml`)
 - main.py
     - Run ETL pipeline
 - manage.py
-    - Manage database, render entity-relationship diagram
+    - Manage elasticsearch index
 - pyproject.toml
 - requirements.txt
     - Python package requirements

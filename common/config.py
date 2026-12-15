@@ -6,7 +6,6 @@ import tomllib
 from pathlib import Path
 
 from mixins import mixins
-from nlp import nlp
 
 # Read config from file.
 with open('config.toml', 'rb') as f:
@@ -17,6 +16,7 @@ DATA_PATH = Path(d['paths']['data'])
 INPUT_PATH = Path(d['paths']['input'])
 SUBSTANCE_PATH = Path(d['paths']['substances'])
 TMP_PATH = Path(d['paths']['tmp'])
+CUSTOM_NER_MODEL_PATH = Path(d['paths']['custom_ner_model'])
 
 # Configure logging.
 mixins.configure_logging_json(
@@ -42,9 +42,8 @@ EXTRACTOR_PARAMETERS = d['pipeline']['extractor_parameters']
 TRANSFORMER_PARAMETERS = d['pipeline']['transformer_parameters']
 LOADER_PARAMETERS = d['pipeline']['loader_parameters']
 
-# Configure NLP models.
-SENTENCIZER_MODEL = nlp.COMPONENTS.get(d['nlp']['sentencizer_model'])
-NER_MODEL = nlp.COMPONENTS.get(d['nlp']['ner_model'])
+SENTENCER_MODEL_NAME = d['nlp']['sentencizer_model']
+NER_MODEL_NAME = d['nlp']['ner_model']
 
 # Configure compute.
 COMPUTE_PARAMETERS = d['compute']
@@ -52,5 +51,8 @@ COMPUTE_MODE = d['compute']['mode']
 if COMPUTE_MODE == 'parallel':
     N_PROCESSES = d['compute']['n_processes']
 
-# Configure CMP Substance Inventory API 
+# Configure CMP Substance Inventory API
 CMP_INVENTORY_URL = d["api"]["cmp_inventory"]["base_url"]
+
+# Configure Grobid API
+GROBID_URL = d["api"]["grobid"]["base_url"]
