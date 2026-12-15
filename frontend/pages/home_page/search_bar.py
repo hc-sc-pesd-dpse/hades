@@ -42,7 +42,7 @@ def full_text_search():
             dbc.Col(
                 dbc.Input(id="search-text-input", type="text", placeholder="Enter the terms here", className="mb-2")
                 , width=10), 
-            dbc.Col(dbc.Button("Search", id="search-button", className="w-100"), width=2)
+            dbc.Col(dbc.Button("Search", color="primary", id="search-button", className="w-100"), width=2)
         ], className="g-2"),
         dbc.Row([
             dbc.Col(du.multiselect_new("CASRN", "casrn-filter", options=[]), width=6), 
@@ -79,4 +79,10 @@ def update_search_method_tab(tab):
 def update_casrn_filter_options():
     return get_all_casrn()
 
-# TODO: add a alert to ask user to type when there's no text in input
+
+@callback(
+    Output("search-button", "disabled"), 
+    Input("search-text-input", "value")
+)
+def disable_button_if_no_text(text):
+    return not text
