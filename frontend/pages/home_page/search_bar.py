@@ -45,7 +45,7 @@ def full_text_search():
                 , width=10), 
             dbc.Col(dbc.Button("Search", color="primary", id="search-button", className="w-100"), width=2)
         ], className="g-2"),
-        du.multiselect_new_clear_button("CASRN", "casrn-filter", options=[]),
+        du.multiselect_new_no_button("CASRN", "casrn-filter", options=[]),
         dcc.Loading([
             dbc.Row([
                 dbc.Col(html.Div([
@@ -86,11 +86,3 @@ def update_search_method_tab(tab):
 )
 def disable_button_if_no_text(text):
     return not text
-
-
-@callback(
-    Output("casrn-filter", "value"),
-    Input("casrn-filter-cb", "n_clicks"),
-)
-def click_select_all_filter(n_clicks):
-    return []

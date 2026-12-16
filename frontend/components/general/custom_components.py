@@ -79,24 +79,17 @@ def multiselect_new(label:str, id:str, options:list, values:list=None, cb_value:
         )
     ])
 
-def multiselect_new_clear_button(label:str, id:str, options:list, values:list=None, cb_value:bool=False, disabled:bool=False):  # noqa: RUF013
-    cb = dbc.Button( # clear button
-        'Clear Filter',
-        id=f'{id}-cb',
-        color="secondary",
-        className='mb-0 ml-2',
-    )
+def multiselect_new_no_button(label:str, id:str, options:list, values:list=None, cb_value:bool=False, disabled:bool=False):  # noqa: RUF013
     return rowcol([
         dbc.Row([
-            dbc.Col(html.Label(label), width=7),
-            dbc.Col(cb, width=5, className='d-flex justify-content-end'),
+            dbc.Col(html.Label(label)),
         ], className="mb-1"),
         dcc.Dropdown(
             id=id,
             options=options,
             value=values,
             multi=True,
-            clearable=False,
+            clearable=True,
             disabled=disabled,
         )
     ])
