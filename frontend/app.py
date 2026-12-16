@@ -1,8 +1,8 @@
 import dash_bootstrap_components as dbc
-from dash import Dash, html, page_container, callback, Input, Output
+from dash import Dash, Input, Output, callback, html, page_container
 
 from frontend.app_settings import BASE_URL
-from frontend.components import footer, navbar, info_modals
+from frontend.components import footer, info_modals, navbar
 
 app = Dash(name=__name__,
            title="HADES: Health Canada Automated Data Extraction System",
