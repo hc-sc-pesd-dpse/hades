@@ -174,6 +174,28 @@ def layout():
     Input('casrn-input', 'value'),
     prevent_initial_call=True
 )
+def update_substance_image_options_by_casrn_input(casrn):
+    return update_substance_image_options(casrn)
+
+
+@callback(
+    Output('substance-image', 'src', allow_duplicate=True),
+    Output('substance-image-menu', 'options', allow_duplicate=True),
+    Output('substance-image-menu', 'value', allow_duplicate=True),
+    Input("top-casrn-barchart", "clickData"),
+    prevent_initial_call=True
+)
+def update_substance_image_options_by_click_text_search_casrn_bar(clicked_bar):
+    if clicked_bar: 
+        casrn = clicked_bar["points"][0].get("x")
+
+        return update_substance_image_options(casrn)
+
+    else:
+        return update_substance_image_options("")
+
+
+
 def update_substance_image_options(casrn: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):
@@ -264,25 +286,35 @@ def request_and_store_related_articles_by_casrn(casrn: str):
     Output('loading-span-text', 'data', allow_duplicate=True),
     Output('loading-cytoscape', 'data', allow_duplicate=True),
     State('search-text-input', 'value'),
-    Input('casrn-filter', 'value'),
     Input('search-button', 'n_clicks'),
     prevent_initial_call=True
 )
-def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n_clicks):
+def request_and_store_related_articles_by_text_search(text: str, n_clicks):
     """
-    Load and cache related article data.
+    Retrieve and cache articles matching a full-text search query.
 
-    Retrieves article records, publication year statistics, and status
-    information for the text and stores them in client-side
-    Dash stores for subsequent callbacks.
+    Searches article titles and abstracts using the provided text, then
+    retrieves matching articles, publication year counts, CASRN counts,
+    and unique CASRNs. Stores the results in client-side Dash stores
+    for use by subsequent callbacks.
 
     Args:
-        text (str): text entered by the user.
+        text (str): Search text entered by the user.
+        n_clicks (int): Number of times the search button has been clicked.
 
     Returns:
-        tuple: Cached article data, status alert, and loading state updates.
+        tuple: A tuple containing:
+            - display_articles: Article data formatted for display.
+            - full_detail_articles: Complete article records.
+            - year_counts: Article counts grouped by publication year.
+            - top_casrns: Most common CASRNs and their counts.
+            - related_casrns: Unique CASRNs associated with matching articles.
+            - status_alert: Search status message or error notification.
+            - loading_states: Five flags indicating that dependent
+            components should update.
+
+        Returns None for the retrieved data if an exception occurs.
     """
-     
     if text:
 
         start = time.time()
@@ -290,9 +322,6 @@ def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n
         utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
         query = Article().search().query("query_string", query=text, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
-
-        if casrn_filter: # Exists casrn to filter
-            query = query.query("terms", casrn=casrn_filter)
 
 
         try:
@@ -315,6 +344,78 @@ def request_and_store_related_articles_by_text_search(text: str, casrn_filter, n
                 year_counts,
                 top_casrns,
                 related_casrns,
+                status_alert(status_text, True),
+                True, True, True, True, True)
+
+
+@callback(
+    Output('related-articles', 'data'),
+    Output('full-detail-articles', 'data'),
+    Output('article-year-counts', 'data'),
+    Output('status-alert-div', 'children'),
+    Output('loading-table-data', 'data'),
+    Output('loading-ner', 'data', allow_duplicate=True),
+    Output('loading-year', 'data', allow_duplicate=True),
+    Output('loading-span-text', 'data', allow_duplicate=True),
+    Output('loading-cytoscape', 'data', allow_duplicate=True),
+    State('search-text-input', 'value'),
+    Input('casrn-filter', 'value'),
+    prevent_initial_call=True
+)
+def request_and_store_related_articles_by_text_search_casrn_filter(text: str, casrn_filter):
+    """
+    Retrieve and cache text search results filtered by CASRN.
+
+    Searches article titles and abstracts using the provided text,
+    optionally restricting results to the selected CASRNs. Retrieves
+    matching articles and publication year counts, then updates
+    client-side Dash stores for use by subsequent callbacks.
+
+    Args:
+        text (str): Search text entered by the user.
+        casrn_filter (list[str]): CASRNs used to filter matching articles.
+            If empty or None, no CASRN filter is applied.
+
+    Returns:
+        tuple: A tuple containing:
+            - display_articles: Article data formatted for display.
+            - full_detail_articles: Complete article records.
+            - year_counts: Article counts grouped by publication year.
+            - status_alert: Search status message or error notification.
+            - loading_states: Five flags indicating that dependent
+            components should update.
+
+        Returns None for the retrieved data if an exception occurs.
+    """
+     
+    if text:
+
+        start = time.time()
+        utc_start = datetime.now(timezone.utc)
+        utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
+
+        query = Article().search().query("query_string", query=text, fields=["abstract", "title"], default_operator="AND").query("match", doctype=Doctype.ARTICLE)
+
+        if casrn_filter: # Exists casrn to filter
+            query = query.query("terms", casrn=casrn_filter)
+
+
+        try:
+            display_articles, full_detail_articles = get_related_documents(query)
+            year_counts = get_most_common(query, "year", order={"_key": "asc"})
+        except Exception as e:
+            return (None, None, None, 
+                    status_alert("Failed to fetch articles: " + str(e), False),
+            True, True, True, True, True)
+
+        end = time.time()
+        runtime = end - start
+        status_text = f"{len(display_articles)} articles found in {runtime:.3f} seconds on {utc_start}"
+
+        print(len(display_articles))
+        return (display_articles,
+                full_detail_articles,
+                year_counts,
                 status_alert(status_text, True),
                 True, True, True, True, True)
 

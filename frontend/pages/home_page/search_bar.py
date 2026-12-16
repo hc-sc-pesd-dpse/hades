@@ -45,10 +45,10 @@ def full_text_search():
                 , width=10), 
             dbc.Col(dbc.Button("Search", color="primary", id="search-button", className="w-100"), width=2)
         ], className="g-2"),
+        du.multiselect_new("CASRN", "casrn-filter", options=[]),
         dcc.Loading([
             dbc.Row([
                 dbc.Col(html.Div([
-                    du.multiselect_new("CASRN", "casrn-filter", options=[]),
                     dbc.Col(dcc.Graph(figure=px.bar(), id="top-casrn-barchart")),
                 ]), width=4), 
                 dbc.Col(substance_info_card, width=8) 
