@@ -41,7 +41,7 @@ substance_info_accordion = dbc.Row([
 ])
 
 substance_info_card = html.Div([
-    heading("Substance Info"),
+    heading("Substance Info", "substance-info-heading"),
     dbc.Card(
     [
         dbc.CardBody([

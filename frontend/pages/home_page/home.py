@@ -914,6 +914,18 @@ def update_substance_info_by_click_text_search_casrn_bar(clicked_bar):
 
 
 @callback(
+    Output("substance-info-heading", "children"),
+    Input("top-casrn-barchart", "clickData"), 
+    prevent_initial_call=True
+)
+def update_substance_info_heading_after_clicking_top_casrn_bar(clicked):
+    if clicked:
+        clicked_item = clicked["points"][0].get("x")
+
+        return f"{clicked_item} Substance Info"
+
+
+@callback(
     Output("top-casrn-barchart", "figure", allow_duplicate=True),
     State("top-casrn-barchart", "figure"),
     Input("top-casrn-barchart", "clickData"), 

@@ -50,6 +50,7 @@ def full_text_search():
             dbc.Row([
                 dbc.Col(html.Div([
                     dbc.Col(dcc.Graph(figure=px.bar(), id="top-casrn-barchart")),
+                    html.Span("Check substance info by clicking on a bar in the above chart")
                 ]), width=4), 
                 dbc.Col(substance_info_card, width=8) 
             ], className="g-3 mt-2")
