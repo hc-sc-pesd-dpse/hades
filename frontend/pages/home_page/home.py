@@ -213,11 +213,11 @@ def update_substance_image_options(casrn: str):
 
 
 @callback(
-    Output('related-articles', 'data'),
-    Output('full-detail-articles', 'data'),
-    Output('article-year-counts', 'data'),
-    Output('status-alert-div', 'children'),
-    Output('loading-table-data', 'data'),
+    Output('related-articles', 'data', allow_duplicate=True),
+    Output('full-detail-articles', 'data', allow_duplicate=True),
+    Output('article-year-counts', 'data', allow_duplicate=True),
+    Output('status-alert-div', 'children', allow_duplicate=True),
+    Output('loading-table-data', 'data', allow_duplicate=True),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-span-text', 'data', allow_duplicate=True),
@@ -274,13 +274,13 @@ def request_and_store_related_articles_by_casrn(casrn: str):
 
 
 @callback(
-    Output('related-articles', 'data'),
-    Output('full-detail-articles', 'data'),
-    Output('article-year-counts', 'data'),
+    Output('related-articles', 'data', allow_duplicate=True),
+    Output('full-detail-articles', 'data', allow_duplicate=True),
+    Output('article-year-counts', 'data', allow_duplicate=True),
     Output('article-casrn-counts', 'data'),
     Output('related-articles-casrns', 'data'),
-    Output('status-alert-div', 'children'),
-    Output('loading-table-data', 'data'),
+    Output('status-alert-div', 'children', allow_duplicate=True),
+    Output('loading-table-data', 'data', allow_duplicate=True),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-span-text', 'data', allow_duplicate=True),
@@ -349,11 +349,11 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
 
 
 @callback(
-    Output('related-articles', 'data'),
-    Output('full-detail-articles', 'data'),
-    Output('article-year-counts', 'data'),
-    Output('status-alert-div', 'children'),
-    Output('loading-table-data', 'data'),
+    Output('related-articles', 'data', allow_duplicate=True),
+    Output('full-detail-articles', 'data', allow_duplicate=True),
+    Output('article-year-counts', 'data', allow_duplicate=True),
+    Output('status-alert-div', 'children', allow_duplicate=True),
+    Output('loading-table-data', 'data', allow_duplicate=True),
     Output('loading-ner', 'data', allow_duplicate=True),
     Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-span-text', 'data', allow_duplicate=True),
@@ -874,34 +874,36 @@ def get_substance_CMP_status(casrn: str) -> dict | None:
 
 
 @callback(
-    Output('inventory-accordion', 'children'),
-    Output('inventory-accordion', 'title'),
-    Output('names-accordion', 'children'),
-    Output('names-accordion', 'title'),
-    Output('structure-accordion', 'children'),
-    Output('structure-accordion', 'title'),
-    Output('cmp-status-accordion', 'children'),
-    Output('cmp-status-accordion', 'title'),
-    Output('substance-info-accordion', 'active_item'),
+    Output('inventory-accordion', 'children', allow_duplicate=True),
+    Output('inventory-accordion', 'title', allow_duplicate=True),
+    Output('names-accordion', 'children', allow_duplicate=True),
+    Output('names-accordion', 'title', allow_duplicate=True),
+    Output('structure-accordion', 'children', allow_duplicate=True),
+    Output('structure-accordion', 'title', allow_duplicate=True),
+    Output('cmp-status-accordion', 'children', allow_duplicate=True),
+    Output('cmp-status-accordion', 'title', allow_duplicate=True),
+    Output('substance-info-accordion', 'active_item', allow_duplicate=True),
     Input('casrn-input', 'value'),
+    prevent_initial_call=True
 )
 def update_substance_info_by_casrn_input(casrn: str):
     return update_substance_info(casrn)
 
 
 @callback(
-    Output('inventory-accordion', 'children'),
-    Output('inventory-accordion', 'title'),
-    Output('names-accordion', 'children'),
-    Output('names-accordion', 'title'),
-    Output('structure-accordion', 'children'),
-    Output('structure-accordion', 'title'),
-    Output('cmp-status-accordion', 'children'),
-    Output('cmp-status-accordion', 'title'),
-    Output('substance-info-accordion', 'active_item'),
+    Output('inventory-accordion', 'children', allow_duplicate=True),
+    Output('inventory-accordion', 'title', allow_duplicate=True),
+    Output('names-accordion', 'children', allow_duplicate=True),
+    Output('names-accordion', 'title', allow_duplicate=True),
+    Output('structure-accordion', 'children', allow_duplicate=True),
+    Output('structure-accordion', 'title', allow_duplicate=True),
+    Output('cmp-status-accordion', 'children', allow_duplicate=True),
+    Output('cmp-status-accordion', 'title', allow_duplicate=True),
+    Output('substance-info-accordion', 'active_item', allow_duplicate=True),
     Input("top-casrn-barchart", "clickData"),
+    prevent_initial_call=True
 )
-def update_substance_info_by_click_text_search_casrn_bar(clicked_bar: str):
+def update_substance_info_by_click_text_search_casrn_bar(clicked_bar):
     if clicked_bar: 
         casrn = clicked_bar["points"][0].get("x")
 
@@ -909,6 +911,30 @@ def update_substance_info_by_click_text_search_casrn_bar(clicked_bar: str):
 
     else:
         return update_substance_info("")
+
+
+@callback(
+    Output("top-casrn-barchart", "figure", allow_duplicate=True),
+    State("top-casrn-barchart", "figure"),
+    Input("top-casrn-barchart", "clickData"), 
+    prevent_initial_call=True
+)
+def highlight_clicked_top_casrn_bar_after_clicking(figure, clicked):
+
+    if clicked:
+
+        clicked_item = clicked["points"][0].get("x")
+        clicked_index = clicked["points"][0].get("pointNumber")
+
+        chart_data = figure["data"][0]["x"]
+        bar_colours = ["#636EFA" for _ in range(len(chart_data))]
+
+        bar_colours[clicked_index] = "green"
+
+        patched_figure = Patch()
+        patched_figure["data"][0]["marker"]["color"] = bar_colours
+
+        return patched_figure
 
 
 def update_substance_info(casrn: str):
@@ -1155,7 +1181,7 @@ def click_and_filter_by_year_graph(filter_model, figure, clicked):
 @callback(
     Output("span-text-barchart", "figure", allow_duplicate=True),
     Output("document-table", "filterModel", allow_duplicate=True),
-    Output("filtering-spans", "data"),
+    Output("filtering-spans", "data", allow_duplicate=True),
     State("document-table", "filterModel"),
     State("span-text-barchart", "figure"),
     Input("clear-span-button", "n_clicks"),
@@ -1176,7 +1202,7 @@ def clear_span_graph_filter(filter_model, figure, n_clicks):
 @callback(
     Output("document-table", "filterModel", allow_duplicate=True),
     Output("span-text-barchart", "figure", allow_duplicate=True),
-    Output("filtering-spans", "data"),
+    Output("filtering-spans", "data", allow_duplicate=True),
     State("document-table", "filterModel"),
     State("span-text-barchart", "figure"),
     State("filtering-spans", "data"), 
