@@ -1,6 +1,6 @@
 from db import queries
 from db import models
-from db.enums import SpanTypes, Doctype
+from db.enums import SpanTypes, Doctype, NERLabels
 
 import pandas as pd
 
@@ -40,3 +40,12 @@ def get_presentable_unique_span_types_of_related_articles(casrn: str):
     present_span_types = [x.replace("_", " ").title() for x in span_types]
 
     return present_span_types
+
+
+def get_casrn_related_articles_span_stats(casrn: str, ner_label: NERLabels):
+
+    articles = models.Article().search().query("match", casrn=casrn).query("match", doctype=Doctype.ARTICLE).scan()
+    article_ids = [article.meta.id for article in articles]
+
+    span_counts = queries.get_normalized_text_counts(article_ids, SpanTypes.NAMED_ENTITY, ner_label)
+    return span_counts

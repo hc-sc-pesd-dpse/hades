@@ -398,6 +398,41 @@ class TestHomePage:
         assert items == expected_types
 
 
+    @pytest.mark.parametrize("casrn", [
+        "50-00-0"
+    ])
+    def test_span_text_barchart_with_valid_casrn(self, home_page, casrn):
+        home_page.enter_casrn(casrn)
+        time.sleep(4)
+
+        dropdown = home_page.span_text_dropdown()
+        items = dropdown.get_menu_items()
+
+        for item in items:
+            dropdown.select_option(item)
+            time.sleep(0.5)
+
+            graph = home_page.label_barchart()
+            label_x_data = graph.get_x_axis_data()
+            label_y_data = graph.get_y_axis_data()
+
+            ner_label = item.replace(" ", "_").upper()
+            expected_stats = db.get_casrn_related_articles_span_stats(casrn, ner_label)
+            
+            expected_x = [item[0] for item in expected_stats]
+            expected_y = [item[1] for item in expected_stats]
+
+            assert expected_x == label_x_data
+            assert expected_y == label_y_data
+
+
+    @pytest.mark.parametrize("casrn", [
+        "50-00-0"
+    ])
+    def test_article_table_with_valid_casrn(self, home_page, casrn):
+        # TODO: Check article table displays the data correctly.
+        pass
+
 
 if __name__ == "__main__":
     pytest.main()
