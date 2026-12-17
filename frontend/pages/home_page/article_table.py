@@ -46,7 +46,8 @@ TABLE_COLUMNS = [
         "cellRenderer": "markdown",
         "flex": 1,
         'filter': False,
-        'sortable': False
+        'sortable': False,
+        'linkTarget': '_blank'
     },
 ]
 
