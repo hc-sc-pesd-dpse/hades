@@ -22,6 +22,11 @@ A modular extract-transform-load (ETL) pipeline for applying NLP to articles fro
 - Processes articles from HALS via `main.py`
 - Perform bulk ETL via `bulk_etl.py`
 
+
+Includes a web app that filter and visualize data.
+- Users can find related articles through casrn and full-text search 
+- Start server via `frontend/run.bash`
+
 ## Setup
 
 Create python virtual environment and install requirements
@@ -50,6 +55,9 @@ Define configuration in `config.toml` (see `example_config.toml`)
     - ETL run configuration
 - db
     - Elasticsearch data model, queries, and operations
+- frontend 
+    - Dash web app that displays statistics and allow users to filter articles
+    - Export filtered articles to xlsx and JSON
 - mixins
     - Mixin design pattern used to add functionality to pipeline component classes, e.g. logging
 - nlp
