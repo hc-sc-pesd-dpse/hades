@@ -348,6 +348,9 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
                 status_alert(status_text, True),
                 True, True, True, True, True, True)
 
+    return (None, None, None, None,
+                True, True, True, True, True, True, True, True)
+
 
 @callback(
     Output('related-articles', 'data', allow_duplicate=True),
