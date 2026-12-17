@@ -51,9 +51,7 @@ pytest frontend/tests/tests/test_home_page.py
 ```
 
 
-# Future Development 
-Features 
-- 
+# Future Development and Possible Implementations
 
 UI
 - Loading animation after clicking download button and until the export file is ready 
@@ -62,7 +60,12 @@ UI
     - First click: Select the start year 
     - Second click: Select the end year
     - Third click: If after the current start year, then update the end year, else reset the range and select as start year
-- 
+
+CI/CD Pipeline
+- Implement unit tests for home page's full-text search and article table 
+- Utilize GitHub actions for automated CI/CD (run Selenium tests and publish to server)
+    - Prerequisites
+        - All local services API are hosted in deployment server and public are available to access. 
 
 
 
@@ -76,34 +79,3 @@ UI
     /pages - Class that includes Selenium retrieval of components on the page 
     /tests - Unit tests of each page 
     /utils - ElasticSearch database queries for validation & custom errors
-
-
-
-    
-
-
-
-
-
-
-Model-View-Presenter (MVC) Design pattern
-Model: handling data and business logic
-View: Presenting the UI
-Presenter: Get data from model, structuring and updating the views
-
-/services (Model)
-- Intermediate layer between frontend and backend/database
-- Transforming backend data into business logic 
-- Endpoint of frontend retrieving data from backend/database 
-
-/frontend
-app.py (configuration of the dash engine)
-run.sh (server start up commands)
-
-/frontend/pages/* (Presenter)
-- Layout and callbacks of each page
-
-/frontend/components/* (View)
-- UI components, containing the UI layout only
-
-
