@@ -285,6 +285,7 @@ def request_and_store_related_articles_by_casrn(casrn: str):
     Output('loading-year', 'data', allow_duplicate=True),
     Output('loading-span-text', 'data', allow_duplicate=True),
     Output('loading-cytoscape', 'data', allow_duplicate=True),
+    Output('loading-text-casrn-stats', 'data', allow_duplicate=True),
     State('search-text-input', 'value'),
     Input('search-button', 'n_clicks'),
     prevent_initial_call=True
@@ -332,7 +333,7 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
         except Exception as e:
             return (None, None, None, None, None,
                     status_alert("Failed to fetch articles: " + str(e), False),
-            True, True, True, True, True)
+            True, True, True, True, True, True)
 
         end = time.time()
         runtime = end - start
@@ -345,7 +346,7 @@ def request_and_store_related_articles_by_text_search(text: str, n_clicks):
                 top_casrns,
                 related_casrns,
                 status_alert(status_text, True),
-                True, True, True, True, True)
+                True, True, True, True, True, True)
 
 
 @callback(
@@ -997,10 +998,17 @@ def update_substance_info(casrn: str):
 
 @callback(
     Output('substance-image', 'src', allow_duplicate=True),
-    State('casrn-input', 'value'),
+    State('casrn-input', 'value', allow_optional=True),
+    State("top-casrn-barchart", "clickData", allow_optional=True),
     Input('substance-image-menu', 'value'),
     prevent_initial_call=True
 )
+def update_substance_image_by_casrn(casrn, clicked, option):
+    if not casrn:
+        casrn = clicked["points"][0].get("x")
+
+    return update_substance_image(casrn, option)
+
 def update_substance_image(casrn: str, option: str):
     casrn = casrn_preprocessing.clean_casrn(casrn)
     if casrn and casrn_preprocessing.validate_casrn(casrn):

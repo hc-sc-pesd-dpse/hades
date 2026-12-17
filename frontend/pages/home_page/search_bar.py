@@ -47,6 +47,7 @@ def full_text_search():
         ], className="g-2"),
         du.multiselect_new_no_button("CASRN", "casrn-filter", options=[]),
         dcc.Loading([
+            dcc.Store(id="loading-text-casrn-stats"),
             dbc.Row([
                 dbc.Col(html.Div([
                     dbc.Col(dcc.Graph(figure=px.bar(), id="top-casrn-barchart")),
@@ -54,7 +55,7 @@ def full_text_search():
                 ]), width=4), 
                 dbc.Col(substance_info_card, width=8) 
             ], className="g-3 mt-2")
-        ])
+        ], target_components={"loading-text-casrn-stats": "data"})
         
         
     ], className="m-3")
