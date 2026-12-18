@@ -37,6 +37,20 @@ frontend/run.bash
 # Testing 
 Frontend includes unit testing by Selenium and pytest (In development). It can perform automated testing of the UI and its user interactions. 
 
+Note: Some tasks could fail due to not enough wait time. Re-run the specific test to check if it's recurring or not. 
+
+## File structure
+Components
+Designed to create reusable functions/actions for common dash core components or bootstrap components.
+- To cast the component, first find the div with the id defined in Dash using findElementByID. Then, you may cast the WebElement as the component. 
+
+Pages
+Designed to locate elements on the page 
+
+Tests
+Unit tests and reusable interactions 
+
+
 ## Setup 
 *Prerequisite: Follow the frontend setup steps to ensure all required services and packages already in place*
 1. Ensure the Dash server is up and running

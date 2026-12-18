@@ -1,10 +1,10 @@
-from selenium.webdriver.common.by import By 
-from selenium.webdriver.remote.webelement import WebElement
+import pandas as pd
+from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-
+from selenium.webdriver.remote.webelement import WebElement
 
 from frontend.tests.components.base_component import BaseComponent
-
 
 
 class AgGrid(BaseComponent):
@@ -69,3 +69,52 @@ class AgGrid(BaseComponent):
                 rows.append(odd_rows.pop())
 
         return rows
+
+
+    def get_row_cells(self, row: WebElement) -> list[WebElement]:
+        return row.find_elements(By.CLASS_NAME, "ag-cell")
+        
+
+    def get_cell_markdown_content(self, cell: WebElement) -> WebElement|None:
+        """Retrieve cell's markdown content if exists"""
+        try:
+            return cell.find_element(By.CLASS_NAME, "agGrid-Markdown")
+        except NoSuchElementException:
+            return None
+
+
+    def get_cell_text_content(self, cell: WebElement) -> str:
+        """Get cell's content if the cell only consists of basic text"""
+
+        return cell.get_attribute("textContent")
+
+
+    def get_presenting_data_text(self) -> pd.DataFrame:
+        """Get a dataframe of the cell content in string"""
+
+        rows = self.get_rows()
+
+        data = []
+        for row in rows:
+            row_content = []
+            for col in self.get_row_cells(row):
+                textContent = self.get_cell_text_content(col)
+                markdown = self.get_cell_markdown_content(col)
+
+                text = ""
+                if textContent:
+                    text.join(textContent)
+
+                if markdown:
+                    # Assuming markdown are used for displaying links only
+                    markdown_a = markdown.find_element(By.TAG_NAME, "a")
+                    markdown_text = markdown_a.get_attribute("textContent")
+
+                    text.join(markdown_text)
+
+                row_content.append(text)
+
+            data.append(row_content)
+
+        df = pd.DataFrame(data, columns=self.get_header_column_names())
+        return df

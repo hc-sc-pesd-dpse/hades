@@ -131,3 +131,20 @@ class HomePage(BasePage):
         )
         
         return cp.Dropdown(info_div.find_element(By.CLASS_NAME, "dash-dropdown-wrapper"), self.driver)
+
+
+    def document_table_div(self) -> WebElement:
+        """Get document table div which includes the table, status label and download buttons"""
+        document_table_div = self.page_load_wait.until(
+            EC.presence_of_element_located((By.CLASS_NAME, "document-table-div"))
+        )
+
+        return document_table_div
+
+
+    def document_table(self) -> cp.AgGrid:
+        div = self.document_table_div()
+
+        table = cp.AgGrid(div.find_element(By.ID, "document-table"))
+
+        return table

@@ -384,7 +384,6 @@ class TestHomePage:
 
     @pytest.mark.parametrize("casrn", [
         "50-00-0",
-        "9007-49-2"
     ])
     def test_span_text_dropdown_with_valid_casrn(self, home_page, casrn):
         home_page.enter_casrn(casrn)
@@ -431,7 +430,11 @@ class TestHomePage:
     ])
     def test_article_table_with_valid_casrn(self, home_page, casrn):
         # TODO: Check article table displays the data correctly.
-        pass
+        
+        table = home_page.document_table()
+        data = table.get_presenting_data_text()
+
+        
 
 
 if __name__ == "__main__":

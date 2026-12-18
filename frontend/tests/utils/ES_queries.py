@@ -29,9 +29,16 @@ def get_related_documents_ner_count(casrn: str):
     return dict(results)
 
 
-def get_presentable_unique_span_types_of_related_articles(casrn: str):
+def get_casrn_related_articles(casrn: str):
 
     articles = models.Article().search().query("match", casrn=casrn).query("match", doctype=Doctype.ARTICLE).scan()
+
+    return articles
+
+
+def get_presentable_unique_span_types_of_related_articles(casrn: str):
+
+    articles = get_casrn_related_articles(casrn)
     article_ids = [article.meta.id for article in articles]
 
     query = models.Span().search().query("terms", article_id=article_ids).query("match", doctype=Doctype.SPAN).exclude("terms", label=["SUBJECT", "VERB", "OBJECT"])
@@ -44,7 +51,7 @@ def get_presentable_unique_span_types_of_related_articles(casrn: str):
 
 def get_casrn_related_articles_span_stats(casrn: str, ner_label: NERLabels):
 
-    articles = models.Article().search().query("match", casrn=casrn).query("match", doctype=Doctype.ARTICLE).scan()
+    articles = get_casrn_related_articles(casrn)
     article_ids = [article.meta.id for article in articles]
 
     span_counts = queries.get_normalized_text_counts(article_ids, SpanTypes.NAMED_ENTITY, ner_label)
