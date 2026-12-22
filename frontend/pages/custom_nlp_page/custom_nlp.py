@@ -7,7 +7,6 @@ from pathlib import Path
 
 import dash
 import dash_bootstrap_components as dbc
-from bs4 import BeautifulSoup
 from dash import Input, Output, State, callback, dcc, html
 from grobid_client.grobid_client import GrobidClient
 from tqdm import tqdm
@@ -21,34 +20,14 @@ from pipeline.implementation import (
     GenericNERTransformer,
     GrobidExtractor,
     MultiTransformer,
-    NERTransformer,
 )
 
 dash.register_page(__name__, path="/custom")
 
+
 transformer = MultiTransformer()
 ner_transformer = GenericNERTransformer()
 grobid_client = GrobidClient(grobid_server=config.GROBID_URL)
-
-def input_div() -> html.Div:
-    return html.Div([
-        html.H3("Custom Input"),
-        html.Span("Provide text or upload an article as a PDF file"),
-        html.Div(dcc.Tabs(id="input-type-tabs", value="text-tab", children=[
-                    dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
-                    dcc.Tab(label="Upload PDF", value="upload-tab", children=upload_input_div())
-                ]), className="mt-3", style={
-                    "height": "450px",
-                    "display": "flex",
-                    "flexDirection": "column"
-                }),
-        dbc.Button("Submit", color="primary", className="me-1 w-100", id="submit-button", style={
-            "height": "60px"
-        }),
-        html.Div(id="tab-content", style={
-            "margin-top": "10px"
-        })
-    ], className="mb-10 p-2")
 
 
 def text_input_div() -> html.Div:
@@ -82,6 +61,26 @@ def upload_input_div() -> html.Div:
         ),
         html.Div(id="uploaded-details-div")
     ])
+
+def input_div() -> html.Div:
+    return html.Div([
+        html.H3("Custom Input"),
+        html.Span("Provide text or upload an article as a PDF file"),
+        html.Div(dcc.Tabs(id="input-type-tabs", value="text-tab", children=[
+                    dcc.Tab(label="Text", value="text-tab", children=text_input_div()),
+                    dcc.Tab(label="Upload PDF", value="upload-tab", children=upload_input_div())
+                ]), className="mt-3", style={
+                    "height": "450px",
+                    "display": "flex",
+                    "flexDirection": "column"
+                }),
+        dbc.Button("Submit", color="primary", className="me-1 w-100", id="submit-button", style={
+            "height": "60px"
+        }),
+        html.Div(id="tab-content", style={
+            "margin-top": "10px"
+        })
+    ], className="mb-10 p-2")
 
 def output_div() -> html.Div:
     return dcc.Loading(
@@ -161,18 +160,18 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
         Component: NLP results, validation messages, or error output.
     """
 
-
+    extracted = None
     if not n_clicks or not text and file_content is None:
         print("No entry")
         return html.P("No text entered or file uploaded")
 
-    # Clean string
     try:
         if input_type == "text-tab":
+            # Clean string
             text = remove_html_tags(text)
             text = clean_string(text)
 
-            return get_labelled_sentences_layout(text, is_str=True)
+            return get_labelled_sentences_layout(text=text, is_str=True)
         else:
             # Decode content to base64
             _, content_string = file_content.split(",")
@@ -181,21 +180,21 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
             # Save decoded bytes into BytesIO
             content = io.BytesIO(decoded_bytes)
 
-            name, status, tei = grobid_client.process_documents('processFulltextDocument', [content])[0]
-            print("status", status)
-            extracted = GrobidExtractor().extract(tei)
+            _, status, tei = grobid_client.process_documents('processFulltextDocument', [content])[0]
+            print(f'{status = }')
 
             if status == 200:
-
-                return get_labelled_sentences_layout(extracted)
+                extracted = GrobidExtractor().extract(tei)
+                return get_labelled_sentences_layout(text=extracted)
             else:
                 return [html.H3("Grobid Error"), du.status_alert(f"Unexpected Error from Grobid Extractor: {status}", False), html.P(status)]
+
     except Exception as e:
-        return [html.H3("Error"), du.status_alert(f"Unexpected Error: {e.__str__()}", False), html.P(extracted.__str__())]
+        return [html.H3("Error"), du.status_alert(f"Unexpected Error: {e}", False), html.P(f'{extracted = }')]
 
 
 
-def get_labelled_sentences_layout(text, is_str = False):
+def get_labelled_sentences_layout(text, is_str:bool=False) -> html.Div:
     """
     Generate a presentable NLP analysis view.
 

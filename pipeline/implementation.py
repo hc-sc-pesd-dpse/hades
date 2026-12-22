@@ -201,7 +201,7 @@ class NERTransformer(Transformer, LoggingMixin):
 
     def sentence_split(self, s:str):
         '''Split title + abstract into sentences using spacy model with sentencizer component.'''
-        doc = config.SENTENCIZER_MODEL(s)
+        doc = nlp.SENTENCIZER_MODEL(s)
         for x in doc.sents:
             yield x.text
 
@@ -228,7 +228,7 @@ class NERTransformer(Transformer, LoggingMixin):
     def prep_sentences(self, article:Article) -> list[Sentence]:
         '''Prepare Sentence instances from text.'''
         text=f"{article.title} {article.abstract}"
-        doc = config.SENTENCIZER_MODEL(text)
+        doc = nlp.SENTENCIZER_MODEL(text)
         return [
             Sentence(
                 meta={'id': get_uuid()},
@@ -348,7 +348,7 @@ class SVOTransformer(NERTransformer):
 
     def prep_spans(self, sentence:Sentence) -> list[Span]:
         '''Use standard spacy model and textacy to prepare SVO spans.'''
-        doc = config.SENTENCIZER_MODEL(sentence.text)
+        doc = nlp.SENTENCIZER_MODEL(sentence.text)
         spans = []
         for x in textract.subject_verb_object_triples(doc):
             for y in SVO_KEYS:
@@ -397,7 +397,7 @@ class MultiTransformer(NERTransformer):
 
     def prep_svo_spans(self, sentence:Sentence) -> list[Span]:
         '''Use standard spacy model and textacy to prepare SVO spans.'''
-        doc = config.SENTENCIZER_MODEL(sentence.text)
+        doc = nlp.SENTENCIZER_MODEL(sentence.text)
         spans = []
         for x in textract.subject_verb_object_triples(doc):
             for y in SVO_KEYS:
@@ -496,9 +496,9 @@ class ExcelOutput(Loader, LoggingMixin):
             buffer = BytesIO()
             if isinstance(data, dict):
                 df = pd.DataFrame.from_dict(data, orient="index")
-            else: 
+            else:
                 df = pd.DataFrame(data)
-                
+
             with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
                 df.to_excel(writer, sheet_name="Articles", index=False)
 
