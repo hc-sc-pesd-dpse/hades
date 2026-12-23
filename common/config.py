@@ -56,3 +56,8 @@ CMP_INVENTORY_URL = d["api"]["cmp_inventory"]["base_url"]
 
 # Configure Grobid API
 GROBID_URL = d["api"]["grobid"]["base_url"]
+
+# Configure Dash
+DASH_BASE_URL = d['dash']['base_url']
+DASH_PORT = d['dash']['port']
+DASH_DEBUG = d['dash']['debug']

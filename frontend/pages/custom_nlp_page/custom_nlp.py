@@ -2,7 +2,6 @@ import base64
 import datetime
 import io
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 import dash
@@ -13,7 +12,7 @@ from tqdm import tqdm
 
 import frontend.components.general.custom_components as du
 from common import config
-from common.utilities import clean_string, remove_html_tags
+from common.utilities import clean_string, get_utcnow, remove_html_tags
 from db.models import Article
 from frontend.components import presentable_nlp
 from pipeline.implementation import (
@@ -160,18 +159,18 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
         Component: NLP results, validation messages, or error output.
     """
 
-    extracted = None
     if not n_clicks or not text and file_content is None:
         print("No entry")
         return html.P("No text entered or file uploaded")
 
+    extracted = None
     try:
         if input_type == "text-tab":
             # Clean string
             text = remove_html_tags(text)
             text = clean_string(text)
 
-            return get_labelled_sentences_layout(text=text, is_str=True)
+            return get_labelled_sentences_layout(data=text)
         else:
             # Decode content to base64
             _, content_string = file_content.split(",")
@@ -185,7 +184,8 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
             if status == 200:
                 extracted = GrobidExtractor().extract(tei)
-                return get_labelled_sentences_layout(text=extracted)
+                print(f'{extracted = }')
+                return get_labelled_sentences_layout(data=extracted)
             else:
                 return [html.H3("Grobid Error"), du.status_alert(f"Unexpected Error from Grobid Extractor: {status}", False), html.P(status)]
 
@@ -194,7 +194,7 @@ def handle_sumbit_query(n_clicks, input_type, text, file_content):
 
 
 
-def get_labelled_sentences_layout(text, is_str:bool=False) -> html.Div:
+def get_labelled_sentences_layout(data:str|dict) -> html.Div:
     """
     Generate a presentable NLP analysis view.
 
@@ -203,10 +203,7 @@ def get_labelled_sentences_layout(text, is_str:bool=False) -> html.Div:
     the presentable NLP component.
 
     Args:
-        text (str): Input text or extracted document content.
-        is_str (bool, optional): Indicates whether the input is raw
-            text rather than a preprocessed extraction result.
-            Defaults to False.
+        data (str|dict): Input text or extracted document content.
 
     Returns:
         html.Div: NLP analysis summary and annotated sentence list.
@@ -214,14 +211,14 @@ def get_labelled_sentences_layout(text, is_str:bool=False) -> html.Div:
 
 
     start = time.time()
-    utc_start = datetime.now(timezone.utc)
+    utc_start = get_utcnow()
     utc_start = utc_start.strftime("%Y-%m-%d at %H:%M:%S UTC")
 
-    if is_str:
-        text_article = Article(title="", abstract=text, meta={"id": 1})
+    if isinstance(data, str):
+        text_article = Article(title="", abstract=data, meta={"id": 1})
         sentences = ner_transformer.prep_sentences(text_article)
     else:
-        data = ner_transformer.transform(d=text)
+        data = ner_transformer.transform(d=data)
         sentences = data.get("sentences")
 
     presentable_rows = []

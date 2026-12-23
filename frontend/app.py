@@ -1,7 +1,7 @@
 import dash_bootstrap_components as dbc
 from dash import Dash, Input, Output, callback, html, page_container
 
-from frontend.app_settings import BASE_URL
+from common import config
 from frontend.components import footer, info_modals, navbar
 
 app = Dash(name=__name__,
@@ -10,7 +10,7 @@ app = Dash(name=__name__,
            #prevent_initial_callbacks=True,
            #suppress_callback_exceptions=True,
            use_pages=True,
-           url_base_pathname=BASE_URL,
+           url_base_pathname=config.DASH_BASE_URL,
            assets_folder="../assets",
            meta_tags=[{'name': 'robots', 'content': 'noindex'}] # Disallow indexing by crawlers
            )
@@ -66,5 +66,6 @@ def show_feedback_modal(n_clicks):
 
 app.layout = serve_layout
 
+
 if __name__ == "__main__":
-    app.run(port=8050, debug=False)
+    app.run(port=config.DASH_PORT, debug=config.DASH_DEBUG)
